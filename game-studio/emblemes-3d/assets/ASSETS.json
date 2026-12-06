@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "assets": {
+    "hero": {
+      "slot": "hero",
+      "file": "assets/hero.svg",
+      "source": "template",
+      "appliedAt": "2026-12-02T10:42:58.799Z",
+      "license": "MIT (bundled template art, original to dsh-game-studio)",
+      "sha256": "21362671d7b1cbdd0c001760e624410e9ecb66a316440e4427b429f9e4983655"
+    },
+    "enemy": {
+      "slot": "enemy",
+      "file": "assets/enemy.svg",
+      "source": "template",
+      "appliedAt": "2026-12-02T10:42:58.799Z",
+      "license": "MIT (bundled template art, original to dsh-game-studio)",
+      "sha256": "302bd36736ac145bf290e9e8fe6d3ff0f00582e7a9de68f45ae5af205d843d16"
+    },
+    "pickup": {
+      "slot": "pickup",
+      "file": "assets/pickup.svg",
+      "source": "template",
+      "appliedAt": "2026-12-02T10:42:58.799Z",
+      "license": "MIT (bundled template art, original to dsh-game-studio)",
+      "sha256": "c9eaf4bdee19ee88974b9aa69acfd0332a1b58d493be46faf22b61593f6cda3c"
+    },
+    "background": {
+      "slot": "background",
+      "file": "assets/ground.svg",
+      "source": "template",
+      "appliedAt": "2026-12-02T10:42:58.799Z",
+      "license": "MIT (bundled template art, original to dsh-game-studio)",
+      "sha256": "f2eac4e898cc8c3949f262ff5f85486b069b40c7669da54fdb90f4ff2c4e8a59"
+    },
+    "eau": {
+      "slot": "eau",
+      "file": "assets/emblem_eau.svg",
+      "source": "edited",
+      "appliedAt": "2026-12-02T10:52:11.671Z",
+      "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+      "sha256": "70595f4e2726c803598edb1bb54c435065bddbc4ab7234e3a1700a91259a9c23"
+    },
+    "tour": {
+      "slot": "tour",
+      "file": "assets/emblem_tour.svg",
+      "source": "edited",
+      "appliedAt": "2026-12-02T10:52:11.676Z",
+      "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+      "sha256": "34e6702f212a6ae6899bdfe9bc6b0f4eb9bd302a6cea92b89eda8ccbdea9405f"
+    },
+    "tunique": {
+      "slot": "tunique",
+      "file": "assets/emblem_tunique.svg",
+      "source": "edited",
+      "appliedAt": "2026-12-02T10:52:11.681Z",
+      "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+      "sha256": "947c741a4f743f781db3fc44f910311197f000210e3db495ef1d99617e62bb77"
+    },
+    "loup": {
+      "slot": "loup",
+      "file": "assets/emblem_loup.svg",
+      "source": "edited",
+      "appliedAt": "2026-12-02T10:52:11.701Z",
+      "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+      "sha256": "6fddab66f2799b83727623cca7a92001f6954d45a6d4b1062bec3fcc74011334"
+    },
+    "epee": {
+      "slot": "epee",
+      "file": "assets/emblem_epee.svg",
+      "source": "edited",
+      "appliedAt": "2026-12-02T10:52:11.708Z",
+      "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+      "sha256": "a85983e0db80b5ea1319d12e485ad91007676febb9f573d9be0ad2b1ce660d9e"
+    },
+    "olivier": {
+      "slot": "olivier",
+      "file": "assets/emblem_olivier.svg",
+      "source": "edited",
+      "appliedAt": "2026-12-02T10:52:11.714Z",
+      "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+      "sha256": "ff980ba25131ecf3e2710b9b75d5cd0f455648677109dd79d42c976ae1da24d7"
+    },
+    "biche": {
+      "slot": "biche",
+      "file": "assets/emblem_biche.svg",
+      "source": "edited",
+      "appliedAt": "2026-12-02T10:52:11.721Z",
+      "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+      "sha256": "810fc63d82df892d9b963daf7a398bf2ff61e14eca8a8a1eb17ef4752913bf70"
+    },
+    "soleil": {
+      "slot": "soleil",
+      "file": "assets/emblem_soleil.svg",
+      "source": "edited",
+      "appliedAt": "2026-12-02T10:52:11.728Z",
+      "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+      "sha256": "4fb5756313eac1ce718caefec3919556bc3f9a71b33735238f306706bd73e23e"
+    },
+    "navire": {
+      "slot": "navire",
+      "file": "assets/emblem_navire.svg",
+      "source": "edited",
+      "appliedAt": "2026-12-02T10:52:11.735Z",
+      "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+      "sha256": "2b9c9350ff7ca76c766983a4fad0e0cee9de26e4faabe62443e5b43875bef69b"
+    },
+    "serpent": {
+      "slot": "serpent",
+      "file": "assets/emblem_serpent.svg",
+      "source": "edited",
+      "appliedAt": "2026-12-02T10:52:11.741Z",
+      "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+      "sha256": "7338994b3d2ad49f7cbb509ff3cd6e13d296222be410ffbe5348723bc3360088"
+    },
+    "gerbe": {
+      "slot": "gerbe",
+      "file": "assets/emblem_gerbe.svg",
+      "source": "edited",
+      "appliedAt": "2026-12-02T10:52:11.749Z",
+      "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+      "sha256": "bef07da91228971ca6e73739ab1fba3168e0197c27bda3a4a1849ce3fe9ac619"
+    },
+    "lion": {
+      "slot": "lion",
+      "file": "assets/emblem_lion.svg",
+      "source": "edited",
+      "appliedAt": "2026-12-02T10:52:11.755Z",
+      "license": "Changed inside this project (by hand or by the agent) after it was recorded; its terms follow the project and whatever it was based on.",
+      "sha256": "60e20888a0f95b786afa2c1b744cf899d3311c77af12efa81d1f4c8c83219185"
+    }
+  }
+}

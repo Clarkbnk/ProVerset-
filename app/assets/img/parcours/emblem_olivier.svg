@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="256" height="256">
+<defs>
+  <linearGradient id="or" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#FFF8E2"/>
+    <stop offset="35%" stop-color="#F3D79A"/>
+    <stop offset="70%" stop-color="#D9A94F"/>
+    <stop offset="100%" stop-color="#9A6B24"/>
+  </linearGradient>
+  <filter id="halo" x="-30%" y="-30%" width="160%" height="170%">
+    <feDropShadow dx="0" dy="1.4" stdDeviation="1.1" flood-color="#000" flood-opacity="0.55"/>
+    <feDropShadow dx="0" dy="0" stdDeviation="0.9" flood-color="#FFD98A" flood-opacity="0.55"/>
+  </filter>
+</defs>
+<g filter="url(#halo)" fill="none" stroke="#4A2F08" stroke-width="4.6"
+   stroke-linecap="round" stroke-linejoin="round"><path d="M10 38c8-4 16-12 26-26"/><path d="M18 30c-2-5-1-8 2-10 2 2 3 5 2 9"/><path d="M24 24c-1-5 1-8 4-9 2 3 2 6 0 9"/><path d="M30 17c0-4 2-6 5-7 1 3 0 6-2 8"/></g>
+<g fill="none" stroke="url(#or)" stroke-width="2.3"
+   stroke-linecap="round" stroke-linejoin="round"><path d="M10 38c8-4 16-12 26-26"/><path d="M18 30c-2-5-1-8 2-10 2 2 3 5 2 9"/><path d="M24 24c-1-5 1-8 4-9 2 3 2 6 0 9"/><path d="M30 17c0-4 2-6 5-7 1 3 0 6-2 8"/></g>
+</svg>

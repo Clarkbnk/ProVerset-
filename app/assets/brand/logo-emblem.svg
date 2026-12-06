@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="PRO VERSETS+ — emblème">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF7E0"/>
+      <stop offset="26%" stop-color="#F0D9A4"/>
+      <stop offset="52%" stop-color="#E3C07A"/>
+      <stop offset="76%" stop-color="#BD9143"/>
+      <stop offset="100%" stop-color="#8C6624"/>
+    </linearGradient>
+    <linearGradient id="goldSoft" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8C6624"/>
+      <stop offset="50%" stop-color="#BD9143"/>
+      <stop offset="100%" stop-color="#FFF3D2"/>
+    </linearGradient>
+  </defs>
+
+  <!-- anneau -->
+  <circle cx="120" cy="120" r="112" fill="none" stroke="url(#gold)" stroke-width="2.4" opacity="0.55"/>
+  <circle cx="120" cy="120" r="103" fill="none" stroke="#FFF3D2" stroke-width="0.8" opacity="0.16"/>
+
+  <!-- couronne -->
+  <path d="M68 104 L82 58 L98 82 L120 44 L142 82 L158 58 L172 104 Z" fill="url(#gold)"/>
+  <rect x="68" y="104" width="104" height="12" rx="5" fill="url(#goldSoft)"/>
+  <path d="M74 104 L86 66 L99 86 L120 52 L141 86 L154 66 L166 104" fill="none" stroke="#FFF7E0" stroke-width="1.2" opacity="0.5"/>
+  <circle cx="120" cy="40" r="3.4" fill="#FFF7E0" opacity="0.9"/>
+
+  <!-- livre ouvert -->
+  <path d="M120 126 C 100 116, 72 114, 46 120 L 46 176 C 72 170, 100 172, 120 184 Z" fill="url(#gold)" opacity="0.16"/>
+  <path d="M120 126 C 140 116, 168 114, 194 120 L 194 176 C 168 170, 140 172, 120 184 Z" fill="url(#gold)" opacity="0.16"/>
+  <path d="M120 126 C 100 116, 72 114, 46 120 L 46 176 C 72 170, 100 172, 120 184" fill="none" stroke="url(#gold)" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M120 126 C 140 116, 168 114, 194 120 L 194 176 C 168 170, 140 172, 120 184" fill="none" stroke="url(#gold)" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M120 126 L120 184" stroke="url(#gold)" stroke-width="2.6" opacity="0.95"/>
+
+  <!-- lignes de texte du livre -->
+  <g stroke="#FFF3D2" stroke-width="1.5" stroke-linecap="round" opacity="0.55">
+    <path d="M60 136 C 76 132, 96 133, 110 140"/>
+    <path d="M60 148 C 76 144, 96 145, 110 152"/>
+    <path d="M60 160 C 76 156, 96 157, 110 164"/>
+    <path d="M180 136 C 164 132, 144 133, 130 140"/>
+    <path d="M180 148 C 164 144, 144 145, 130 152"/>
+    <path d="M180 160 C 164 156, 144 157, 130 164"/>
+  </g>
+</svg>

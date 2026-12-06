@@ -1,0 +1,24 @@
+﻿{
+  "name": "PRO VERSETS+ — mémorisation biblique",
+  "short_name": "PRO VERSETS+",
+  "description": "Grand jeu biblique vocal : apprentissage libre sans note, engagements, évaluations notées et suivi de maîtrise.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./index.html#/focus",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#071735",
+  "theme_color": "#071735",
+  "categories": ["education", "books"],
+  "icons": [
+    { "src": "assets/branding/jeu-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/branding/jeu-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "M’entraîner sans note", "url": "./index.html#/avancer/entrainement" },
+    { "name": "Jouer un défi", "url": "./index.html#/defi/modes" },
+    { "name": "Ma progression", "url": "./index.html#/progression" }
+  ]
+}
+

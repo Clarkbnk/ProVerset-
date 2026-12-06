@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="PRO VERSETS+ — icône">
+  <defs>
+    <linearGradient id="ig" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF7E0"/><stop offset="30%" stop-color="#F0D9A4"/>
+      <stop offset="58%" stop-color="#E3C07A"/><stop offset="82%" stop-color="#BD9143"/><stop offset="100%" stop-color="#8C6624"/>
+    </linearGradient>
+    <radialGradient id="bg" cx="50%" cy="18%" r="85%">
+      <stop offset="0%" stop-color="#153a72"/><stop offset="55%" stop-color="#0a2450"/><stop offset="100%" stop-color="#050f24"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="14" y="14" width="484" height="484" rx="102" fill="none" stroke="url(#ig)" stroke-width="3" opacity="0.55"/>
+  <g transform="translate(256,262) scale(1.42) translate(-120,-120)">
+    <circle cx="120" cy="120" r="112" fill="none" stroke="url(#ig)" stroke-width="2.6" opacity="0.45"/>
+    <path d="M68 104 L82 58 L98 82 L120 44 L142 82 L158 58 L172 104 Z" fill="url(#ig)"/>
+    <rect x="68" y="104" width="104" height="12" rx="5" fill="url(#ig)"/>
+    <path d="M120 126 C 100 116, 72 114, 46 120 L 46 176 C 72 170, 100 172, 120 184" fill="none" stroke="url(#ig)" stroke-width="3.4" stroke-linejoin="round"/>
+    <path d="M120 126 C 140 116, 168 114, 194 120 L 194 176 C 168 170, 140 172, 120 184" fill="none" stroke="url(#ig)" stroke-width="3.4" stroke-linejoin="round"/>
+    <path d="M120 126 L120 184" stroke="url(#ig)" stroke-width="2.8"/>
+  </g>
+</svg>

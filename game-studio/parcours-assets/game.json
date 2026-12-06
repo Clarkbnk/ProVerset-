@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "template": "collector",
+  "title": "Parcours — emblèmes 1",
+  "slots": {
+    "castle": {
+      "file": "assets/castle.svg",
+      "label": "Château sur la colline",
+      "size": [
+        1024,
+        768
+      ],
+      "transparent": false
+    },
+    "emblem_ruben": {
+      "file": "assets/emblem_ruben.svg",
+      "label": "Emblème Ruben — vagues",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "emblem_simeon": {
+      "file": "assets/emblem_simeon.svg",
+      "label": "Emblème Siméon — tour",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "emblem_levi": {
+      "file": "assets/emblem_levi.svg",
+      "label": "Emblème Lévi — tunique",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "emblem_benjamin": {
+      "file": "assets/emblem_benjamin.svg",
+      "label": "Emblème Benjamin — loup",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "emblem_gad": {
+      "file": "assets/emblem_gad.svg",
+      "label": "Emblème Gad — épée",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "emblem_aser": {
+      "file": "assets/emblem_aser.svg",
+      "label": "Emblème Aser — olivier",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "emblem_nephtali": {
+      "file": "assets/emblem_nephtali.svg",
+      "label": "Emblème Nephtali — biche",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "emblem_issacar": {
+      "file": "assets/emblem_issacar.svg",
+      "label": "Emblème Issacar — soleil",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "emblem_zabulon": {
+      "file": "assets/emblem_zabulon.svg",
+      "label": "Emblème Zabulon — navire",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "emblem_dan": {
+      "file": "assets/emblem_dan.svg",
+      "label": "Emblème Dan — serpent",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "emblem_joseph": {
+      "file": "assets/emblem_joseph.svg",
+      "label": "Emblème Joseph — gerbe",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    }
+  },
+  "rules": {
+    "duration": 60,
+    "hearts": 3,
+    "heroSpeed": 320,
+    "enemySpeed": 120,
+    "enemySpeedGrowth": 3,
+    "enemySpawnEvery": 4,
+    "maxEnemies": 8,
+    "maxPickups": 5,
+    "heroSize": 76,
+    "enemySize": 68,
+    "pickupSize": 44,
+    "shield": {
+      "enabled": false,
+      "every": 3,
+      "seconds": 4
+    }
+  },
+  "style": "peinture numérique de jeu mobile, bleu nuit profond et or, lumière chaude, relief et émail, contours dorés, aucun texte ni interface"
+}

@@ -1,0 +1,190 @@
+/* PRO VERSETS+ — service worker : application disponible hors connexion.
+   Stratégie : précache de la coque applicative, puis cache-first pour les
+   ressources locales et network-first pour la navigation (mise à jour douce). */
+
+const VERSION = 'pv-v2.32.0';
+const SHELL = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './assets/css/tokens.css',
+  './assets/css/base.css',
+  './assets/css/components.css',
+  './assets/css/screens.css',
+  './assets/css/arena.css',
+  './assets/css/ludic.css',
+  './assets/css/parcours.css',
+  './assets/css/question.css',
+  './assets/css/reconstruction.css',
+  './assets/css/premium-parcours.css',
+  './assets/css/harmonie-3d.css',
+  './assets/css/journey.css',
+  './assets/css/online.css',
+  './assets/css/experience.css',
+  './assets/css/branding.css',
+  './assets/css/studio-realism.css',
+  './assets/css/bible-hub.css',
+  './assets/css/passage-sheet.css',
+  './assets/img/relief/studio-floor.webp',
+  './assets/img/relief/studio-book.webp',
+  './assets/branding/logo.webp',
+  './assets/branding/verset-ouverture.jpg',
+  './assets/guides/c-est-quoi-pro-versets-plus.pdf',
+  './assets/branding/insigne.webp',
+  './assets/branding/jeu-32.png',
+  './assets/branding/jeu-180.png',
+  './assets/branding/jeu-192.png',
+  './assets/branding/jeu-512.png',
+  './assets/reader/index.html',
+  './assets/reader/assets/index-CCWhYw4C.js',
+  './assets/reader/assets/index-DkrSVbMy.css',
+  './assets/reader/bible/index.json',
+  './assets/img/relief/etoile.svg',
+  './assets/img/relief/coffre.svg',
+  './assets/img/relief/tribu-eau.svg',
+  './assets/img/relief/tribu-tour.svg',
+  './assets/img/relief/tribu-tunique.svg',
+  './assets/img/relief/tribu-loup.svg',
+  './assets/img/relief/tribu-epee.svg',
+  './assets/img/relief/tribu-olivier.svg',
+  './assets/img/relief/tribu-biche.svg',
+  './assets/img/relief/tribu-soleil.svg',
+  './assets/img/relief/tribu-navire.svg',
+  './assets/img/relief/tribu-serpent.svg',
+  './assets/img/relief/tribu-gerbe.svg',
+  './assets/img/relief/tribu-lion.svg',
+  './assets/img/relief/podium.webp',
+  './assets/img/relief/coupe.webp',
+  './assets/img/relief/portrait-0.webp',
+  './assets/img/relief/portrait-1.webp',
+  './assets/img/relief/portrait-2.webp',
+  './assets/img/relief/portrait-3.webp',
+  './assets/img/parcours/route-lumiere.webp',
+  './assets/img/parcours/route-aube.webp',
+  './assets/img/parcours/banniere-ruben.webp',
+  './assets/img/parcours/marque-parcours.webp',
+  './assets/studio/embleme.html',
+  './assets/img/references/arena.webp',
+  './assets/img/references/etude.webp',
+  './assets/img/livre/horizon.webp',
+  './assets/img/livre/marque.webp',
+  './assets/img/livre/livre.webp',
+  './assets/img/livre/focus.webp',
+  './assets/img/livre/avancer.webp',
+  './assets/img/livre/parcours.webp',
+  './assets/img/livre/defi.webp',
+  './assets/img/livre/progression.webp',
+  './assets/css/parcours-home.css',
+  './assets/img/parcours/emblem-hero.png',
+  './assets/img/parcours/castle.png',
+  './assets/img/parcours/emblem_eau.svg',
+  './assets/img/parcours/emblem_tour.svg',
+  './assets/img/parcours/emblem_tunique.svg',
+  './assets/img/parcours/emblem_loup.svg',
+  './assets/img/parcours/emblem_epee.svg',
+  './assets/img/parcours/emblem_olivier.svg',
+  './assets/img/parcours/emblem_biche.svg',
+  './assets/img/parcours/emblem_soleil.svg',
+  './assets/img/parcours/emblem_navire.svg',
+  './assets/img/parcours/emblem_serpent.svg',
+  './assets/img/parcours/emblem_gerbe.svg',
+  './assets/img/parcours/emblem_lion.svg',
+  './assets/js/core/util.js',
+  './assets/js/core/store.js',
+  './assets/js/core/online.js',
+  './assets/js/core/experience.js',
+  './assets/js/core/bible.js',
+  './assets/js/core/bible-library.js',
+  './assets/js/core/study.js',
+  './assets/js/core/study-plans.js',
+  './assets/js/core/ui.js',
+  './assets/js/core/modal.js',
+  './assets/js/core/router.js',
+  './assets/js/core/guide.js',
+  './assets/js/core/emblems.js',
+  './assets/js/data/corpus.js',
+  './assets/js/data/corpus700.js',
+  './assets/js/engine/mastery.js',
+  './assets/js/engine/tribes.js',
+  './assets/js/engine/scoring.js',
+  './assets/js/engine/analytics.js',
+  './assets/js/engine/voice.js',
+  './assets/js/engine/session.js',
+  './assets/js/screens/opening-scene.js',
+  './assets/js/screens/focus.js',
+  './assets/js/screens/social.js',
+  './assets/js/screens/bible-hub.js',
+  './assets/js/screens/bible-search.js',
+  './assets/js/screens/bible-programs.js',
+  './assets/js/screens/passage-sheet.js',
+  './assets/js/screens/avancer.js',
+  './assets/js/screens/training.js',
+  './assets/js/screens/seance.js',
+  './assets/js/screens/engagement.js',
+  './assets/js/screens/defi.js',
+  './assets/js/screens/play.js',
+  './assets/js/data/versification.js',
+  './assets/js/screens/quiz.js',
+  './assets/js/screens/parcours.js',
+  './assets/js/screens/journey.js',
+  './assets/js/screens/onboarding.js',
+  './assets/js/screens/progression.js',
+  './assets/js/screens/collection.js',
+  './assets/js/screens/admin.js',
+  './assets/js/screens/transverse.js',
+  './assets/js/app.js',
+  './assets/icons/icon-192.png',
+  './assets/icons/icon-512.png'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(VERSION).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+
+  if (req.mode === 'navigate' && !url.pathname.endsWith('.pdf')) {
+    event.respondWith(
+      fetch(req).catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+      const copy = res.clone();
+      caches.open(VERSION).then((cache) => cache.put(req, copy)).catch(() => {});
+      return res;
+    }))
+  );
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

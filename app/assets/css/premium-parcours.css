@@ -1,0 +1,156 @@
+/* Bleu cobalt, or et profondeur de la maquette Parcours. */
+:root {
+  --pv-cobalt-panel: radial-gradient(ellipse at 18% 0, #105292 0, #0b2e60 32%, #061b3d 75%, #051532 100%);
+  --pv-cobalt-edge: #78bdf3;
+  --pv-depth: inset 0 1px 0 #d8f5ffbb, inset 0 -3px 9px #208df57a, 0 8px 20px #020916a0;
+  --pv-gold-relief: linear-gradient(180deg, #fff8cf 0%, #ffe568 18%, #ffc231 44%, #e9900d 86%, #ffeb87 100%);
+}
+.view .panel:not(.flat), .view .game-advanced, .view .mode-item, .sheet:not(.game-choice-sheet .sheet) {
+  background-color: #081c3f;
+  border-color: #65a4df;
+  box-shadow: var(--pv-depth);
+}
+.view:not(.bleed) .panel:not(.flat), .view .game-advanced, .view .mode-item, .sheet:not(.game-choice-sheet .sheet) {
+  background-image: var(--pv-cobalt-panel);
+}
+.view .panel.gold-edge { border-color: #e1b65b; }
+.btn-primary {
+  background: var(--pv-gold-relief);
+  color: #111d34;
+  border-color: #fff0a7;
+  box-shadow: inset 0 1px 0 #fff9d6, inset 0 -2px 1px #9b520d80, 0 3px 12px #d7932b46;
+}
+.tabbar .tab { color: #e4f1ff; min-width: 0; }
+.tabbar .tab:not(:first-child)::after {
+  content: ''; width: 1px; height: 55%; position: absolute; top: 24%; left: 0;
+  background: linear-gradient(transparent,#79b9efaa,transparent);
+}
+.tabbar .tab:not([aria-current]) img { filter: grayscale(1) brightness(1.7); }
+.tabbar .tab[aria-current="page"] { background: radial-gradient(ellipse at 50% 100%,#e5a42870,transparent 68%); }
+.tabbar .tab[aria-current="page"]:not(:first-child)::after { background: linear-gradient(transparent,#79b9efaa,transparent); }
+.tabbar .tab-label { font-weight: 700; font-size: clamp(.69rem, 3.1vw, .83rem); }
+.action-sheet-list, .hub-secondary { display: grid; gap: 8px; }
+.hub-secondary { margin-top: 14px; }
+.hub-action, .action-sheet-list .row {
+  display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center;
+  width: 100%; min-height: 49px; gap: 9px; padding: 9px 12px;
+  text-align: left; font: inherit; cursor: pointer; color: #f3f8ff;
+  background: var(--pv-cobalt-panel); border: 1px solid #65a4df; border-radius: 13px;
+  box-shadow: inset 0 1px 0 #a3def47a, 0 4px 9px #01091885;
+}
+.hub-action > svg, .action-sheet-list .row > svg { width: 17px; height: 17px; color: #ffdf90; }
+.action-sheet-list .row small { display: block; margin-top: 2px; color: #c5dbf4; line-height: 1.3; }
+.settings-group { margin: 9px 0; }
+.settings-group summary { list-style: none; }
+.settings-group summary::-webkit-details-marker { display: none; }
+.settings-group[open] summary > svg:last-child { transform: rotate(90deg); }
+.settings-group > div { padding: 3px 4px 6px; }
+
+body[data-route="/parcours"] #view { padding: 0; background: #061a41; }
+.parcours-scene {
+  width: min(100%, 550px); margin: 0 auto; min-height: 100%; display: flex; flex-direction: column;
+  padding: max(8px,env(safe-area-inset-top)) clamp(9px, 2.8vw,17px) max(12px,env(safe-area-inset-bottom));
+  background: radial-gradient(ellipse at 87% 16%, #ffda7d72, transparent 15%),
+    linear-gradient(180deg,#00163725,transparent 58%,#03173344),
+    url('../img/parcours/route-aube.webp') center / 100% 100% no-repeat;
+  color: #fff; font-family: var(--font-ui);
+}
+.journey-heading { position: relative; min-height: 102px; text-align: center; display: grid; justify-items: center; gap: 3px; padding: 0 34px 8px; }
+.journey-heading h1 {
+  margin: 1px 0; padding: 3px 22px; border: 2px solid #ffdb86; border-radius: 999px;
+  background: linear-gradient(#144281,#041938); font: italic 820 clamp(1rem, 4.4vw, 1.3rem) var(--font-ui); box-shadow: 0 4px 8px #0009;
+}
+.journey-back { position: absolute; top: 32px; left: 4px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: #fff;
+  background: linear-gradient(#1c5797,#071d48); border: 2px solid #c3e7ff; box-shadow: 0 5px 9px #0008; cursor: pointer; }
+.journey-back svg { width: 24px; height: 24px; }
+.journey-hero, .journey-card {
+  background: var(--pv-cobalt-panel); border: 1px solid var(--pv-cobalt-edge); box-shadow: var(--pv-depth);
+}
+.journey-hero { border-radius: 24px; padding: clamp(9px, 2.7vw, 17px); }
+.journey-tribe { display: grid; grid-template-columns: clamp(63px, 21vw, 116px) minmax(0,1fr); gap: clamp(7px, 3vw, 16px); align-items: center; }
+.journey-flag { display: grid; place-items: center; width: 100%; height: clamp(78px, 23vw, 128px); object-fit: contain; filter: drop-shadow(0 5px 6px #010919); }
+.journey-flag-fallback { background: linear-gradient(#2765a2,#061d46); border: 2px solid #ffdb82; border-radius: 12px 12px 28px 28px; }
+.journey-flag-fallback .ph-hex-img { max-width: 90%; }
+.journey-title h2 { margin: 0; font: italic 850 clamp(.95rem, 4.25vw, 1.45rem)/1.07 var(--font-ui); }
+.journey-title h2 strong { display: block; font-size: clamp(1.6rem, 8.4vw, 3.1rem); font-weight: 950; text-transform: uppercase; color: #ffdf79; overflow-wrap: anywhere; }
+.journey-tags { display: flex; align-items: center; gap: 5px; margin-top: 3px; flex-wrap: wrap; }
+.journey-level, .journey-rank {
+  border-radius: 999px; padding: 4px 8px; line-height: 1; font: italic 800 clamp(.65rem, 2.9vw, .91rem) var(--font-ui);
+}
+.journey-level { cursor: pointer; border: 1px solid #8bd4ff; color: #fff; background: linear-gradient(#1760b0,#0a346a); }
+.journey-rank { color: #182034; background: var(--pv-gold-relief); }
+.journey-meter { margin: 5px 0 9px; }
+.journey-meter .row-between { font-size: clamp(.8rem, 4.4vw, 1.22rem); font-weight: 800; font-style: italic; }
+.journey-stars { display: flex; align-items: center; gap: 7px; }
+.journey-stars svg { width: 24px; height: 24px; fill: #ffcd48; color: #ffec9c; filter: drop-shadow(0 2px 4px #e5a12f); }
+.journey-meter strong, .journey-meter b { color: #ffdf79; }
+.journey-bar { height: 13px; border-radius: 999px; background: #243d63; border: 1px solid #e9f6ff; margin-top: 3px; overflow: hidden; }
+.journey-bar i { display: block; height: 100%; background: var(--pv-gold-relief); }
+.journey-meter p { margin: 5px 1px 0; text-align: center; font-size: clamp(.68rem, 2.75vw, .91rem); font-style: italic; line-height: 1.25; }
+.journey-track {
+  display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 43px; padding: 3px 6px;
+  font: italic 820 clamp(.67rem, 2.8vw, .95rem) var(--font-ui); color: #fff;
+  border-radius: 999px; background: linear-gradient(#184779,#061b40); border: 1px solid #ffde85;
+  box-shadow: inset 0 -2px 4px #d7a63e6e;
+}
+.journey-track svg { width: clamp(16px, 5.2vw, 27px); height: auto; color: #ffda65; }
+.journey-map-area { display: grid; grid-template-columns: 58% 42%; min-height: clamp(305px, 84vw, 460px); flex: 1 0 auto; margin-top: 9px; }
+.journey-map { position: relative; border: 0; margin: 0; overflow: visible; background: none; min-height: 0; }
+.journey-path { position: absolute; inset: 0 0 26px 0; }
+.journey-stop {
+  position: absolute; bottom: var(--step-y); left: min(var(--step-x),calc(100% - clamp(88px, 28vw, 140px))); z-index: 1;
+  display: flex; align-items: center; min-height: 36px; padding: 0; border: 0; text-align: left;
+  background: none; color: #fff; font: italic 800 clamp(.63rem, 2.8vw, .94rem) var(--font-ui); cursor: pointer;
+}
+.journey-pin {
+  display: grid; place-items: center; width: clamp(29px,8vw,43px); aspect-ratio: 1; flex: none; z-index: 1;
+  transform: rotate(-45deg); border-radius: 55% 55% 55% 7%;
+  background: linear-gradient(135deg,#061831,#235487); border: 2px solid #d5efff; box-shadow: 0 3px 7px #000c;
+}
+.journey-pin b { transform: rotate(45deg); font-style: normal; font-size: clamp(.82rem, 3.2vw, 1.27rem); }
+.journey-stop-label {
+  margin-left: -5px; padding: 3px 6px 3px 9px; border: 1px solid #b8d9f6; border-radius: 999px;
+  background: linear-gradient(#153651,#06162c); text-shadow: 0 1px 2px #000;
+}
+.journey-stop[aria-current="step"] { z-index: 2; }
+.journey-stop[aria-current="step"] :is(.journey-pin,.journey-stop-label) {
+  background: linear-gradient(#965912,#382211); border-color: #ffe89c; box-shadow: 0 0 13px #ffbe42;
+}
+.journey-all { position: absolute; bottom: 0; left: 0; display: flex; gap: 3px; align-items: center; min-height: 34px;
+  padding: 3px 7px; border: 1px solid #bddeef; border-radius: 99px; color: white; background: #071c3be5;
+  font: 700 .66rem var(--font-ui); cursor: pointer; }
+.journey-all svg { width: 12px; }
+.journey-side { display: flex; flex-direction: column; gap: clamp(6px, 2.7vw, 15px); padding: 12px 0 0 5px; }
+.journey-card {
+  display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 4px;
+  min-height: clamp(73px, 19vw, 112px); width: 100%; padding: 7px; border-radius: 15px; color: #fff;
+  font: italic 780 clamp(.69rem, 3.2vw, 1rem)/1.1 var(--font-ui); text-align: left; cursor: pointer;
+}
+.journey-card small { grid-column: 1/-1; text-align: center; color: #ecf3fd; font: italic 550 clamp(.62rem,2.55vw,.82rem)/1.25 var(--font-ui); }
+.journey-card-icon svg { width: clamp(18px, 6.7vw, 35px); height: auto; color: #ffdc74; filter: drop-shadow(0 2px 2px #3d2206); }
+.journey-card-arrow svg { width: 13px; }
+.journey-start { flex:none; text-align:center; margin-top:auto; padding-top:10px; }
+.journey-dock {
+  position:sticky; bottom:0; z-index:4; flex:none; text-align:center;
+  padding:9px 0 max(8px,env(safe-area-inset-bottom)); pointer-events:none;
+  transition:opacity .16s ease, transform .16s ease;
+}
+.journey-dock .journey-play { pointer-events:auto; }
+.journey-dock.is-tucked { opacity:0; transform:translateY(12px); }
+.journey-dock.is-tucked .journey-play { pointer-events:none; }
+.journey-dock:focus-within { opacity:1; transform:none; }
+.journey-settings { left:auto; right:0; }
+.challenge-banner { position:relative; }
+.pv-hub-game-settings { position:absolute; top:10px; right:10px; }
+.journey-play {
+  display: inline-flex; align-items: center; justify-content: center; gap: 13px; width: min(70%, 350px);
+  min-height: clamp(54px, 15vw, 77px); border: 3px solid #fff4bf; border-radius: 999px;
+  color: #061d44; background: var(--pv-gold-relief); box-shadow: 0 0 19px #ffcc5aba, inset 0 -3px 0 #98560b97, 0 6px 5px #281707b0;
+  font: italic 950 clamp(1.38rem, 7vw, 2.35rem) var(--font-ui); cursor: pointer;
+}
+.journey-play svg { width: 25px; height: 25px; fill: #061d44; }
+@media (max-width: 359px) {
+  .journey-side { padding-left: 1px; }
+  .journey-card { padding: 6px 4px; gap: 3px; }
+  .journey-track { font-size: .65rem; gap: 3px; }
+}

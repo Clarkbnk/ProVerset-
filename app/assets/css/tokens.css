@@ -1,0 +1,99 @@
+﻿/* PRO VERSETS+ — jetons de design (charte strictement applicable) */
+:root {
+  /* Bleu nuit profond dominant */
+  --navy-950: #04102a;
+  --navy-900: #071735;
+  --navy-850: #081e42;
+  --navy-800: #0a2450;
+  --navy-750: #0b2a5c;
+  --navy-700: #0e3268;
+  --navy-600: #133d7c;
+
+  /* Or champagne — action / prestige */
+  --gold: #bd9143;
+  --gold-400: #d0a459;
+  --gold-300: #e3c07a;
+  --gold-200: #f0d9a4;
+  --gold-ink: #2a1d05;
+
+  /* Blanc ivoire — lecture */
+  --ivory: #f6f2e6;
+  --ivory-80: rgba(246, 242, 230, 0.8);
+  --ivory-60: rgba(246, 242, 230, 0.6);
+  --ivory-40: rgba(246, 242, 230, 0.4);
+  --ivory-15: rgba(246, 242, 230, 0.15);
+  --ivory-08: rgba(246, 242, 230, 0.08);
+
+  /* Bleu lumineux — états interactifs */
+  --azure: #4c8dff;
+  --azure-dim: #2f6fd8;
+  --azure-soft: rgba(76, 141, 255, 0.16);
+
+  /* Vert uniquement réussite · orange passages à renforcer */
+  --success: #2fa36b;
+  --success-soft: rgba(47, 163, 107, 0.16);
+  --warn: #e0893f;
+  --warn-soft: rgba(224, 137, 63, 0.16);
+  --danger: #d15b5b;
+
+  /* Typographie */
+  --font-ui: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --font-num: "Segoe UI", system-ui, sans-serif;
+
+  --fs-xs: 0.8rem;
+  --fs-sm: 0.88rem;
+  --fs-base: 0.95rem;
+  --fs-md: 1.06rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.55rem;
+  --fs-2xl: 2.1rem;
+  --fs-3xl: 3rem;
+
+  /* Rayons, ombres, profondeur */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+
+  --shadow-panel: 0 18px 40px -24px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-lift: 0 26px 60px -30px rgba(0, 0, 0, 0.95);
+  --ring-gold: inset 0 0 0 1px rgba(189, 145, 67, 0.42);
+  --ring-soft: inset 0 0 0 1px rgba(246, 242, 230, 0.1);
+
+  /* Espacements */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-7: 32px;
+  --s-8: 40px;
+
+  /* Transitions 150–800 ms */
+  --t-fast: 150ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  --t-base: 260ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  --t-slow: 520ms cubic-bezier(0.2, 0.7, 0.3, 1);
+
+  /* Accessibilité : intensité d'effets pilotable */
+  --fx: 1;
+  --tabbar-h: 82px;
+}
+
+/* Qualité graphique réglable */
+html[data-quality="eco"] {
+  --shadow-panel: 0 10px 20px -18px rgba(0, 0, 0, 0.8);
+  --shadow-lift: 0 12px 24px -20px rgba(0, 0, 0, 0.85);
+}
+html[data-quality="eco"] .aurora,
+html[data-quality="eco"] .card-grain { display: none; }
+
+html[data-motion="reduced"] * {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+}
+
+

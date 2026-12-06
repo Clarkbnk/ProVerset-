@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "template": "voxel",
+  "title": "Pro Versets+ · Emblèmes des tribus",
+  "runtime": [
+    "three"
+  ],
+  "slots": {
+    "eau": {
+      "file": "assets/emblem_eau.svg",
+      "label": "Emblème · eau",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "tour": {
+      "file": "assets/emblem_tour.svg",
+      "label": "Emblème · tour",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "tunique": {
+      "file": "assets/emblem_tunique.svg",
+      "label": "Emblème · tunique",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "loup": {
+      "file": "assets/emblem_loup.svg",
+      "label": "Emblème · loup",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "epee": {
+      "file": "assets/emblem_epee.svg",
+      "label": "Emblème · epee",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "olivier": {
+      "file": "assets/emblem_olivier.svg",
+      "label": "Emblème · olivier",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "biche": {
+      "file": "assets/emblem_biche.svg",
+      "label": "Emblème · biche",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "soleil": {
+      "file": "assets/emblem_soleil.svg",
+      "label": "Emblème · soleil",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "navire": {
+      "file": "assets/emblem_navire.svg",
+      "label": "Emblème · navire",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "serpent": {
+      "file": "assets/emblem_serpent.svg",
+      "label": "Emblème · serpent",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "gerbe": {
+      "file": "assets/emblem_gerbe.svg",
+      "label": "Emblème · gerbe",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "lion": {
+      "file": "assets/emblem_lion.svg",
+      "label": "Emblème · lion",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    }
+  },
+  "rules": {
+    "duration": 4,
+    "scene": "embleme"
+  }
+}
+

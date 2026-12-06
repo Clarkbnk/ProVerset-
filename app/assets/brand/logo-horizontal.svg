@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 200" width="840" height="200" role="img" aria-label="PRO VERSETS+">
+  <defs>
+    <linearGradient id="lg-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF7E0"/>
+      <stop offset="30%" stop-color="#F0D9A4"/>
+      <stop offset="55%" stop-color="#E3C07A"/>
+      <stop offset="78%" stop-color="#BD9143"/>
+      <stop offset="100%" stop-color="#8C6624"/>
+    </linearGradient>
+    <linearGradient id="lg-soft" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8C6624"/><stop offset="50%" stop-color="#BD9143"/><stop offset="100%" stop-color="#FFF3D2"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(6,18) scale(0.68)">
+    <circle cx="120" cy="120" r="112" fill="none" stroke="url(#lg-gold)" stroke-width="3" opacity="0.5"/>
+    <path d="M68 104 L82 58 L98 82 L120 44 L142 82 L158 58 L172 104 Z" fill="url(#lg-gold)"/>
+    <rect x="68" y="104" width="104" height="12" rx="5" fill="url(#lg-soft)"/>
+    <path d="M120 126 C 100 116, 72 114, 46 120 L 46 176 C 72 170, 100 172, 120 184 Z" fill="url(#lg-gold)" opacity="0.16"/>
+    <path d="M120 126 C 140 116, 168 114, 194 120 L 194 176 C 168 170, 140 172, 120 184 Z" fill="url(#lg-gold)" opacity="0.16"/>
+    <path d="M120 126 C 100 116, 72 114, 46 120 L 46 176 C 72 170, 100 172, 120 184" fill="none" stroke="url(#lg-gold)" stroke-width="4.4" stroke-linejoin="round"/>
+    <path d="M120 126 C 140 116, 168 114, 194 120 L 194 176 C 168 170, 140 172, 120 184" fill="none" stroke="url(#lg-gold)" stroke-width="4.4" stroke-linejoin="round"/>
+    <path d="M120 126 L120 184" stroke="url(#lg-gold)" stroke-width="3.4"/>
+  </g>
+  <text x="200" y="102" font-family="'Segoe UI Black','Arial Black','Segoe UI',Arial,sans-serif" font-size="58" font-weight="900" font-style="italic" letter-spacing="1" fill="url(#lg-gold)">PRO VERSETS+</text>
+  <text x="204" y="140" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15.5" font-weight="600" letter-spacing="2.1" fill="#F6F2E6" opacity="0.85">APPRENDS · RELÈVE LE DÉFI · DEVIENS CHAMPION</text>
+  <rect x="204" y="156" width="58" height="2.2" rx="1.1" fill="url(#lg-gold)" opacity="0.8"/>
+</svg>

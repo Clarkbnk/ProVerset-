@@ -1,0 +1,11 @@
+PRO VERSETS+ — rapport de construction du corpus
+Date : 2026-11-30T10:45:39
+Passages retenus : 500 / 500 demandés
+Ancien Testament : 277 · Nouveau Testament : 223
+Livres distincts : 66
+Difficultés : F=200 M=200 P=100
+Catégories : Salut et grâce (65), Promesses (52), Sagesse (51), Foi et confiance (45), Prière et communion (43), Vie chrétienne (43), Espérance et persévérance (42), Amour et relations (38), Courage et combat spirituel (35), Paix et consolation (32), Repentance et sainteté (29), Famille (25)
+Longueur moyenne : 25.9 mots
+Taille du fichier : 422.9 Ko
+
+PROBLÈMES DÉTECTÉS (0) :

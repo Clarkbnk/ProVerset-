@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "assets": {
+    "castle": {
+      "slot": "castle",
+      "file": "assets/castle.svg",
+      "source": "template",
+      "appliedAt": "2026-12-02T09:22:41.967Z",
+      "license": "MIT (bundled template art, original to dsh-game-studio)",
+      "sha256": "b7c59f21edb46f38cd15fff70294e27d53df55c160f23ee790898c405f19dbc2"
+    },
+    "emblem_ruben": {
+      "slot": "emblem_ruben",
+      "file": "assets/emblem_ruben.svg",
+      "source": "template",
+      "appliedAt": "2026-12-02T09:22:41.967Z",
+      "license": "MIT (bundled template art, original to dsh-game-studio)",
+      "sha256": "093363ceb29837574e5f4f0f208a5045dc15ac9d9800073c98efde5b91cecea2"
+    },
+    "emblem_simeon": {
+      "slot": "emblem_simeon",
+      "file": "assets/emblem_simeon.svg",
+      "source": "template",
+      "appliedAt": "2026-12-02T09:22:41.967Z",
+      "license": "MIT (bundled template art, original to dsh-game-studio)",
+      "sha256": "b9c2cccde04a428520ee4ad3217566ec74cc90abd26b347bf0a440e74240a4f1"
+    },
+    "emblem_levi": {
+      "slot": "emblem_levi",
+      "file": "assets/emblem_levi.svg",
+      "source": "template",
+      "appliedAt": "2026-12-02T09:22:41.967Z",
+      "license": "MIT (bundled template art, original to dsh-game-studio)",
+      "sha256": "eaa9b3b607ea7b9ec475885e95a89d1f5d882ae7ee43dd2ca1e5d917d29428fc"
+    },
+    "emblem_benjamin": {
+      "slot": "emblem_benjamin",
+      "file": "assets/emblem_benjamin.svg",
+      "source": "template",
+      "appliedAt": "2026-12-02T09:22:41.967Z",
+      "license": "MIT (bundled template art, original to dsh-game-studio)",
+      "sha256": "0ba1eccc772ff66a5f8e4963e8b159eb92481dfd49a1459441ffbd5ffce816fd"
+    },
+    "emblem_gad": {
+      "slot": "emblem_gad",
+      "file": "assets/emblem_gad.svg",
+      "source": "template",
+      "appliedAt": "2026-12-02T09:22:41.967Z",
+      "license": "MIT (bundled template art, original to dsh-game-studio)",
+      "sha256": "ba97a3b28c4f7cac9b469ddd72623c09e253f67aa8a8239e32a895a3fde27efe"
+    },
+    "emblem_aser": {
+      "slot": "emblem_aser",
+      "file": "assets/emblem_aser.svg",
+      "source": "template",
+      "appliedAt": "2026-12-02T09:22:41.967Z",
+      "license": "MIT (bundled template art, original to dsh-game-studio)",
+      "sha256": "81504c9e25cbed5790fd5ebb7d604125f2ef83a14c0563b10b8dce0b22e5aff9"
+    },
+    "emblem_nephtali": {
+      "slot": "emblem_nephtali",
+      "file": "assets/emblem_nephtali.svg",
+      "source": "template",
+      "appliedAt": "2026-12-02T09:22:41.967Z",
+      "license": "MIT (bundled template art, original to dsh-game-studio)",
+      "sha256": "708e485c330f7b332fb774128b7f7eebe75e5fd3a16298fddb18e8a5fdf151ce"
+    },
+    "emblem_issacar": {
+      "slot": "emblem_issacar",
+      "file": "assets/emblem_issacar.svg",
+      "source": "template",
+      "appliedAt": "2026-12-02T09:22:41.967Z",
+      "license": "MIT (bundled template art, original to dsh-game-studio)",
+      "sha256": "09bead9421f32de79605c273e5b0b664120e2d1f4776796c8c4c632674cfe2fe"
+    },
+    "emblem_zabulon": {
+      "slot": "emblem_zabulon",
+      "file": "assets/emblem_zabulon.svg",
+      "source": "template",
+      "appliedAt": "2026-12-02T09:22:41.967Z",
+      "license": "MIT (bundled template art, original to dsh-game-studio)",
+      "sha256": "08b0e94050003f3b85c11efd96f8b7be7dd7ee398dec73f86a7a46ea7a445d25"
+    },
+    "emblem_dan": {
+      "slot": "emblem_dan",
+      "file": "assets/emblem_dan.svg",
+      "source": "template",
+      "appliedAt": "2026-12-02T09:22:41.967Z",
+      "license": "MIT (bundled template art, original to dsh-game-studio)",
+      "sha256": "3eaeb3505cb4519eabe391a8307fe1179dae49d432da1102ce12708dbc9ddf2d"
+    },
+    "emblem_joseph": {
+      "slot": "emblem_joseph",
+      "file": "assets/emblem_joseph.svg",
+      "source": "template",
+      "appliedAt": "2026-12-02T09:22:41.967Z",
+      "license": "MIT (bundled template art, original to dsh-game-studio)",
+      "sha256": "9809b8601c4a72982f37fecadc0a334566f9f537f4f62e1d0bed6837ddee5d61"
+    }
+  }
+}

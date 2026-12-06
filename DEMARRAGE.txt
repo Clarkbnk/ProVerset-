@@ -1,0 +1,27 @@
+PRO VERSETS+ — Reconstruction locale, revue des maquettes
+
+1. Extraire le ZIP dans un dossier.
+2. Ouvrir le dossier app dans un terminal.
+3. Lancer : node server.mjs 5183
+4. Ouvrir : http://127.0.0.1:5183
+5. Tests de logique depuis app : node tools/test.mjs
+
+Le logiciel Node.js doit être disponible. Le jeu ne demande aucune
+installation de dépendances. Le serveur écoute sur la machine locale.
+
+Pour essayer le scénario sans micro : Parcours, choisir « Mots & réf. »,
+puis JOUER et LANCER. La version de recette couvre le solo et le jeu
+entre amis sur le même appareil.
+
+Les règles de conversion en étoiles et les durées restent provisoires.
+Les parties de Joseph et Juda sont suspendues en attendant une offre N4
+suffisante. Les salons à distance et la supervision sont hors de ce lot.
+Le test d’un microphone réel et la validation sur appareils physiques
+restent à faire avant publication.
+
+game-studio/emblemes-3d contient les scènes sources dsh-game-studio (emblèmes et coupe) et les
+douze symboles. L’application intègre l’export dans assets/studio.
+Le décor illustré a été généré avec ImageGen puis optimisé en WebP.
+Brief : citadelle antique au crépuscule, palette cobalt et or, chemin
+lumineux sinueux, montagnes, composition verticale sans interface ni texte.
+

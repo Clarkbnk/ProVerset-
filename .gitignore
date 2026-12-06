@@ -1,0 +1,22 @@
+# Identifiants et configuration locale
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.vercel/
+.supabase/
+
+# Dépendances et sorties de travail
+node_modules/
+__pycache__/
+.studio/
+dist/
+*.log
+.DS_Store
+Thumbs.db
+/captures/
+/references/
+/app/livrables/
+/app/shots/
+/app/tools/audit-*.json

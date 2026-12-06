@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="PRO VERSETS+ — emblème monochrome">
+  <g fill="none" stroke="#F6F2E6" stroke-width="4" stroke-linejoin="round">
+    <circle cx="120" cy="120" r="110" opacity="0.5"/>
+    <path d="M68 104 L82 58 L98 82 L120 44 L142 82 L158 58 L172 104 Z"/>
+    <rect x="68" y="104" width="104" height="12" rx="5"/>
+    <path d="M120 126 C 100 116, 72 114, 46 120 L 46 176 C 72 170, 100 172, 120 184"/>
+    <path d="M120 126 C 140 116, 168 114, 194 120 L 194 176 C 168 170, 140 172, 120 184"/>
+    <path d="M120 126 L120 184"/>
+  </g>
+</svg>
