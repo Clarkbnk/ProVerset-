@@ -233,3 +233,23 @@ html.pv-alive .qshell.quiz-v2 .qslot.qslot-current { animation: qv-slot-glow 1.6
 /* Titre du tiroir toujours sur une ligne (« Choisis le chapitre ») */
 html .quiz-v2-sheet .sheet-head h2 { white-space: nowrap; gap: 8px; padding-inline: 12px; font-size: clamp(.86rem, 3.9vw, 1.25rem); letter-spacing: -.01em; }
 html .quiz-v2-sheet .sheet-head .icon-btn { width: clamp(40px, 11vw, 48px); height: clamp(40px, 11vw, 48px); flex: none; }
+
+/* ---------- Tiroir ouvert : il ne cache plus « Ma réponse » ----------
+   quiz.js mesure le tiroir et pose --qv-sheet-h : on réserve cette hauteur
+   sous le contenu, l'écran défile si la place manque (le tiroir laisse
+   l'arrière-plan défilable : scrim transparent aux gestes). */
+html .qshell.quiz-v2.quiz-choices-open { flex: none; height: auto; min-height: 100%; padding-bottom: calc(var(--qv-sheet-h, 0px) + 10px); }
+.quiz-v2-sheet .scrim { pointer-events: none; }
+html .qshell.quiz-v2 .qbook.qbook-ref { height: clamp(150px, 26svh, 330px); }
+html .qshell.quiz-v2 .qbook:not(.qbook-ref) { min-height: clamp(120px, 20svh, 240px); }
+
+/* Tiroir plus compact */
+html .quiz-v2-sheet .sheet-grip { margin: 6px auto 2px; }
+html .quiz-v2-sheet .sheet-head { padding: 2px 12px 6px; }
+html .quiz-v2-sheet .sheet-head h2 { padding-block: 6px; }
+html .quiz-v2-sheet .sheet-head .icon-btn { width: clamp(38px, 6svh, 48px); height: clamp(38px, 6svh, 48px); }
+html .quiz-v2-sheet .qchoices-grid { gap: clamp(6px, 1.2svh, 12px); }
+html .quiz-v2-sheet .qchoices-grid .qwordbtn { min-height: clamp(40px, 6svh, 58px); }
+html .quiz-v2-sheet.reference-choice-sheet .qchoices-grid .qwordbtn { min-height: clamp(42px, 6.2svh, 60px); }
+html .quiz-v2-sheet .sheet { padding-bottom: max(clamp(30px, 5svh, 64px), calc(env(safe-area-inset-bottom) + 26px)); }
+html .quiz-v2-sheet .sheet::after { height: clamp(44px, 8svh, 90px); }

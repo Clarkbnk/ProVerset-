@@ -163,6 +163,7 @@
       opener.hidden = true;
       entry = PV.modal.open({
         title, className: 'game-choice-sheet quiz-v2-sheet' + (reference ? ' reference-choice-sheet' : ''), backdropDismiss: false, focus: false,
+        freeBackground: true,
         descriptionId: accessiblePrompt.id,
         body: h('div', null, accessiblePrompt, body),
         actions: [
@@ -173,11 +174,35 @@
         ],
         onClose: () => {
           entry = null;
+          room?.disconnect();
+          shell.style.removeProperty('--qv-sheet-h');
+          document.getElementById('view').style.removeProperty('scroll-padding-bottom');
           shell.classList.remove('quiz-choices-open');
           opener.hidden = false;
           if (!document.getElementById('view').inert && opener.isConnected) opener.focus({ preventScroll: true });
         }
       });
+      reserveRoom(shell);
+    }
+    /* Le tiroir couvre le bas de l'écran : on réserve sa hauteur sous le
+       contenu pour que « Ma réponse » reste visible, en faisant défiler
+       l'écran si la place manque. */
+    let room = null;
+    function reserveRoom(shell) {
+      if (!entry || !window.ResizeObserver) return;
+      const view = document.getElementById('view');
+      let revealed = false;
+      room = new ResizeObserver(() => {
+        if (!entry || !shell.isConnected) return;
+        const height = Math.round(entry.sheet.getBoundingClientRect().height);
+        shell.style.setProperty('--qv-sheet-h', height + 'px');
+        view.style.scrollPaddingBottom = (height + 8) + 'px';
+        if (!revealed && height) {
+          revealed = true;
+          requestAnimationFrame(() => shell.querySelector('.qanswer:not([hidden])')?.scrollIntoView({ block: 'nearest' }));
+        }
+      });
+      room.observe(entry.sheet);
     }
     function setTitle(next, nextPrompt) {
       title = next;

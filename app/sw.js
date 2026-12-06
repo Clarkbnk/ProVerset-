@@ -2,7 +2,7 @@
    Stratégie : précache de la coque applicative, puis cache-first pour les
    ressources locales et network-first pour la navigation (mise à jour douce). */
 
-const VERSION = 'pv-v2.39.0';
+const VERSION = 'pv-v2.40.0';
 const SHELL = [
   './',
   './index.html',

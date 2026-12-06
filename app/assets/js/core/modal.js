@@ -60,11 +60,12 @@
     );
 
     const wrap = h('div', { class: 'sheet-wrap sheet-wrap-bottom' + (o.className ? ' ' + o.className : '') }, scrim, sheet);
-    const entry = { element: wrap, sheet, scrim, onClose: o.onClose, bodyWrap, trigger };
+    // freeBackground : tiroir de jeu qui laisse l'écran derrière lui défilable.
+    const entry = { element: wrap, sheet, scrim, onClose: o.onClose, bodyWrap, trigger, free: !!o.freeBackground };
 
     layer().appendChild(wrap);
     stack.push(entry);
-    lockBackground(true);
+    lockBackground(stack.some((item) => !item.free));
     if (o.initialFocus && sheet.contains(o.initialFocus)) o.initialFocus.focus({ preventScroll:true });
     requestAnimationFrame(() => {
       if (stack[stack.length - 1] !== entry) return;
@@ -107,7 +108,7 @@
     else entry.element.remove();
     document.removeEventListener('keydown', entry.element._onKey);
     const prev = stack[stack.length - 1];
-    lockBackground(!!prev);
+    lockBackground(stack.some((item) => !item.free));
     if (prev && wasTop) {
       prev.element.classList.remove('hide-layer');
       prev.element.inert = false;
