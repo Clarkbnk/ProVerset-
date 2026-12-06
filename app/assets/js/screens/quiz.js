@@ -192,17 +192,28 @@
       if (!entry || !window.ResizeObserver) return;
       const view = document.getElementById('view');
       let revealed = false;
+      const answer = shell.querySelector('.qanswer:not(.qpractice-correction)');
+      // Ramène « Ma réponse » au-dessus du tiroir, avec un espace, dès qu'elle
+      // déborde (ouverture du tiroir, ou résumé qui l'agrandit après un choix).
+      const keepVisible = (smooth) => requestAnimationFrame(() => {
+        if (!entry || !answer?.isConnected || answer.hidden) return;
+        const limit = entry.sheet.getBoundingClientRect().top - 16;
+        if (answer.getBoundingClientRect().bottom > limit) answer.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' });
+      });
       room = new ResizeObserver(() => {
         if (!entry || !shell.isConnected) return;
         const height = Math.round(entry.sheet.getBoundingClientRect().height);
         shell.style.setProperty('--qv-sheet-h', height + 'px');
-        view.style.scrollPaddingBottom = (height + 8) + 'px';
-        if (!revealed && height) {
-          revealed = true;
-          requestAnimationFrame(() => shell.querySelector('.qanswer:not([hidden])')?.scrollIntoView({ block: 'nearest' }));
-        }
+        view.style.scrollPaddingBottom = (height + 20) + 'px';
+        if (!height) return;
+        keepVisible(revealed);
+        revealed = true;
       });
       room.observe(entry.sheet);
+      if (answer) room.observe(answer);
+      // Le tiroir arrive par une animation : on revérifie une fois en place.
+      entry.sheet.addEventListener('transitionend', () => keepVisible(true));
+      setTimeout(() => keepVisible(true), 500);
     }
     function setTitle(next, nextPrompt) {
       title = next;
@@ -474,7 +485,6 @@
       const step = Math.min(q.block, 2);
       PV.util.clear(stage);
       stage.append(h('span', null, 'Étape ' + (step + 1) + ' / 3'), dots(3, q.block));
-      referenceSlots.forEach((slot,i)=>slot.classList.toggle('qslot-current',!q.done&&i===q.block));
       prompt.textContent = asks[step];
       PV.ui.typeText(prompt);
       drawer.setTitle(titles[step], asks[step] + ' ' + (passage.excerpt || passage.text));

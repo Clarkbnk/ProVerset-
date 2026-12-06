@@ -131,9 +131,6 @@ html .qshell.quiz-v2 .qslot {
   border: 2px solid transparent; background: linear-gradient(180deg,#0c1f45,#071535) padding-box, var(--qv-gold-edge) border-box;
   box-shadow: inset 0 2px 6px #000a, 0 0 8px #ffc24a44; color: #fff; font: italic 750 clamp(.8rem, 3.9cqw, 1.08rem)/1.1 var(--font-ui);
 }
-html .qshell.quiz-v2 .qslot.qslot-current { color: #fff; text-shadow: 0 1px 2px #6a3a06, 0 0 6px #7a4a0e;
-  background: linear-gradient(180deg,#ffe9a0,#ffc63d 42%,#e08a1a 80%,#f6b23a) padding-box, var(--qv-gold-edge) border-box;
-  box-shadow: 0 0 16px #ffbf3acc, inset 0 1px 0 #fff8, inset 0 -3px 6px #a8641a88; }
 html .qshell.quiz-v2 .qslot.filled { color: #142243; text-shadow: none;
   background: linear-gradient(180deg,#fff6cf,#ffd761 45%,#e8a43a) padding-box, var(--qv-gold-edge) border-box; box-shadow: 0 0 12px #ffc24a88, inset 0 1px 0 #fff; }
 html .qshell.quiz-v2 .qchoices-open { border-radius: 999px; }
@@ -228,8 +225,6 @@ html.pv-alive .quiz-v2-sheet.reference-choice-sheet .qwordbtn:nth-child(3)::afte
 html.pv-alive .quiz-v2-sheet.reference-choice-sheet .qwordbtn:nth-child(4)::after { animation-delay: 1.5s; }
 html.pv-alive .quiz-v2-sheet.reference-choice-sheet .qwordbtn:nth-child(5)::after { animation-delay: 2s; }
 @keyframes qv-sheen { 0%, 55% { background-position: -160% 0; } 100% { background-position: 160% 0; } }
-html.pv-alive .qshell.quiz-v2 .qslot.qslot-current { animation: qv-slot-glow 1.6s ease-in-out infinite; }
-@keyframes qv-slot-glow { 50% { box-shadow: 0 0 26px #ffcf55, inset 0 1px 0 #fff8, inset 0 -3px 6px #a8641a88; filter: brightness(1.08); } }
 /* Titre du tiroir toujours sur une ligne (« Choisis le chapitre ») */
 html .quiz-v2-sheet .sheet-head h2 { white-space: nowrap; gap: 8px; padding-inline: 12px; font-size: clamp(.86rem, 3.9vw, 1.25rem); letter-spacing: -.01em; }
 html .quiz-v2-sheet .sheet-head .icon-btn { width: clamp(40px, 11vw, 48px); height: clamp(40px, 11vw, 48px); flex: none; }
@@ -238,7 +233,7 @@ html .quiz-v2-sheet .sheet-head .icon-btn { width: clamp(40px, 11vw, 48px); heig
    quiz.js mesure le tiroir et pose --qv-sheet-h : on réserve cette hauteur
    sous le contenu, l'écran défile si la place manque (le tiroir laisse
    l'arrière-plan défilable : scrim transparent aux gestes). */
-html .qshell.quiz-v2.quiz-choices-open { flex: none; height: auto; min-height: 100%; padding-bottom: calc(var(--qv-sheet-h, 0px) + 10px); }
+html .qshell.quiz-v2.quiz-choices-open { flex: none; height: auto; min-height: 100%; padding-bottom: calc(var(--qv-sheet-h, 0px) + 22px); }
 .quiz-v2-sheet .scrim { pointer-events: none; }
 html .qshell.quiz-v2 .qbook.qbook-ref { height: clamp(150px, 26svh, 330px); }
 html .qshell.quiz-v2 .qbook:not(.qbook-ref) { min-height: clamp(120px, 20svh, 240px); }
@@ -249,7 +244,7 @@ html .quiz-v2-sheet .sheet-head { padding: 2px 12px 6px; }
 html .quiz-v2-sheet .sheet-head h2 { padding-block: 6px; }
 html .quiz-v2-sheet .sheet-head .icon-btn { width: clamp(38px, 6svh, 48px); height: clamp(38px, 6svh, 48px); }
 html .quiz-v2-sheet .qchoices-grid { gap: clamp(6px, 1.2svh, 12px); }
-html .quiz-v2-sheet .qchoices-grid .qwordbtn { min-height: clamp(40px, 6svh, 58px); }
-html .quiz-v2-sheet.reference-choice-sheet .qchoices-grid .qwordbtn { min-height: clamp(42px, 6.2svh, 60px); }
-html .quiz-v2-sheet .sheet { padding-bottom: max(clamp(30px, 5svh, 64px), calc(env(safe-area-inset-bottom) + 26px)); }
-html .quiz-v2-sheet .sheet::after { height: clamp(44px, 8svh, 90px); }
+html .quiz-v2-sheet .qchoices-grid .qwordbtn { min-height: clamp(40px, 5.6svh, 56px); }
+html .quiz-v2-sheet.reference-choice-sheet .qchoices-grid .qwordbtn { min-height: clamp(42px, 5.8svh, 58px); }
+html .quiz-v2-sheet .sheet { padding-bottom: max(clamp(22px, 3.6svh, 48px), calc(env(safe-area-inset-bottom) + 18px)); }
+html .quiz-v2-sheet .sheet::after { height: clamp(34px, 6svh, 70px); }
