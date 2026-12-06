@@ -1,0 +1,11 @@
+# Fichiers internes à ne pas publier sur Vercel (seul app/ est servi)
+backend/
+reader/
+game-studio/
+app/tools/
+app/docs/
+app/data_src/
+app/livrables/
+app/shots/
+app/server.mjs
+.claude/
