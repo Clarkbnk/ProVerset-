@@ -1,11 +1,13 @@
-# Fichiers internes à ne pas publier sur Vercel (seul app/ est servi)
-backend/
-reader/
-game-studio/
-app/tools/
-app/docs/
-app/data_src/
-app/livrables/
-app/shots/
-app/server.mjs
-.claude/
+# Fichiers internes à ne pas publier sur Vercel (seul app/ est servi).
+# Chemins ancrés à la racine (« / » en tête) : sans cela, « reader/ »
+# écarterait aussi app/assets/reader, qui contient le texte biblique.
+/backend/
+/reader/
+/game-studio/
+/app/tools/
+/app/docs/
+/app/data_src/
+/app/livrables/
+/app/shots/
+/app/server.mjs
+/.claude/
