@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 340" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="or" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff6c8"/>
+      <stop offset=".3" stop-color="#ffd761"/>
+      <stop offset=".68" stop-color="#e59b2a"/>
+      <stop offset="1" stop-color="#93560f"/>
+    </linearGradient>
+    <linearGradient id="orH" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b8731c"/>
+      <stop offset=".22" stop-color="#ffe7a0"/>
+      <stop offset=".5" stop-color="#fff8dc"/>
+      <stop offset=".78" stop-color="#ffe7a0"/>
+      <stop offset="1" stop-color="#b8731c"/>
+    </linearGradient>
+    <linearGradient id="page" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1f56a8"/>
+      <stop offset=".55" stop-color="#0e3175"/>
+      <stop offset="1" stop-color="#0a2459"/>
+    </linearGradient>
+    <radialGradient id="lumiere" cx=".5" cy=".04" r=".75">
+      <stop offset="0" stop-color="#ffe7a0" stop-opacity=".6"/>
+      <stop offset=".4" stop-color="#5fa2ff" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#5fa2ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Couverture et tranches dorées -->
+  <path d="M4 302 L20 44 Q190 2 350 38 Q510 2 680 44 L696 302 Q520 290 350 336 Q180 290 4 302Z" fill="url(#or)"/>
+  <!-- Feuillets visibles sur les côtés et en bas -->
+  <g fill="none" stroke="#fff3c0" stroke-linecap="round" opacity=".85">
+    <path d="M12 294 Q182 282 350 326 Q518 282 688 294" stroke-width="2.2"/>
+    <path d="M18 286 Q184 274 350 318 Q516 274 682 286" stroke-width="1.4" opacity=".7"/>
+    <path d="M14 290 L28 52" stroke-width="1.4" opacity=".6"/>
+    <path d="M686 290 L672 52" stroke-width="1.4" opacity=".6"/>
+  </g>
+
+  <!-- Pages bleues -->
+  <path d="M34 274 L44 62 Q196 28 348 58 L348 310 Q190 264 34 274Z" fill="url(#page)"/>
+  <path d="M666 274 L656 62 Q504 28 352 58 L352 310 Q510 264 666 274Z" fill="url(#page)"/>
+  <path d="M34 274 L44 62 Q196 28 348 58 L352 58 Q504 28 656 62 L666 274 Q510 264 352 310 L348 310 Q190 264 34 274Z" fill="url(#lumiere)"/>
+
+  <!-- Cadres ornementaux -->
+  <g fill="none" stroke="#f1c25a" stroke-width="1.6" opacity=".75">
+    <path d="M62 256 L70 80 Q200 54 330 76 L330 286 Q194 250 62 256Z"/>
+    <path d="M638 256 L630 80 Q500 54 370 76 L370 286 Q506 250 638 256Z"/>
+  </g>
+  <g fill="#f6cc68" opacity=".9">
+    <path d="M70 80 l8 2 -2 8 -6-2z"/><path d="M330 76 l-8 2 2 8 6-2z"/>
+    <path d="M62 256 l8 -2 2 -8 -6 2z"/><path d="M638 256 l-8 -2 -2 -8 6 2z"/>
+    <path d="M630 80 l-8 2 2 8 6-2z"/><path d="M370 76 l8 2 -2 8 -6-2z"/>
+  </g>
+
+  <!-- Reliure et liserés lumineux -->
+  <path d="M350 54 L350 314" stroke="url(#or)" stroke-width="5"/>
+  <path d="M350 58 L350 312" stroke="#fff6cf" stroke-width="1.2" opacity=".8"/>
+  <path d="M44 62 Q196 28 348 58 M352 58 Q504 28 656 62" fill="none" stroke="url(#orH)" stroke-width="3"/>
+  <path d="M20 44 Q190 2 350 38 Q510 2 680 44" fill="none" stroke="#fffbe6" stroke-width="2" opacity=".9"/>
+</svg>

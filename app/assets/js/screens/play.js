@@ -414,73 +414,112 @@
       return;
     }
     const maxScore = Math.max(1, ...s.players.map((p) => p.score));
+    const svg = (markup, cls) => h('span', { class: cls, 'aria-hidden': 'true', html: markup });
 
-    const stage = h('div', { class: 'stage-wrap' },
-      h('span', { class: 'stage-banner left', 'aria-hidden': 'true', html: icon('book') }),
-      h('span', { class: 'stage-banner right', 'aria-hidden': 'true', html: icon('trophy') }),
-      h('div', { class: 'stage' },
+    // En-tête : emblème couronne + livre, titre entre deux lauriers, devise.
+    const brand = h('div', { class: 'sv-brand' },
+      svg(STUDIO_ART.emblem, 'sv-emblem'),
+      h('div', { class: 'sv-title' },
+        svg(STUDIO_ART.laurel, 'sv-laurel left'),
+        h('strong', null, 'PRO VERSETS', h('b', null, '+')),
+        svg(STUDIO_ART.laurel, 'sv-laurel right')),
+      h('span', { class: 'sv-tagline' }, 'Apprends', h('i', null, '•'), 'Relève le défi', h('i', null, '•'), 'Deviens champion'));
+
+    const level = s.hub === 'parcours' ? `Niveau ${s.tribe + 1} / 12` : `Niveau : ${PV.scoring.LEVEL_LABEL[s.level]}`;
+    const chips = h('div', { class: 'sv-chips' },
+      h('span', { class: 'sv-chip' }, h('span', { class: 'sv-chip-ic', html: STUDIO_ART.bars }), level),
+      h('span', { class: 'sv-chip sv-chip-tour' }, `TOUR ${tour.index} / ${tour.total}`),
+      h('span', { class: 'sv-chip' }, `Question ${q.no} / ${q.total}`));
+
+    const opponent = pair ? pair.find((entry) => entry.id !== player.id) : null;
+    const stage = h('section', { class: 'sv-stage', 'aria-label': 'Joueur appelé' },
+      h('span', { class: 'sv-banner left', 'aria-hidden': 'true' }, svg(STUDIO_ART.book, 'sv-banner-ic')),
+      h('span', { class: 'sv-banner right', 'aria-hidden': 'true' }, svg(STUDIO_ART.trophy, 'sv-banner-ic')),
+      h('div', { class: 'sv-panel' },
         (s.combo && s.combo[player && player.id] >= 2)
-          ? h('div', { class: 'combo-badge' }, h('span', { html: icon('flame') }), `Série ×${s.combo[player.id]}`)
+          ? h('div', { class: 'combo-badge sv-combo' }, h('span', { html: icon('flame') }), `Série ×${s.combo[player.id]}`)
           : null,
-        playerAvatar(player,{size:96,crown:true,glow:true}),
-        h('h1', { class: 'stage-name gold-text' }, (player ? player.name : '').toUpperCase()),
-        h('p', { class: 'stage-sub' }, 'À toi de jouer !'),
-        pair ? h('span',{class:'stage-opponent'},tour.phase.name+' · face à '+pair.find(entry=>entry.id!==player.id).name) : null
-      ),
-      h('button', {
-        class: 'btn-lancer', type: 'button', id: 'lancerBtn',
-        onclick: (e) => lancer(e.currentTarget)
-      }, h('span', { html: icon('play') }), 'LANCER')
-    );
+        h('span', { class: 'sv-crown', 'aria-hidden': 'true', html: STUDIO_ART.crown }),
+        h('span', { class: 'sv-portrait' }, playerAvatar(player, { size: 128 })),
+        h('h1', { class: 'sv-name' }, (player ? player.name : '').toUpperCase()),
+        h('span', { class: 'sv-rule', 'aria-hidden': 'true' }),
+        h('p', { class: 'sv-sub' }, 'À toi de jouer !'),
+        opponent ? h('span', { class: 'sv-opponent' }, tour.phase.name + ' · face à ' + opponent.name) : null));
 
-    const players = h('div', { class: 'players' + (s.players.length > 2 ? ' many' : '') },
+    const launchZone = h('div', { class: 'sv-launch' },
+      h('span', { class: 'sv-podium', 'aria-hidden': 'true' }),
+      h('button', { class: 'btn-lancer sv-lancer', type: 'button', id: 'lancerBtn', onclick: (e) => lancer(e.currentTarget) },
+        h('span', { class: 'sv-play', html: STUDIO_ART.play }), 'LANCER'));
+
+    const players = h('div', { class: 'sv-players' + (s.players.length > 2 ? ' many' : '') + (s.players.length === 1 ? ' solo' : ''),
+      style: { '--n': String(Math.min(4, s.players.length)) } },
       s.players.map((p) => {
         const active = player && p.id === player.id;
         const ratio = maxScore ? clamp(p.score / maxScore, 0, 1) : 0;
         return h('button', {
-          class: 'player-card' + (active ? ' active' : ''), type: 'button',
+          class: 'sv-card' + (active ? ' active' : ''), type: 'button',
           'aria-label': `${p.name}, ${p.score} points`,
           onclick: () => playerSheet(p)
         },
-          h('span', { class: 'top' },
-            playerAvatar(p,{size:26}),
-            h('span', { class: 'nm' }, p.name),
-            h('span', { class: 'pts' }, String(p.score), h('small', null, ' pts'))
-          ),
-          h('span', { class: 'pbar' }, h('i', { style: { width: Math.round(ratio * 100) + '%' } }))
-        );
-      })
-    );
+          h('span', { class: 'sv-card-face' }, playerAvatar(p, { size: 56 })),
+          h('span', { class: 'sv-card-copy' },
+            h('span', { class: 'sv-card-name' }, p.name),
+            h('span', { class: 'sv-card-pts' }, h('b', null, String(p.score)), h('small', null, ' pts'))),
+          h('span', { class: 'sv-card-bar' }, h('i', { style: { width: Math.max(4, Math.round(ratio * 100)) + '%' } })));
+      }));
 
-    const arena = h('div', { class: 'arena studio-arena studio-hero'+(PV.experience.animated()?' studio-arrival':'') },
-      h('div', { class: 'beam left' }), h('div', { class: 'beam right' }),
-      h('header', { class: 'arena-top' },
-        h('button', { class: 'orb-btn', 'aria-label': 'Quitter la partie', onclick: homeDialog }, h('span', { html: icon('home') })),
-        h('div',{class:'studio-brand-lockup'},h('img',{src:'assets/branding/jeu-192.png',alt:''}),
-          h('strong',null,'Pro Versets',h('b',null,'+')),h('span',null,'Apprends · Relève le défi · Deviens champion')),
-        h('div', { class: 'row-center', style: { gap: '6px' } },
-          h('button', { class: 'orb-btn' + (PV.store.state.prefs.sound ? ' on' : ''), 'aria-label': 'Sons du jeu', 'aria-pressed': String(!!PV.store.state.prefs.sound), onclick: soundToggle }, h('span', { html: icon('volume') })),
-          h('button', { class: 'orb-btn', 'aria-label': 'Réglages du jeu', onclick: () => studioSettings(s.parcours?'parcours':'defi') }, h('span', { html: icon('settings') }))
-        )
-      ),
-      h('div', { class: 'ctx-row' },
-        hexPlate([h('span', { html: icon('chart') }), s.hub === 'parcours' ? `Niveau ${s.tribe + 1} / 12` : `Niveau : ${PV.scoring.LEVEL_LABEL[s.level]}`], { cls: 'ctx' }),
-        hexPlate(`TOUR ${tour.index} / ${tour.total}`, { cls: 'ctx center' }),
-        hexPlate(`Question ${q.no} / ${q.total}`, { cls: 'ctx' })
-      ),
+    const arena = h('div', { class: 'arena studio-arena studio-v2' + (PV.experience.animated() ? ' studio-arrival' : '') },
+      h('header', { class: 'arena-top sv-top' },
+        h('button', { class: 'sv-btn', 'aria-label': 'Quitter la partie', onclick: homeDialog }, h('span', { html: STUDIO_ART.home })),
+        brand,
+        h('div', { class: 'sv-actions' },
+          h('button', { class: 'sv-btn' + (PV.store.state.prefs.sound ? ' on' : ''), 'aria-label': 'Sons du jeu', 'aria-pressed': String(!!PV.store.state.prefs.sound), onclick: soundToggle }, h('span', { html: STUDIO_ART.sound })),
+          h('button', { class: 'sv-btn', 'aria-label': 'Réglages du jeu', onclick: () => studioSettings(s.parcours ? 'parcours' : 'defi') }, h('span', { html: STUDIO_ART.gear })))),
+      chips,
       PV.journey?.context(s),
       stage,
+      launchZone,
       players,
-      h('img', { class:'studio-book-floor studio-book-podium', src:'assets/img/relief/studio-book.webp', alt:'' })
+      h('div', { class: 'sv-floor', 'aria-hidden': 'true' },
+        h('img', { class: 'sv-book', src: 'assets/img/relief/studio-book.webp', alt: '' })),
+      svg('<svg width="0" height="0" focusable="false">' + STUDIO_ART.defs + '</svg>', 'sv-defs')
     );
 
     view.appendChild(arena);
-    // La lumière de la scène suit le joueur actif
-    const activeIdx = Math.max(0, s.players.indexOf(player));
-    arena.style.setProperty('--lightx', `${s.players.length > 1 ? 28 + activeIdx * (44 / Math.max(1, s.players.length - 1)) : 50}%`);
     PV.router.setGuard(studioGuard);
     autoLaunchStudio(s,arena);
   }
+
+  /* Dessins vectoriels du studio (or dégradé partagé via #svGold). */
+  const STUDIO_ART = (() => {
+    const gold = 'url(#svGold)';
+    // Laurier : une tige courbe et des feuilles des deux côtés.
+    const leaves = [];
+    for (let i = 0; i < 7; i++) {
+      const t = .1 + i * .13;
+      const x = 34 - 22 * Math.sin(t * 1.9) + 4 * t;
+      const y = 62 - t * 58;
+      const tilt = -100 + t * 70;
+      leaves.push(`<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(tilt - 48).toFixed(0)})" d="M0 0C3-4 9-4 12 0C9 4 3 4 0 0Z"/>`);
+      leaves.push(`<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(tilt + 40).toFixed(0)})" d="M0 0C3-4 9-4 12 0C9 4 3 4 0 0Z"/>`);
+    }
+    return {
+      defs: '<defs><linearGradient id="svGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4c2"/><stop offset=".45" stop-color="#f6c75a"/><stop offset=".75" stop-color="#d7962f"/><stop offset="1" stop-color="#8a5414"/></linearGradient></defs>',
+      laurel: `<svg viewBox="0 0 48 66"><path d="M34 64C20 52 10 34 16 6" fill="none" stroke="${gold}" stroke-width="2.4" stroke-linecap="round"/><g fill="${gold}">${leaves.join('')}</g></svg>`,
+      emblem: `<svg viewBox="0 0 120 60"><g fill="${gold}"><path d="M44 25 41 9l10 8 9-13 9 13 10-8-3 16z"/><circle cx="41" cy="8" r="2.6"/><circle cx="60" cy="3.6" r="2.8"/><circle cx="79" cy="8" r="2.6"/><rect x="44" y="25" width="32" height="3.4" rx="1.4"/></g>
+        <path d="M60 37C49 31 31 30 13 33V50C31 47 49 48 60 54Z" fill="#fff7e2" stroke="${gold}" stroke-width="1.6"/><path d="M60 37C71 31 89 30 107 33V50C89 47 71 48 60 54Z" fill="#fff1d0" stroke="${gold}" stroke-width="1.6"/>
+        <path d="M60 37V54" stroke="#c99a45" stroke-width="1.2"/><path d="M8 50C30 46 49 47 60 55C71 47 90 46 112 50V54C90 50 71 52 60 59C49 52 30 50 8 54Z" fill="${gold}"/></svg>`,
+      crown: `<svg viewBox="0 0 64 40"><path d="M10 34 6 10l14 11L32 3l12 18 14-11-4 24z" fill="${gold}" stroke="#7a4710" stroke-width="1.4" stroke-linejoin="round"/><rect x="10" y="33" width="44" height="6" rx="2" fill="${gold}" stroke="#7a4710" stroke-width="1.2"/><circle cx="6" cy="9" r="3.4" fill="${gold}"/><circle cx="32" cy="3.6" r="3.6" fill="${gold}"/><circle cx="58" cy="9" r="3.4" fill="${gold}"/><circle cx="32" cy="27" r="2.6" fill="#2d6fd6"/></svg>`,
+      book: `<svg viewBox="0 0 64 44"><path d="M32 9C24 4 12 3 3 5V36C12 34 24 35 32 40Z" fill="none" stroke="${gold}" stroke-width="2.6" stroke-linejoin="round"/><path d="M32 9C40 4 52 3 61 5V36C52 34 40 35 32 40Z" fill="none" stroke="${gold}" stroke-width="2.6" stroke-linejoin="round"/><path d="M32 9V40" stroke="${gold}" stroke-width="2.2"/><path d="M9 13C15 12 21 13 26 15M9 20C15 19 21 20 26 22M9 27C15 26 21 27 26 29M38 15C43 13 49 12 55 13M38 22C43 20 49 19 55 20M38 29C43 27 49 26 55 27" stroke="${gold}" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+      trophy: `<svg viewBox="0 0 64 64"><g fill="none" stroke="${gold}" stroke-width="2.2" stroke-linecap="round"><path d="M19 56C7 47 3 33 8 18"/><path d="M45 56C57 47 61 33 56 18"/></g><g fill="${gold}"><path d="M10 25c-4-1-6-5-5-9 4 1 6 5 5 9zM9 35c-4-1-6-5-5-9 4 1 6 5 5 9zM12 45c-4-1-6-5-5-9 4 1 6 5 5 9zM54 25c4-1 6-5 5-9-4 1-6 5-5 9zM55 35c4-1 6-5 5-9-4 1-6 5-5 9zM52 45c4-1 6-5 5-9-4 1-6 5-5 9z"/>
+        <path d="M21 12h22v10c0 8-5 14-11 14S21 30 21 22z"/><path d="M21 15h-6c0 7 3 11 7 12M43 15h6c0 7-3 11-7 12" fill="none" stroke="${gold}" stroke-width="2.6"/><rect x="29" y="35" width="6" height="8"/><path d="M22 51h20l-2-8H24z"/><rect x="19" y="50" width="26" height="4" rx="1.5"/></g></svg>`,
+      play: '<svg viewBox="0 0 24 24"><path d="M6 3.5v17l15-8.5z"/></svg>',
+      home: '<svg viewBox="0 0 24 24"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z" fill="currentColor"/></svg>',
+      sound: '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+      gear: '<svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9L2 13.7v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg>',
+      bars: '<svg viewBox="0 0 24 24"><g fill="currentColor"><rect x="4" y="13" width="4" height="7" rx="1"/><rect x="10" y="9" width="4" height="11" rx="1"/><rect x="16" y="4" width="4" height="16" rx="1"/></g></svg>'
+    };
+  })();
 
   function renderDuel(view, pair, title, subtitle, launch) {
     const showCup = title === 'Grande finale';

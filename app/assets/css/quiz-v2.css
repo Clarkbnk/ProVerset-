@@ -1,0 +1,235 @@
+/* PRO VERSETS+ — écran question (mots du verset / retrouver la référence),
+   refonte d'après la maquette « Habacuc 2:4 ».
+   Préfixe html .qshell.quiz-v2 pour passer devant les anciennes couches
+   (question, reconstruction, harmonie-3d, studio-realism, experience). */
+
+html .qshell.quiz-v2 {
+  --qv-gold-edge: linear-gradient(145deg,#8a5414,#ffe49a 18%,#b9782a 38%,#fff0b8 55%,#a8681c 74%,#ffe08a 90%,#7a4710);
+  --qv-blue-edge: #4f9dff;
+  container-type: inline-size;
+  padding: max(8px, env(safe-area-inset-top)) clamp(10px, 4cqw, 18px) 0;
+  gap: clamp(6px, 1.4svh, 12px);
+  background:
+    radial-gradient(70% 30% at 50% 34%, #2a6fd255, #2a6fd200 70%),
+    radial-gradient(120% 60% at 50% -10%, #1b4f9e 0%, #0b2a63 40%, #061638 75%, #040e26 100%);
+}
+html .qshell.quiz-v2 .qland { display: none; }
+
+/* ---------- En-tête : logo | séparateur | mode ---------- */
+html .qshell.quiz-v2 .qtop { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 0; padding-top: 2px; }
+html .qshell.quiz-v2 .qround { flex: none; width: 40px; height: 40px; min-width: 40px; min-height: 40px; border: 1.5px solid #e9c46a;
+  background: linear-gradient(160deg,#1d4b8f,#0a2250 70%); }
+html .qshell.quiz-v2 .qbrand { flex: 1 1 auto; width: auto; display: flex; align-items: center; justify-content: center; gap: clamp(8px, 3cqw, 16px); min-width: 0; }
+html .qshell.quiz-v2 .qgame-brand { gap: clamp(6px, 2.4cqw, 12px); font: italic 850 clamp(1.05rem, 5.8cqw, 1.7rem)/1 var(--font-ui); color: #fff; white-space: nowrap;
+  text-shadow: 0 2px 4px #000a; }
+html .qshell.quiz-v2 .qgame-brand b { color: #ffc93c; }
+html .qshell.quiz-v2 .qbrand .qgame-brand img { width: clamp(40px, 12cqw, 58px); max-height: none; border-radius: 24%; background: none;
+  box-shadow: 0 0 0 1.5px #8cc6ff, 0 0 14px #3c8cff99, 0 4px 8px #000a; filter: none; mix-blend-mode: normal; }
+html .qshell.quiz-v2 .qv-divider { flex: none; width: 1.5px; height: clamp(26px, 8cqw, 40px); background: linear-gradient(#e9c46a00,#e9c46a,#e9c46a00); }
+html .qshell.quiz-v2 .qv-mode {
+  display: inline-flex; align-items: center; gap: 7px; margin: 0; padding: 6px clamp(12px, 4cqw, 22px); border-radius: 999px; white-space: nowrap;
+  font: italic 850 clamp(.95rem, 4.8cqw, 1.35rem)/1 var(--font-ui); color: #ffd25e; letter-spacing: 0;
+  border: 2px solid transparent; background: linear-gradient(180deg,#14306a,#0a1c40) padding-box, var(--qv-gold-edge) border-box;
+  box-shadow: 0 0 14px #ffc24a66, inset 0 1px 0 #ffffff26;
+}
+.qv-mode-ic svg { display: block; width: 1.1em; height: 1.1em; color: #ffd25e; }
+
+/* ---------- Bande du parcours ---------- */
+html .qshell.quiz-v2 .pv-in-game-route {
+  position: relative; display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; padding: 7px 38px 7px 12px; margin: 0;
+  border-radius: 999px; border: 1.5px solid #5e9ff0; background: linear-gradient(180deg,#123c7c,#0a2554 70%);
+  box-shadow: inset 0 1px 0 #ffffff2e, 0 0 12px #2f7ee066; color: #fff; font: 700 clamp(.78rem, 3.7cqw, 1.02rem)/1.2 var(--font-ui);
+}
+html .qshell.quiz-v2 .pv-in-game-route svg { width: 1.2em; height: 1.2em; color: #ffcf55; margin: 0; }
+html .qshell.quiz-v2 .pv-in-game-route span { color: #ffd25e; }
+html .qshell.quiz-v2 .pv-in-game-route::after { content: "★"; position: absolute; right: 12px; top: 50%; translate: 0 -52%; color: #ffc93c;
+  font-size: 1.3em; text-shadow: 0 0 8px #ffbf3a; }
+
+/* ---------- Question, total, chrono ---------- */
+html .qshell.quiz-v2 .qrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 0; margin: 2px 0 0; }
+html .qshell.quiz-v2 .qprogress-pill, html .qshell.quiz-v2 .qsteps {
+  gap: 10px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--qv-blue-edge);
+  background: linear-gradient(180deg,#14448e,#0a2558 70%); box-shadow: inset 0 1px 0 #ffffff33, 0 0 14px #2f7ee077;
+}
+html .qshell.quiz-v2 .qcount { font: italic 850 clamp(.85rem, 4.2cqw, 1.18rem)/1 var(--font-ui); color: #fff; white-space: nowrap; }
+html .qshell.quiz-v2 .qrow .qdots i { width: clamp(9px, 3cqw, 14px); height: clamp(9px, 3cqw, 14px); background: #5d7fb0; box-shadow: inset 0 1px 2px #0006; }
+html .qshell.quiz-v2 .qrow .qdots i.on, html .qshell.quiz-v2 .qrow .qdots i.cur { background: radial-gradient(circle at 30% 30%,#fff9bd,#ffd336 55%,#db8202); box-shadow: 0 0 8px #ffc93c; }
+html .qshell.quiz-v2 .q-time-score { gap: clamp(6px, 2.6cqw, 12px); }
+html .qshell.quiz-v2 .q-score-chip { min-width: clamp(64px, 20cqw, 96px); padding: 5px 10px; border-radius: 12px; border: 2px solid transparent;
+  background: linear-gradient(180deg,#14306a,#0a1c40) padding-box, var(--qv-gold-edge) border-box; box-shadow: 0 0 12px #ffc24a55; color: #fff; }
+html .qshell.quiz-v2 .q-score-chip small { color: #fff; font-weight: 800; font-size: clamp(.58rem, 2.8cqw, .8rem); }
+html .qshell.quiz-v2 .q-score-chip .q-score-value b { color: #ffc93c; font-size: clamp(1.25rem, 6.4cqw, 1.8rem); }
+html .qshell.quiz-v2 .q-score-chip .q-score-value span { color: #ffc93c; font-weight: 800; }
+html .qshell.quiz-v2 .qring {
+  --timer-shine: #ffd761; --timer-accent: #2f8bff;
+  width: clamp(64px, 21cqw, 100px); height: clamp(64px, 21cqw, 100px); min-width: 0; margin: 0; flex: none;
+  font: 850 clamp(1rem, 5.4cqw, 1.6rem)/1 var(--font-ui); color: #fff;
+  background: radial-gradient(circle,#0a2456 0 63%,transparent 65%), conic-gradient(var(--timer-shine), var(--timer-accent) var(--timer-remaining), #1c2f57 0);
+  box-shadow: 0 0 18px #2f8bff88, inset 0 0 0 2px #ffffff14;
+}
+html .qshell.quiz-v2 .qring.qring-low { --timer-shine: #fff4ba; --timer-accent: #ffb000; box-shadow: 0 0 22px #ffb000aa; }
+
+/* ---------- Étiquettes du jeu de référence ---------- */
+html .qshell.quiz-v2 .qreference-progress { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 2px; }
+html .qshell.quiz-v2 .qreference-progress > .qcount { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 999px;
+  border: 1.5px solid var(--qv-blue-edge); background: linear-gradient(180deg,#14448e,#0a2558 70%); box-shadow: inset 0 1px 0 #ffffff33, 0 0 12px #2f7ee066;
+  font-size: clamp(.78rem, 3.8cqw, 1.02rem); }
+html .qshell.quiz-v2 .qreference-progress > .qcount svg { width: 1.1em; height: 1.1em; color: #ffc93c; }
+html .qshell.quiz-v2 .qreference-progress .qsteps { padding: 6px 12px; font: italic 800 clamp(.72rem, 3.4cqw, .92rem)/1 var(--font-ui); color: #fff; }
+
+/* ---------- Le livre doré ---------- */
+html .qshell.quiz-v2 .qbook {
+  position: relative; isolation: isolate; display: grid; align-content: center; justify-items: center;
+  min-height: clamp(140px, 22svh, 240px); margin: clamp(4px, 1.4svh, 14px) -6px clamp(8px, 1.8svh, 18px); padding: clamp(24px, 4.2svh, 40px) 9% clamp(24px, 4.4svh, 42px);
+  background: url('../img/livre/livre-or.svg') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 0 10px #ffc24a) drop-shadow(0 0 26px #ffb02e66) drop-shadow(0 8px 10px #000b);
+  border: 0; border-radius: 0; box-shadow: none;
+}
+html .qshell.quiz-v2 .qbook::before {
+  content: ""; position: absolute; z-index: -1; left: 50%; top: -22%; width: 70%; aspect-ratio: 1.6; translate: -50% 0; pointer-events: none;
+  background:
+    radial-gradient(closest-side, #fff7d6 0%, #ffd56acc 18%, #ffb52e44 45%, #ffb52e00 70%),
+    repeating-conic-gradient(from -90deg at 50% 62%, #ffe6a055 0 4deg, #ffe6a000 4deg 12deg);
+  mask-image: radial-gradient(closest-side, #000 30%, #0000 100%);
+  -webkit-mask-image: radial-gradient(closest-side, #000 30%, #0000 100%);
+  filter: blur(.5px);
+}
+html .qshell.quiz-v2 .qbook::after {
+  content: ""; position: absolute; z-index: -1; top: auto; right: auto; left: 13%; bottom: calc(-1 * clamp(12px, 2svh, 20px)); width: clamp(30px, 10cqw, 44px); height: clamp(44px, 8svh, 66px); pointer-events: none; opacity: 1;
+  clip-path: polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);
+  background:
+    linear-gradient(90deg,#7a4710 0 7%,#0000 7% 93%,#7a4710 93%),
+    linear-gradient(90deg,#b8731c,#ffd761 30%,#fff6cf 50%,#ffc63d 68%,#c47e22);
+  filter: none;
+}
+html .qshell.quiz-v2 .qbook > * { position: relative; z-index: 1; }
+html .qshell.quiz-v2 .qask { margin: 0; color: #fff; font: italic 850 clamp(.95rem, 4.9cqw, 1.4rem)/1.2 var(--font-ui); text-shadow: 0 2px 4px #000c; }
+html .qshell.quiz-v2 .qref {
+  display: inline-flex; align-items: center; gap: 10px; margin-top: clamp(8px, 1.8svh, 14px); padding: clamp(6px, 1.2svh, 10px) clamp(16px, 5cqw, 28px);
+  width: auto; max-width: 100%; white-space: nowrap; justify-self: center;
+  border-radius: 999px; border: 2px solid transparent; font: italic 900 clamp(1.05rem, 6.2cqw, 2.05rem)/1.05 var(--font-ui); color: #fff; text-transform: uppercase;
+  background: linear-gradient(180deg,#0c1d40,#071330) padding-box, var(--qv-gold-edge) border-box;
+  box-shadow: 0 0 14px #ffc24a66, inset 0 1px 0 #ffffff22, 0 4px 8px #000a;
+}
+html .qshell.quiz-v2 .qref svg { width: 1.05em; height: 1.05em; color: #ffd25e; }
+html .qshell.quiz-v2 .qpassage.featured-passage { width: 100%; margin-top: 8px; border-radius: 12px;
+  box-shadow: inset 0 0 12px #b9863f6b, 0 0 0 1.5px #f2cd7a, 0 4px 10px #031b55a8; }
+
+/* ---------- Ma réponse ---------- */
+html .qshell.quiz-v2 .qanswer {
+  margin: 0; padding: clamp(8px, 1.4svh, 14px) clamp(10px, 3cqw, 16px) clamp(9px, 1.6svh, 16px); border-radius: 18px;
+  border: 1.5px solid var(--qv-blue-edge); background: linear-gradient(180deg,#14448ee6,#0b2a62e6 60%,#082152e6);
+  box-shadow: 0 0 18px #2f7ee088, inset 0 1px 0 #ffffff3a, inset 0 0 18px #4f9dff33;
+}
+html .qshell.quiz-v2 .qanswer .head { justify-content: center; gap: 8px; margin-bottom: clamp(6px, 1.1svh, 12px); color: #fff;
+  font: italic 800 clamp(.92rem, 4.6cqw, 1.25rem)/1 var(--font-ui); }
+html .qshell.quiz-v2 .qanswer .head svg { width: 1.15em; height: 1.15em; color: #ffc93c; }
+html .qshell.quiz-v2 .qanswer .head b { color: #ffc93c; }
+html .qshell.quiz-v2 .qslots { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: clamp(6px, 2cqw, 10px); }
+html .qshell.quiz-v2 .qslot {
+  display: grid; place-items: center; min-width: 0; min-height: clamp(36px, 5.2svh, 54px); padding: 4px 8px; border-radius: 999px; opacity: 1;
+  border: 2px solid transparent; background: linear-gradient(180deg,#0c1f45,#071535) padding-box, var(--qv-gold-edge) border-box;
+  box-shadow: inset 0 2px 6px #000a, 0 0 8px #ffc24a44; color: #fff; font: italic 750 clamp(.8rem, 3.9cqw, 1.08rem)/1.1 var(--font-ui);
+}
+html .qshell.quiz-v2 .qslot.qslot-current { color: #fff; text-shadow: 0 1px 2px #6a3a06, 0 0 6px #7a4a0e;
+  background: linear-gradient(180deg,#ffe9a0,#ffc63d 42%,#e08a1a 80%,#f6b23a) padding-box, var(--qv-gold-edge) border-box;
+  box-shadow: 0 0 16px #ffbf3acc, inset 0 1px 0 #fff8, inset 0 -3px 6px #a8641a88; }
+html .qshell.quiz-v2 .qslot.filled { color: #142243; text-shadow: none;
+  background: linear-gradient(180deg,#fff6cf,#ffd761 45%,#e8a43a) padding-box, var(--qv-gold-edge) border-box; box-shadow: 0 0 12px #ffc24a88, inset 0 1px 0 #fff; }
+html .qshell.quiz-v2 .qchoices-open { border-radius: 999px; }
+
+/* ---------- Tiroir des choix ---------- */
+.quiz-v2-sheet .sheet {
+  position: relative; overflow: hidden;
+  border: 0; border-top: 2px solid #4f9dff; border-radius: 26px 26px 0 0;
+  background:
+    radial-gradient(90% 60% at 50% 0%, #1f5fb8 0%, #0c2b66 50%, #061a42 100%);
+  box-shadow: 0 -6px 26px #1675ed66, inset 0 1px 0 #9fd0ff88, inset 0 0 22px #3f94ff44;
+  padding-bottom: max(clamp(40px, 6.4svh, 70px), calc(env(safe-area-inset-bottom) + 34px));
+}
+.quiz-v2-sheet .sheet::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: clamp(58px, 10svh, 96px); pointer-events: none;
+  background: url('../img/livre/vague-or.svg') center bottom / 100% 100% no-repeat;
+  filter: drop-shadow(0 -2px 10px #ffbf3a66);
+}
+.quiz-v2-sheet .sheet-grip { width: 64px; height: 6px; border-radius: 99px; background: linear-gradient(90deg,#b8731c,#ffe08a,#b8731c); box-shadow: 0 0 8px #ffc24a; opacity: 1; }
+.quiz-v2-sheet .sheet-head { gap: 8px; align-items: center; padding: 4px 14px 8px; background: none; box-shadow: none; }
+.quiz-v2-sheet .sheet-head h2 {
+  display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0; padding: 8px 16px; border-radius: 999px;
+  font: italic 850 clamp(1rem, 4.8vw, 1.3rem)/1.1 var(--font-ui); color: #fff;
+  border: 2px solid transparent; background: linear-gradient(180deg,#14306a,#0a1c40) padding-box,
+    linear-gradient(145deg,#8a5414,#ffe49a 18%,#b9782a 38%,#fff0b8 55%,#a8681c 74%,#ffe08a 90%,#7a4710) border-box;
+  box-shadow: 0 0 14px #ffc24a66;
+}
+.quiz-v2-sheet .sheet-head h2::before {
+  content: ""; flex: none; width: 1.5em; height: 1.05em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 44'%3E%3Cpath d='M32 8C24 3 12 2 3 4v32c9-2 21-1 29 4zM32 8c8-5 20-6 29-4v32c-9-2-21-1-29 4z' fill='%23ffd25e' stroke='%23a8681c' stroke-width='2'/%3E%3Cpath d='M32 8v32' stroke='%23a8681c' stroke-width='2'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.quiz-v2-sheet .sheet-head .icon-btn {
+  width: clamp(40px, 11vw, 50px); height: clamp(40px, 11vw, 50px); border-radius: 50%; color: #fff;
+  border: 2px solid transparent; background: linear-gradient(180deg,#14306a,#0a1c40) padding-box,
+    linear-gradient(145deg,#8a5414,#ffe49a 18%,#b9782a 38%,#fff0b8 55%,#a8681c 74%,#ffe08a 90%,#7a4710) border-box;
+  box-shadow: 0 4px 8px #000a;
+}
+.quiz-v2-sheet .sheet-body { position: relative; z-index: 1; }
+.quiz-v2-sheet .qchoices-grid { gap: clamp(8px, 2.4vw, 12px); }
+.quiz-v2-sheet .qchoices-grid .qwordbtn {
+  min-height: clamp(46px, 7svh, 60px); border-radius: 16px; color: #fff; text-shadow: 0 2px 3px #000a;
+  font: italic 850 clamp(.9rem, 4.4vw, 1.2rem)/1.1 var(--font-ui);
+  border: 2px solid transparent;
+  background: linear-gradient(180deg,#2a6ad0,#123f92 45%,#0a2a68 80%,#123a7a) padding-box,
+    linear-gradient(180deg,#9fd0ff,#2c6fd0 40%,#ffd25e 85%,#ffe9a0) border-box;
+  box-shadow: inset 0 2px 0 #ffffff55, 0 4px 10px #000a, 0 6px 14px -6px #ffbf3a99;
+}
+.quiz-v2-sheet .qchoices-grid .qwordbtn:disabled { opacity: .4; filter: grayscale(.4); }
+.quiz-v2-sheet .qchoices-grid .qwordbtn.qwrong { border-color: transparent;
+  background: linear-gradient(180deg,#6a2030,#3a0f1c) padding-box, linear-gradient(180deg,#ff9b9b,#c23a3a) border-box; }
+
+/* ---------- Jeu « Retrouver la référence » : livre à page parchemin ---------- */
+html .qshell.quiz-v2 .qbook.qbook-ref {
+  grid-template-rows: auto minmax(0, 1fr); align-content: stretch; justify-items: stretch;
+  margin: clamp(2px, .8svh, 8px) clamp(-10px, -2cqw, -4px) clamp(14px, 2.2svh, 22px);
+  height: clamp(190px, 26svh, 330px); min-height: 0;
+  padding: clamp(44px, 14.5cqw, 62px) 8.5% clamp(34px, 11.5cqw, 52px);
+}
+html .qshell.quiz-v2 .qbook-ref .qask { font-size: clamp(.95rem, 4.8cqw, 1.35rem); margin-bottom: clamp(6px, 1.2svh, 10px); }
+html .qshell.quiz-v2 .qbook-ref .qpassage.featured-passage {
+  margin: 0; padding: clamp(10px, 1.8svh, 16px) clamp(12px, 4cqw, 20px); border-radius: 14px; text-align: justify; hyphens: auto;
+  font: 700 clamp(.84rem, 4.1cqw, 1.12rem)/1.38 var(--font-serif, Georgia, serif); color: #1a1408;
+  display: grid; align-content: center; height: 100%; min-height: 0; max-height: none; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  background:
+    radial-gradient(120% 90% at 50% 40%, #fffaf0 0%, #fbefd6 55%, #f0dcb2 100%);
+  border: 1.5px solid #f2cd7a;
+  box-shadow: inset 0 0 18px #c9984e66, inset 0 0 0 4px #fff7e255, 0 0 0 1px #8a5a1a66, 0 6px 14px #031b55b0;
+}
+html .qshell.quiz-v2.quiz-choices-open .qbook-ref .qpassage.featured-passage { max-height: none; }
+html .qshell.quiz-v2 .qanswer-reference { padding-block: clamp(6px, 1.1svh, 12px); }
+html .qshell.quiz-v2 .qanswer-reference .head { margin-bottom: clamp(5px, .9svh, 10px); }
+html .qshell.quiz-v2 .qanswer-reference .qslot { min-height: clamp(34px, 4.6svh, 50px); }
+
+/* Tiroir de la référence : grille 2 colonnes, sans rebond (comme la maquette) */
+html .quiz-v2-sheet .sheet-head h2 { flex: 1 1 auto; min-width: 0; }
+html .quiz-v2-sheet.reference-choice-sheet .qchoices-grid,
+html .quiz-v2-sheet.reference-choice-sheet .qchoices-grid:has(> button) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html .quiz-v2-sheet.reference-choice-sheet .qchoices-grid:has(> button:nth-child(7)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html .quiz-v2-sheet.reference-choice-sheet .qchoices-grid > button { grid-column: auto; }
+html .quiz-v2-sheet.reference-choice-sheet .qchoices-grid:not(:has(> button:nth-child(7))) > button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+html .quiz-v2-sheet.reference-choice-sheet .qchoices-grid .qwordbtn { position: relative; overflow: hidden; min-height: clamp(46px, 6.3svh, 62px); border-radius: 18px; padding: 6px 10px;
+  font-size: clamp(.95rem, 4.6cqw, 1.25rem); }
+html .quiz-v2-sheet.reference-choice-sheet .qchoices-grid .qwordbtn.qchoice-long { font-size: clamp(.74rem, 3.5cqw, .98rem); white-space: nowrap; letter-spacing: -.01em; }
+html.pv-alive .quiz-v2-sheet.reference-choice-sheet .qwordbtn:not(:disabled) { animation: none; }
+html.pv-alive .quiz-v2-sheet.reference-choice-sheet .qwordbtn:not(:disabled)::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(105deg, #fff0 35%, #ffffff40 50%, #fff0 65%) -160% 0 / 250% 100% no-repeat;
+  animation: qv-sheen 3.6s ease-in-out infinite;
+}
+html.pv-alive .quiz-v2-sheet.reference-choice-sheet .qwordbtn:nth-child(2)::after { animation-delay: .5s; }
+html.pv-alive .quiz-v2-sheet.reference-choice-sheet .qwordbtn:nth-child(3)::after { animation-delay: 1s; }
+html.pv-alive .quiz-v2-sheet.reference-choice-sheet .qwordbtn:nth-child(4)::after { animation-delay: 1.5s; }
+html.pv-alive .quiz-v2-sheet.reference-choice-sheet .qwordbtn:nth-child(5)::after { animation-delay: 2s; }
+@keyframes qv-sheen { 0%, 55% { background-position: -160% 0; } 100% { background-position: 160% 0; } }
+html.pv-alive .qshell.quiz-v2 .qslot.qslot-current { animation: qv-slot-glow 1.6s ease-in-out infinite; }
+@keyframes qv-slot-glow { 50% { box-shadow: 0 0 26px #ffcf55, inset 0 1px 0 #fff8, inset 0 -3px 6px #a8641a88; filter: brightness(1.08); } }
+/* Titre du tiroir toujours sur une ligne (« Choisis le chapitre ») */
+html .quiz-v2-sheet .sheet-head h2 { white-space: nowrap; gap: 8px; padding-inline: 12px; font-size: clamp(.86rem, 3.9vw, 1.25rem); letter-spacing: -.01em; }
+html .quiz-v2-sheet .sheet-head .icon-btn { width: clamp(40px, 11vw, 48px); height: clamp(40px, 11vw, 48px); flex: none; }

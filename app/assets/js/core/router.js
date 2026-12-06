@@ -108,7 +108,7 @@
     view.classList.add('view-enter');
     if (found.path === '/defi/studio' && PV.play?.session) {
       const session = PV.play.session;
-      PV.experience?.cue('GAME_STARTED', { target:view.querySelector('.studio-hero .stage, .duel-arena.studio-hero') || view.querySelector('.arena-top') || view.firstElementChild,
+      PV.experience?.cue('GAME_STARTED', { target:view.querySelector('.studio-v2 .sv-panel, .studio-hero .stage, .duel-arena.studio-hero') || view.querySelector('.arena-top') || view.firstElementChild,
         mode:session.hub === 'parcours' ? 'parcours' : 'defi', session });
     }
     if (['/avancer/mots','/avancer/reference','/avancer/seance'].includes(found.path)) {

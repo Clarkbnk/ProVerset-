@@ -125,11 +125,14 @@
     return h('div', { class: 'qland', 'aria-hidden': 'true' });
   }
 
+  const WHEAT = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.3 22V10.6h1.4V22z"/><path d="M12 2c1.4 1.3 1.6 3.3.6 4.7L12 7.4l-.6-.7C10.4 5.3 10.6 3.3 12 2zM7.6 5.4c1.9.2 3.3 1.7 3.4 3.4v.9h-.9C8.4 9.6 7 8.1 6.9 6.4zm8.8 0 .7 1c-.1 1.7-1.5 3.2-3.2 3.3h-.9v-.9c.1-1.7 1.5-3.2 3.4-3.4zM7.2 10.2c1.9.2 3.3 1.7 3.4 3.4v.9h-.9c-1.7-.1-3.1-1.6-3.2-3.3zm9.6 0 .7 1c-.1 1.7-1.5 3.2-3.2 3.3h-.9v-.9c.1-1.7 1.5-3.2 3.4-3.4zM7.2 15c1.9.2 3.3 1.7 3.4 3.4v.9h-.9c-1.7-.1-3.1-1.6-3.2-3.3zm9.6 0 .7 1c-.1 1.7-1.5 3.2-3.2 3.3h-.9v-.9c.1-1.7 1.5-3.2 3.4-3.4z"/></svg>';
   function topBar(label, back, pause) {
     return h('header', { class: 'qtop' },
       h('button', { class: 'qround qback', 'aria-label': 'Retour', onclick: back }, h('span', { html: icon('chevron') })),
       h('div', { class:'qbrand' },h('div',{class:'qgame-brand'},h('img',{src:'assets/branding/jeu-192.png',alt:''}),
-        h('span',null,'Pro Versets',h('b',null,'+'))),h('span',{class:'qsub'},label)),
+        h('span',null,'Pro Versets',h('b',null,'+'))),
+        h('span',{class:'qv-divider','aria-hidden':'true'}),
+        h('span',{class:'qsub qv-mode'},h('span',{class:'qv-mode-ic','aria-hidden':'true',html:label==='Parcours'?WHEAT:icon('trophy')}),label)),
       pause ? h('button', { class: 'qround', 'aria-label': 'Mettre en pause', onclick: pause }, h('span', { html: icon('pause') })) : null);
   }
 
@@ -159,7 +162,7 @@
       shell.classList.add('quiz-choices-open');
       opener.hidden = true;
       entry = PV.modal.open({
-        title, className: 'game-choice-sheet' + (reference ? ' reference-choice-sheet' : ''), backdropDismiss: false, focus: false,
+        title, className: 'game-choice-sheet quiz-v2-sheet' + (reference ? ' reference-choice-sheet' : ''), backdropDismiss: false, focus: false,
         descriptionId: accessiblePrompt.id,
         body: h('div', null, accessiblePrompt, body),
         actions: [
@@ -228,7 +231,7 @@
     const view = document.getElementById('view');
     PV.util.clear(view);
     view.classList.add('bleed');
-    view.appendChild(h('div', { class: 'qshell' }, topBar(label, back, pause), header,
+    view.appendChild(h('div', { class: 'qshell quiz-v2' }, topBar(label, back, pause), header,
       h('div', { class: 'qpage' }, activity), landscape()));
     const question = view.querySelector('.qbook');
     if (question && PV.experience.animated()) question.animate([
@@ -408,13 +411,11 @@
     const stage = h('div', { class: 'qsteps', 'aria-live': 'polite' });
     const prompt = h('p', { class: 'qask' });
     const quote=h('div',{class:'qpassage featured-passage'},passage.excerpt||passage.text);
-    const book = h('div', { class: 'qbook' }, prompt,
+    const book = h('div', { class: 'qbook qbook-ref' }, prompt,
       quote);
     const drawer = tray(titles[0], { prompt: asks[0], back: practice ? leavePractice : quit,
       pause:practice?pausePractice:pauseGame,reference:true,delayed:reveal,
-      read:()=>PV.modal.open({title:'Lire le passage',className:'bible-sheet pv-premium-form',
-        body:h('blockquote',{class:'bible-quote q-full-passage'},passage.excerpt||passage.text),
-        footer:PV.bibleHub.action('Écouter la question',()=>speakPrompt(asks[Math.min(q.block,2)]+' '+(passage.excerpt||passage.text),practice,true),'volume')}) });
+      listen:()=>speakPrompt(asks[Math.min(q.block,2)]+' '+(passage.excerpt||passage.text),practice,true) });
     q.introShown = true;
     if(reveal) queueMicrotask(()=>PV.ui.typeText(quote,{duration:700,onDone:()=>{
       if (!quote.isConnected) return;
@@ -448,6 +449,7 @@
       const step = Math.min(q.block, 2);
       PV.util.clear(stage);
       stage.append(h('span', null, 'Étape ' + (step + 1) + ' / 3'), dots(3, q.block));
+      referenceSlots.forEach((slot,i)=>slot.classList.toggle('qslot-current',!q.done&&i===q.block));
       prompt.textContent = asks[step];
       PV.ui.typeText(prompt);
       drawer.setTitle(titles[step], asks[step] + ' ' + (passage.excerpt || passage.text));

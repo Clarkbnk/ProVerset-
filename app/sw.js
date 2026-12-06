@@ -2,7 +2,7 @@
    Stratégie : précache de la coque applicative, puis cache-first pour les
    ressources locales et network-first pour la navigation (mise à jour douce). */
 
-const VERSION = 'pv-v2.32.0';
+const VERSION = 'pv-v2.39.0';
 const SHELL = [
   './',
   './index.html',
@@ -25,6 +25,11 @@ const SHELL = [
   './assets/css/studio-realism.css',
   './assets/css/bible-hub.css',
   './assets/css/passage-sheet.css',
+  './assets/css/vivant.css',
+  './assets/css/studio-v2.css',
+  './assets/css/quiz-v2.css',
+  './assets/img/livre/livre-or.svg',
+  './assets/img/livre/vague-or.svg',
   './assets/img/relief/studio-floor.webp',
   './assets/img/relief/studio-book.webp',
   './assets/branding/logo.webp',
@@ -132,6 +137,7 @@ const SHELL = [
   './assets/js/screens/collection.js',
   './assets/js/screens/admin.js',
   './assets/js/screens/transverse.js',
+  './assets/js/core/vivant.js',
   './assets/js/app.js',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png'
