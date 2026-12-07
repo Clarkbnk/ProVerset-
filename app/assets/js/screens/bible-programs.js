@@ -97,9 +97,12 @@
       if (items.length) filterToggle.textContent+=' · '+items.length;
       if(covers())filterField.open=true;
       goalPreview.textContent=summary();
-      PV.util.clear(filter).append(...items.map((item,i)=>h('div',{class:'bible-between'},
+      const rows=items.map((item,i)=>h('div',{class:'bible-between'},
         h('span',null,reading?((item.name || H().bookName(item.book))+' '+item.start+'–'+item.end):(S.stored(item)||selectedPassages.get(item))?.ref||'Passage sélectionné'),
-        action('Retirer',()=>{items.splice(i,1);drawFilter();}))),
+        action('Retirer',()=>{items.splice(i,1);drawFilter();})));
+      PV.util.clear(filter).append(...rows.slice(0,7));
+      if(rows.length>7)filter.append(h('details',null,h('summary',null,'Voir plus'),rows.slice(7)));
+      filter.append(
         action(reading?'Ajouter un livre ou des chapitres':'Ajouter un passage',()=>{
           if(reading) chooseRange(value=>{ if(!ranges.some(item=>item.book===value.book&&item.start===value.start&&item.end===value.end))ranges.push(value);drawFilter(); });
           else PV.bibleSearch.open({onSelect:value=>{selectedPassages.set(value.key,value);if(!keys.includes(value.key))keys.push(value.key);drawFilter();}});
@@ -320,14 +323,15 @@
     cadence.onchange=repeatFields;repeatFields();
     const entry=PV.modal.open({title:'Programmer une activité',className:'bible-sheet pv-premium-form',body:h('div',{class:'bible-form'},
       field('Activité',type),h('div',{class:'bible-split'},field('Date',date),field('Heure',time)),
-      h('details',null,h('summary',null,'Répéter ou ajouter un rappel'),h('div',{class:'bible-form'},field('Intitulé',name),field('Expliquer mon horaire',natural),
+      h('label',{class:'bible-inline'},remind,'Activer le rappel'),
+      h('details',null,h('summary',null,'Répéter l’activité ou personnaliser'),h('div',{class:'bible-form'},field('Intitulé',name),field('Expliquer mon horaire',natural),
         action('Interpréter',()=>{
           const S=P.scheduleText(natural.value);
           cadence.value=S.cadence; if(S.at!==null)date.value=P.localDate(S.at);slots.value=S.slots;
           if(S.weekday!==null)weekday.value=S.weekday;time.value=S.time;
           repeatFields();feedback.textContent='Vérifie la date et la fréquence proposées.';
         },'sparkle'),field('Répétition',cadence),weekdayField,slotsField,
-        h('label',{class:'bible-inline'},remind,'Activer le rappel'),h('p',null,'Le rappel s’affiche dans l’application. Tu peux aussi l’ajouter à ton calendrier.'))),
+        h('p',null,'Le rappel s’affiche dans l’application. Tu peux aussi l’ajouter à ton calendrier.'))),
       feedback),footer:action('Enregistrer l’activité',()=>{
       const at=P.dateValue(date.value);
       if(at===null||!time.value||!slots.checkValidity()){feedback.textContent='Vérifie la date, l’heure et la fréquence.';return;}

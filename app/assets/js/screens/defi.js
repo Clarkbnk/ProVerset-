@@ -60,6 +60,8 @@
           icon('route'), 'À distance'))
     ));
 
+    wrap.appendChild(PV.kids.entry());
+
     if (eng) {
       const prog = PV.analytics.engagementProgress(eng);
       wrap.appendChild(h('button', {

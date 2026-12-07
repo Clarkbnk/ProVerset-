@@ -1,10 +1,12 @@
 const site = 'https://pro-versets-plus-chi.vercel.app';
 const api = Deno.env.get('SUPABASE_URL') + '/rest/v1/rpc/pv_dispatch_v2';
 const accessApi = Deno.env.get('SUPABASE_URL') + '/rest/v1/rpc/pv_access';
+const kidsApi = Deno.env.get('SUPABASE_URL') + '/rest/v1/rpc/pv_kids';
 const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
 const actions = new Set(['signup','signin','recover','me','signout','create','list','preview','join','close','revoke',
   'thanks','leave','remove','activity','personal','group','goal','reader_get','reader_save','challenge','answer','reschedule']);
 const accessActions = new Set(['access_manager','access_issue','access_preview','access_redeem']);
+const kidsActions = new Set(['kids_create','kids_view','kids_join','kids_answer']);
 
 Deno.serve(async request => {
   const origin = request.headers.get('origin') || '';
@@ -23,11 +25,12 @@ Deno.serve(async request => {
     if (text.length > 260000) return response({ error: 'Requête trop volumineuse.' }, 413);
     const { action, input = {} } = JSON.parse(text);
     const isAccess = accessActions.has(action);
-    if ((!actions.has(action) && !isAccess) || !input || typeof input !== 'object' || Array.isArray(input)) return response({ error: 'Action inconnue.' }, 400);
+    const isKids = kidsActions.has(action);
+    if ((!actions.has(action) && !isAccess && !isKids) || !input || typeof input !== 'object' || Array.isArray(input)) return response({ error: 'Action inconnue.' }, 400);
     const address = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'unknown';
-    const rpc = await fetch(isAccess ? accessApi : api, { method: 'POST', signal: AbortSignal.timeout(10000), headers: {
+    const rpc = await fetch(isKids ? kidsApi : isAccess ? accessApi : api, { method: 'POST', signal: AbortSignal.timeout(10000), headers: {
       'Content-Type': 'application/json', apikey: serviceKey, Authorization: 'Bearer ' + serviceKey
-    }, body: JSON.stringify(isAccess ? { action, input, session_token: token } :
+    }, body: JSON.stringify(isAccess || isKids ? { action, input, session_token: token } :
       { action, input, session_token: token, request_source: address.slice(0, 64) }) });
     if (!rpc.ok) {
       const problem = await rpc.json().catch(() => ({}));

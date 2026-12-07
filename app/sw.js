@@ -2,7 +2,7 @@
    Stratégie : précache de la coque applicative, puis cache-first pour les
    ressources locales et network-first pour la navigation (mise à jour douce). */
 
-const VERSION = 'pv-v2.43.3';
+const VERSION = 'pv-v2.44.2';
 const SHELL = [
   './',
   './index.html',
@@ -29,6 +29,9 @@ const SHELL = [
   './assets/css/studio-v2.css',
   './assets/css/quiz-v2.css?v=2.43.3',
   './assets/css/game-studios.css?v=2.43.3',
+  './assets/css/kids.css?v=2.44.2',
+  ...['studio','light','garden','shepherd','ark','dove','rainbow','tower','coat','bush','sling','lion','fish',
+    'star','manger','bread','olive','ladder','cup','stones','well','rock','scepter','dog'].map(name=>'./assets/img/kids/'+name+'.webp'),
   './assets/img/livre/studio-grande-salle.webp',
   './assets/img/livre/studio-bibliotheque.webp',
   './assets/img/livre/menu-focus.webp',
@@ -129,16 +132,16 @@ const SHELL = [
   './assets/js/engine/session.js?v=2.43.2',
   './assets/js/screens/opening-scene.js',
   './assets/js/screens/focus.js',
-  './assets/js/screens/social.js?v=2.43.3',
-  './assets/js/screens/bible-hub.js',
+  './assets/js/screens/social.js?v=2.44.2',
+  './assets/js/screens/bible-hub.js?v=2.44.2',
   './assets/js/screens/bible-search.js',
-  './assets/js/screens/bible-programs.js',
+  './assets/js/screens/bible-programs.js?v=2.44.2',
   './assets/js/screens/passage-sheet.js',
   './assets/js/screens/avancer.js',
   './assets/js/screens/training.js',
   './assets/js/screens/seance.js?v=2.43.2',
   './assets/js/screens/engagement.js',
-  './assets/js/screens/defi.js?v=2.43.2',
+  './assets/js/screens/defi.js?v=2.44.2',
   './assets/js/screens/play.js?v=2.43.3',
   './assets/js/data/versification.js',
   './assets/js/screens/quiz.js?v=2.43.3',
@@ -148,9 +151,12 @@ const SHELL = [
   './assets/js/screens/progression.js',
   './assets/js/screens/collection.js',
   './assets/js/screens/admin.js',
-  './assets/js/screens/transverse.js?v=2.43.3',
+  './assets/js/screens/transverse.js?v=2.44.2',
   './assets/js/core/vivant.js?v=2.43.0',
-  './assets/js/app.js?v=2.43.2',
+  './assets/js/data/kids-deck.js?v=2.44.2',
+  './assets/js/engine/kids.js?v=2.44.2',
+  './assets/js/screens/kids.js?v=2.44.2',
+  './assets/js/app.js?v=2.44.2',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png'
 ];

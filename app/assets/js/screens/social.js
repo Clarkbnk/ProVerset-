@@ -74,11 +74,11 @@
       h('fieldset',{class:'game-option-group'},h('legend',null,'Date et heure du lancement'),
         h('div',{class:'pv-challenge-schedule'},field('Date du lancement',date),field('Heure du lancement',time)),
         h('p',{class:'game-option-hint'},'Heure locale de cet appareil')),
-      h('div',{class:'pv-invite-id'},h('span',null,'Nom du défi · automatique'),code),
       h('details',{class:'game-more'},
         h('summary',{class:'game-advanced'},
           h('span',{class:'game-advanced-plus','aria-hidden':'true'}),h('strong',null,'Personnaliser l’invitation')),
-        h('div',{class:'pv-online-form'},field('Organisé par',organizer),field('Sous-nom (facultatif)',subtitle),field('Message d’invitation (facultatif)',note))),
+        h('div',{class:'pv-online-form'},h('div',{class:'pv-invite-id'},h('span',null,'Nom du défi · automatique'),code),
+          field('Organisé par',organizer),field('Sous-nom (facultatif)',subtitle),field('Message d’invitation (facultatif)',note))),
       format);
     const submit=h('button',{type:'submit',form:form.id,class:'btn btn-primary btn-block',disabled:true},'Créer la carte');
     const entry=PV.modal.open({title:'Programmer un défi',className:'pv-challenge-program pv-premium-form',focus:false,
@@ -827,5 +827,5 @@
     poll();
   }
 
-  PV.social = { hub, account, invite, create, prepareQuote, access, discovery };
+  PV.social = { hub, account, invite, create, prepareQuote, access, discovery, showAuth };
 })(window.PV);

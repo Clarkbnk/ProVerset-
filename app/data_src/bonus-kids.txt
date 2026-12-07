@@ -1,0 +1,211 @@
+# Référence | réponse | distracteurs séparés par virgule | question | illustration, si pertinente
+@1 Découverte
+Ge 1:3|lumière|pluie,nuit,mer|Au début de la création, que Dieu fait-il briller dans l’obscurité ?|light
+Ge 1:10|terre|ciel,soleil,forêt|Dieu rassemble les eaux. Quel nom donne-t-il à la partie sèche ?
+Ge 1:16|jour|nuit,pluie,vent|Dieu fait deux grandes lumières dans le ciel. La plus grande éclaire quand ?
+Ge 2:7|poussière|bois,eau,feu|De quelle matière du sol Dieu se sert-il pour former l’homme ?
+Ge 2:8|jardin|palais,tente,bateau|Dieu installe l’homme en Éden. Qu’y plante-t-il ?|garden
+Ge 2:22|femme|ange,enfant,roi|Dieu prend une côte de l’homme. Qui forme-t-il avec cette côte ?
+Ge 4:2|berger|pêcheur,roi,soldat|Caïn cultive la terre. Quel est le métier de son frère Abel ?|shepherd
+Ge 6:14|arche|tour,pont,maison|Dieu demande à Noé de construire un grand bateau en bois. Comment ce bateau s’appelle-t-il ?|ark
+Ge 8:8|colombe|aigle,poule,hibou|Après le déluge, Noé veut savoir si l’eau a baissé. Quel oiseau envoie-t-il ?|dove
+Ge 9:13|arc|étoile,nuage,vent|Après le déluge, Dieu donne un signe de son alliance. Que place-t-il dans les nuages ?|rainbow
+Ge 11:4|tour|arche,pont,barque|Des gens veulent bâtir une ville. Que veulent-ils construire de si haut que son sommet touche le ciel ?|tower
+Ge 21:3|Isaac|Ismaël,Jacob,Ésaü|Sara donne un fils à Abraham. Quel prénom Abraham donne-t-il à ce bébé ?
+Ge 25:25|Ésaü|Jacob,Joseph,Isaac|Rébecca a deux garçons. Comment s’appelle le premier qui naît ?
+Ge 37:3|tunique|couronne,ceinture,bâton|Le père de Joseph lui donne un vêtement. Quel est ce vêtement ?|coat
+Ex 2:3|jonc|verre,fer,pierre|La mère du bébé Moïse le met dans une caisse. De quoi est faite cette caisse ?||10
+Ex 3:2|buisson|roseau,cèdre,palmier|Moïse voit une flamme qui ne détruit pas la plante. Quelle est cette plante ?|bush
+Ex 4:2|verge|épée,corde,anneau|Dieu demande à Moïse ce qu’il tient dans sa main. Comment la Bible appelle-t-elle cet objet ?
+Ex 16:31|manne|blé,riz,sel|Dans le désert, les Israélites reçoivent une nourriture blanche. Quel nom lui donnent-ils ?
+Jo 6:20|muraille|tente,arche,montagne|À Jéricho, le peuple crie et les trompettes sonnent. Qu’est-ce qui s’écroule ?
+1S 3:10|Samuel|Saül,David,Éli|Dieu appelle deux fois le jeune garçon par son nom. Comment s’appelle ce garçon ?
+1S 17:49|pierre|épée,flèche,corde|David prend sa fronde pour affronter Goliath. Que lance-t-il avec ?|sling
+Da 6:16|lions|ours,serpents,chiens|Daniel est jeté dans une fosse. Quels animaux y sont enfermés ?|lion
+Jon 2:1|poisson|bœuf,aigle,lion|Jonas passe trois jours et trois nuits dans le ventre d’un animal. Quel est cet animal ?|fish
+Mt 2:9|étoile|lampe,nuée,soleil|Les mages cherchent l’enfant Jésus. Quelle lumière dans le ciel leur montre le chemin ?|star
+Mt 4:19|pêcheurs|berger,artisans,rois|Jésus dit à deux frères de le suivre. Quel métier nomme-t-il dans « … d’hommes » ?
+Mc 10:14|enfants|gardes,rois,soldats|Des gens s’approchent de Jésus. Qui demande-t-il de laisser venir à lui ?
+Lc 2:7|crèche|barque,trône,tente|Marie enveloppe le bébé Jésus de langes. Où le couche-t-elle ?|manger
+Jn 2:7|eau|huile,lait,miel|À un mariage, Jésus demande de remplir de grands vases. Avec quoi ?
+Jn 6:9|pains|figues,œufs,noix|André parle d’un garçon qui a deux poissons. Qu’a aussi ce garçon ?|bread
+@2 Explorateur
+Ge 6:9|Noé|Lot,Abraham,Isaac|Avant le déluge, un homme est décrit comme juste et fidèle à Dieu. Quel est son nom ?
+Ge 7:12|quarante|sept,dix,vingt|Au temps de Noé, le déluge commence par une longue pluie. Combien de jours pleut-il ?
+Ge 8:11|olivier|vigne,figuier,palmier|La colombe revient vers Noé avec une feuille dans son bec. De quel arbre vient la feuille ?|olive
+Ge 12:4|Lot|Jacob,Joseph,Ésaü|Abram quitte Charan comme Dieu le lui a demandé. Qui part avec lui ?
+Ge 18:12-13|Sara|Agar,Rébecca,Rachel|Abraham apprend qu’il aura un fils malgré son âge. Quelle femme rit en entendant cette annonce ?
+Ge 24:15|Rebecca|Sara,Rachel,Léa|Le serviteur d’Abraham est près d’un puits. Quelle jeune femme arrive avec une cruche sur l’épaule ?
+Ge 25:34|lentilles|raisins,figues,maïs|Jacob donne à Ésaü du pain et un plat. Que contient ce plat ?
+Ge 28:12|échelle|tente,couronne,table|Pendant son sommeil, Jacob voit des anges monter et descendre. Quel objet relie la terre au ciel dans son rêve ?|ladder
+Ge 29:18|Rachel|Léa,Sara,Agar|Jacob propose à Laban de travailler sept ans. Pour quelle fille veut-il travailler ?
+Ge 35:18|Benjamin|Ruben,Siméon,Joseph|À la naissance du dernier fils de Rachel, elle l’appelle Ben-Oni. Quel autre nom Jacob donne-t-il à l’enfant ?
+Ge 41:41|Joseph|Ruben,Moïse,Daniel|Pharaon confie le gouvernement du pays à un homme. Qui place-t-il à la tête de l’Égypte ?
+Ex 2:10|Moïse|Aaron,Josué,Éli|La fille de Pharaon prend l’enfant pour fils et rappelle qu’elle l’a retiré de l’eau. Quel nom lui donne-t-elle ?
+Ex 4:14|Aaron|Josué,Caleb,Coré|Moïse hésite à parler. Quel frère Dieu lui présente-t-il comme quelqu’un qui parle facilement ?
+Ex 12:22|hysope|blé,menthe,vigne|Avant de quitter l’Égypte, les familles marquent les portes de sang. Avec quelle plante ?
+Ex 17:12|pierre|trône,tabouret,banc|Pendant le combat contre Amalek, les mains de Moïse deviennent lourdes. Sur quoi le fait-on asseoir ?
+Jo 2:1|Rahab|Ruth,Esther,Débora|Josué envoie deux hommes en secret à Jéricho. Dans la maison de qui entrent-ils ?
+Jg 4:4|Débora|Anne,Ruth,Esther|Au temps des juges, une prophétesse gouverne Israël. Comment s’appelle-t-elle ?
+Jg 13:24|Samson|Samuel,Saül,David|La femme de Manoach donne naissance à un garçon que Dieu bénit. Quel prénom lui donne-t-elle ?
+Ru 1:16|peuple|palais,troupeau,champ|Ruth veut rester avec Naomi. Selon ses paroles, que devient la communauté de Naomi pour elle ?
+1S 1:20|Anne|Naomi,Ruth,Abigaïl|Samuel reçoit son nom parce que sa mère l’a demandé à Dieu. Comment s’appelle sa mère ?
+1S 9:2|Saül|David,Samuel,Jonathan|Kis a un fils qui dépasse les autres hommes de la tête. Quel est son nom ?
+1S 16:13|David|Saül,Salomon,Samuel|Samuel prend sa corne d’huile en présence des fils d’Isaï. Sur lequel des frères verse-t-il l’huile ?
+2S 5:7|Sion|Samarie,Édom,Jéricho|David prend une forteresse qui est appelée la cité de David. Comment cette forteresse s’appelle-t-elle ?
+1R 3:5|songe|tempête,incendie,silence|À Gabaon, Dieu dit à Salomon de demander ce qu’il veut. Comment Dieu lui apparaît-il cette nuit-là ?
+1R 17:6|corbeaux|pigeons,chèvres,aigles|Élie boit l’eau d’un torrent. Quels oiseaux lui apportent du pain et de la viande ?
+Da 1:6|Daniel|Néhémie,Esdras,Ésaïe|Quatre jeunes gens de Juda sont cités ensemble. Quel est le quatrième avec Hanania, Mischaël et Azaria ?
+Mt 3:13|Jean|Pierre,Paul,Marc|Jésus quitte la Galilée et arrive au Jourdain pour être baptisé. Qui doit le baptiser ?
+Lc 19:4|sycomore|chêne,palmier,cèdre|Zachée court devant la foule pour voir Jésus. Dans quel arbre monte-t-il ?
+Jn 11:43|Lazare|Simon,André,Philippe|Devant un tombeau, Jésus crie à un homme de sortir. Quel nom appelle-t-il ?
+@3 Connaissance
+Ge 3:1|serpent|lion,renard,aigle|Dans le jardin d’Éden, quel animal parle à la femme et est décrit comme le plus rusé ?
+Ge 4:8|Caïn|Noé,Seth,Énoch|Deux frères se trouvent dans les champs. Qui se jette sur Abel et le tue ?
+Ge 13:10|Jourdain|Nil,Euphrate,Kébar|Lot voit une plaine bien arrosée. À quel fleuve cette plaine est-elle associée ?
+Ge 15:5|étoiles|nuages,arbres,oiseaux|Dieu fait regarder Abram vers le ciel pour lui parler de ses descendants. Que lui demande-t-il de compter ?|star
+Ge 22:13|bélier|colombe,bœuf,chèvre|Abraham lève les yeux et voit un animal retenu par les cornes. Quel est cet animal ?
+Ge 27:23|velues|mouillées,pâles,boueuses|Isaac touche les mains de celui qui se présente comme Ésaü. Quel aspect de ces mains le trompe ?
+Ge 32:28|Israël|Juda,Benjamin,Édom|Après avoir lutté, Jacob apprend qu’il ne portera plus le même nom. Quel nouveau nom reçoit-il ?
+Ge 40:11|coupe|cruche,corbeille,lampe|Dans son rêve, l’échanson presse des raisins et sert Pharaon. Quel récipient tient-il ?|cup
+Ge 41:2|vaches|brebis,chamelles,chèvres|Pharaon rêve qu’il se tient près du fleuve. Quels animaux en sortent pour brouter ?
+Ge 42:24|Siméon|Benjamin,Ruben,Lévi|En Égypte, Joseph parle à ses frères puis se détourne pour pleurer. Lequel fait-il enchaîner devant les autres ?
+Ex 1:15|Schiphra|Ruth,Naomi,Tsippora|Le roi d’Égypte parle à deux sages-femmes des Hébreux. Quel est le nom de celle qui accompagne Pua ?
+Ex 7:10|serpent|oiseau,lion,poisson|Aaron jette sa verge devant Pharaon et ses serviteurs. En quel animal se transforme-t-elle ?
+Ex 8:2|grenouilles|mouches,serpents,poissons|Pendant les plaies d’Égypte, des animaux sortent des eaux et couvrent le pays. Lesquels ?
+Ex 14:21|vent|feu,grêle,brouillard|Moïse étend la main sur la mer. Qu’est-ce que l’Éternel fait souffler toute la nuit pour repousser l’eau ?
+Ex 19:18|Sinaï|Carmel,Hermon,Morija|L’Éternel descend au milieu du feu et la montagne se couvre de fumée. Comment s’appelle cette montagne ?
+Ex 32:4|veau|bélier,colombe,cheval|Aaron reçoit des anneaux d’or et travaille le métal. Quel animal façonne-t-il ?
+No 13:23|grappe|branche,gerbe,corbeille|Les explorateurs coupent quelque chose dans la vallée d’Eschcol et le portent à deux. Que portent-ils ?
+No 22:28|ânesse|chamelle,chèvre,jument|Sur le chemin de Balaam, un animal lui demande pourquoi il l’a frappé. Quel animal l’Éternel fait-il parler ?
+Jo 4:3|pierres|branches,épis,cordes|Les Israélites traversent le Jourdain. Que doivent-ils prendre à l’endroit où se tiennent les prêtres ?|stones
+Jg 7:7|trois cents|cent,sept cents,mille|Dieu réduit le nombre de combattants de Gédéon avant la bataille. Combien d’hommes retient-il ?
+Jg 16:19|tresses|doigts,cordes,anneaux|Samson s’endort sur les genoux de Delila. Que fait-elle raser sur sa tête ?
+Ru 2:3|Boaz|Élimélec,Mahlon,Salmon|Ruth ramasse des épis derrière les moissonneurs. À quel homme appartient le champ ?
+1S 18:3|Jonathan|Saül,Samuel,Éliab|David se lie d’amitié avec le fils de Saül. Qui fait alliance avec lui ?
+1R 10:1|Séba|Moab,Édom,Égypte|Une reine vient éprouver Salomon par des énigmes. De quel pays vient-elle ?
+2R 5:14|Jourdain|Nil,Kison,Euphrate|Naaman se plonge sept fois dans un fleuve et retrouve une peau saine. Dans quel fleuve ?
+Mt 14:29|Pierre|Jean,Jacques,André|Jésus dit « Viens » à un disciple, qui sort de la barque. Qui marche vers lui sur l’eau ?
+Lc 1:26|Gabriel|Michel,Raphaël,Zacharie|Dieu envoie un ange dans la ville de Nazareth. Quel est son nom ?
+Jn 6:13|paniers|cruches,coupes,filets|Après le repas, les disciples ramassent les morceaux de pain restants. Dans quoi les mettent-ils ?
+Ac 9:3|Damas|Rome,Corinthe,Philippes|Une lumière du ciel entoure Saul sur la route. De quelle ville approche-t-il ?
+@4 Compréhension
+Ge 2:18|seul|fatigué,malade,affamé|Dieu dit qu’il fera une aide pour l’homme. Qu’est-ce qui, dans sa situation, motive cette décision ?
+Ge 8:22|moisson|vendange,orage,marée|Après le déluge, Dieu annonce que les saisons continueront. Quelle activité agricole est citée avec les semailles ?
+Ge 13:8|dispute|alliance,voyage,festin|Abram rappelle à Lot qu’ils sont proches parents. Que veut-il éviter entre leurs bergers ?
+Ge 18:32|dix|cinq,vingt,cinquante|Abraham demande à Dieu d’épargner la ville s’il y trouve des justes. Sur quel nombre termine-t-il sa demande ?
+Ge 21:19|puits|fontaine,barque,nuage|Dieu ouvre les yeux d’Agar, qui peut alors donner à boire à son fils. Qu’aperçoit-elle ?|well
+Ge 24:19|chameaux|brebis,bœufs,ânes|Rebecca donne à boire au serviteur d’Abraham, puis propose de puiser encore. Pour quels animaux ?
+Ge 26:22|Rehoboth|Ések,Sitna,Béthel|Isaac creuse un autre puits et personne ne le lui dispute. Quel nom donne-t-il à ce puits ?
+Ge 30:24|Joseph|Gad,Dan,Asser|Rachel demande à l’Éternel de lui ajouter un autre fils. Quel nom donne-t-elle à celui qui vient de naître ?
+Ge 33:4|embrassa|repoussa,ignora,menaça|Ésaü court vers Jacob après leur séparation. Quel geste fait-il en le prenant dans ses bras ?
+Ge 37:11|garda|oublia,déforma,interdit|Les frères de Joseph sont jaloux de lui après son récit. Comment son père réagit-il en revanche ?
+Ge 45:5|vie|fortune,honneur,palais|Joseph dit à ses frères que Dieu l’a envoyé avant eux. Que dit-il avoir été envoyé pour sauver ?
+Ex 2:12|sable|jardin,épines,argile|Moïse regarde autour de lui avant de frapper un Égyptien. Dans quoi en cache-t-il le corps ?
+Ex 4:10|facile|prudente,joyeuse,ferme|Moïse hésite à parler à ceux vers qui Dieu l’envoie. Comment dit-il que sa parole n’est pas ?
+Ex 12:11|hâte|silence,repos,tristesse|Les familles doivent manger la Pâque, sandales aux pieds et bâton à la main. Comment doivent-elles manger ?
+Ex 15:20|tambourin|harpe,flûte,trompette|Après la traversée de la mer, Marie entraîne les femmes à sa suite. Quel instrument prend-elle ?
+Ex 18:21|mille|deux mille,trois mille,dix mille|Jéthro conseille à Moïse de répartir le travail entre plusieurs chefs. Quel effectif correspond au plus grand groupe cité ?
+Ex 20:10|repos|jeûne,départ,récolte|Le commandement du septième jour s’applique à toute la maison. À quoi ce jour est-il consacré ?
+Ex 25:21|témoignage|manne,verge,coupe|Le couvercle appelé propitiatoire est placé au-dessus de l’arche. Qu’est-ce qui doit être déposé à l’intérieur ?
+No 6:5|rasoir|voile,chapeau,couronne|Le naziréen laisse pousser ses cheveux pendant sa consécration. Quel outil ne doit pas passer sur sa tête ?
+Jo 9:5|sec|sucré,chaud,frais|Les Gabaonites veulent faire croire qu’ils viennent de loin. Dans quel état montrent-ils leur pain ?
+Jg 6:37|rosée|sable,grêle,brume|Gédéon demande un signe avec une toison de laine. Que doit-il trouver sur la toison alors que le sol reste sec ?
+Ru 3:11|vertueuse|riche,savante,puissante|Boaz dit à Ruth que toute la ville connaît sa conduite. Comment la qualifie-t-il ?
+1S 24:5|manteau|épée,couronne,ceinture|David a coupé le bord d’un vêtement de Saül et sa conscience le reprend. De quel vêtement s’agit-il ?
+2S 12:7|Nathan|Samuel,Gad,Élie|Un prophète raconte à David une histoire puis lui dit « Tu es cet homme-là ». Quel est ce prophète ?
+1R 3:26|donnez-lui|gardez-le,appelez-le,cachez-le|Salomon éprouve deux femmes qui réclament le même enfant. Que demande la mère qui veut le garder en vie ?
+2R 4:4|vases|filets,meules,matelas|Une femme ferme sa porte, comme Élisée le lui a demandé. Dans quoi doit-elle verser son huile ?
+Ne 4:17|arme|pain,cruche,lampe|Des ouvriers reconstruisent Jérusalem sous la menace. Que tiennent-ils d’une main en travaillant de l’autre ?
+Lc 10:33|Samaritain|sacrificateur,Lévite,scribe|Un homme blessé est laissé au bord du chemin. Quel voyageur le voit et a compassion de lui ?
+Jn 9:7|Siloé|Béthesda,Jourdain,Guéhon|Jésus envoie l’homme aveugle se laver après lui avoir mis de la boue sur les yeux. Dans quel bassin ?
+@5 Champion
+Ge 19:26|sel|sable,poussière,terre|La femme de Lot regarde derrière elle en quittant la ville. De quoi est faite la statue qu’elle devient ?
+Ge 20:7|prophète|sacrificateur,juge,officier|Dieu dit à Abimélec de rendre sa femme à Abraham, qui priera pour lui. Quel titre donne-t-il à Abraham ?
+Ge 29:26|aînée|cadette,bergère,veuve|Jacob demande pourquoi Laban lui a donné Léa avant Rachel. Quelle place dans la famille Laban donne-t-il comme raison ?
+Ge 31:34|théraphim|bracelets,coupes,clefs|Laban fouille la tente de Rachel sans trouver ce qu’il cherche. Qu’a-t-elle caché sous la selle ?
+Ge 34:24|circoncire|baptiser,oindre,exiler|Hamor et Sichem parlent aux hommes de leur ville. Quelle pratique les hommes acceptent-ils avant de s’allier à la famille de Jacob ?
+Ge 38:25|cachet|bourse,collier,voile|Tamar envoie à Juda les objets qui identifient leur propriétaire. Quel objet est cité avec le cordon et le bâton ?
+Ge 41:36|famine|crue,tempête,peste|Joseph propose de mettre du blé en réserve pendant les bonnes années. Quel désastre ces provisions doivent-elles prévenir ?
+Ge 44:12|coupe|sac,couronne,statue|Les sacs des frères de Joseph sont fouillés, du plus âgé au plus jeune. Que trouve-t-on dans celui de Benjamin ?|cup
+Ge 46:34|Gosen|Memphis,Gaza,Madian|Les frères de Joseph disent qu’ils élèvent des troupeaux. Dans quelle région d’Égypte pourront-ils ainsi habiter ?
+Ex 5:7|paille|bois,huile,argile|Pharaon maintient le nombre de briques exigées. Quel matériau les ouvriers doivent-ils désormais trouver eux-mêmes ?
+Ex 8:15|doigt|bras,visage,souffle|Les magiciens d’Égypte ne réussissent pas à reproduire une plaie. Quel mot emploient-ils pour parler de l’action de Dieu ?
+Ex 9:20|craignirent|oublièrent,contestèrent,applaudirent|Avant la grêle, des serviteurs de Pharaon mettent leurs troupeaux à l’abri. Quelle attitude ont-ils eue envers la parole de Dieu ?
+Ex 12:23|sang|huile,eau,chaux|Lors de la Pâque en Égypte, une marque est placée sur la porte. De quoi est faite cette marque ?
+Ex 17:11|main|souffle,voix,bâton|Dans le combat contre Amalek, Israël reprend l’avantage quand Moïse lève une partie de son corps. Laquelle ?
+Ex 23:10|six|trois,sept,dix|La loi demande de laisser la terre se reposer la septième année. Combien d’années peut-on l’ensemencer avant ce repos ?
+Ex 28:30|urim|souvenirs,cordons,étoffes|Aaron porte sur sa poitrine le pectoral du jugement. Quel nom est associé au thummim dans ce pectoral ?
+No 11:16|soixante-dix|douze,vingt,quarante|Moïse reçoit l’ordre de réunir des anciens pour partager la charge du peuple. Combien doit-il en réunir ?
+No 21:9|airain|or,argent,bois|Moïse place un serpent de métal sur une perche. Quel métal emploie-t-il ?
+Dt 8:3|pain|miel,lait,sel|Moïse rappelle que Dieu a nourri Israël avec la manne. De quel aliment dit-il que l’homme ne vit pas seulement ?
+Jo 7:21|manteau|armure,chariot,bouclier|Acan reconnaît avoir pris de l’argent et de l’or. Quel autre objet, venu de Schinear, a-t-il pris ?
+Jo 14:12|montagne|vallée,île,ville|Caleb rappelle la promesse qu’il a reçue à l’époque des explorateurs. Quel type de terrain réclame-t-il où se trouvent des villes fortifiées ?
+Jg 8:27|éphod|autel,statue,couronne|Gédéon utilise l’or reçu après la victoire pour fabriquer un objet. Quel objet devient un piège pour sa famille ?
+1S 8:5|roi|prophète,sacrificateur,berger|Les anciens d’Israël disent que Samuel a vieilli. Quel dirigeant veulent-ils avoir comme les autres nations ?
+1S 15:22|obéissance|force,richesse,rapidité|Saül parle des sacrifices qu’il compte offrir. Qu’est-ce que Samuel place au-dessus des sacrifices ?
+2S 6:23|enfants|royaumes,jardins,serviteurs|La Bible précise que cette fille de Saül n’en a pas eu jusqu’au jour de sa mort. De quoi parle-t-elle à propos de Mical ?
+1R 8:27|cieux|déserts,mers,temples|Lors de la prière du Temple, Salomon demande si Dieu peut habiter sur terre. Même quoi ne peut pas le contenir ?
+1R 18:39|Éternel|Baal,Dagon,Moloc|Au Carmel, le peuple tombe face contre terre. Qui reconnaît-il comme Dieu ?
+2R 2:14|manteau|couronne,lanterne,bouclier|De retour au Jourdain, Élisée reprend un objet qu’Élie a laissé tomber. Avec quoi frappe-t-il l’eau ?
+Mt 7:25|roc|sable,argile,paille|La pluie et les vents frappent une maison dans l’exemple de Jésus. Sur quel sol est fondée celle qui tient ?|rock
+@6 Expert
+Ge 10:8|Nimrod|Héber,Péleg,Serug|Dans la généalogie qui suit le déluge, un fils de Cusch est présenté comme le premier homme puissant sur la terre. Qui est-ce ?
+Ge 14:18|Melchisédek|Abimélec,Éphron,Mamré|Après le retour d’Abram, un roi et sacrificateur apporte du pain et du vin. Quel est le nom du roi de Salem ?
+Ge 16:14|Lachaï-roï|Ber-Schéba,Rehoboth,Béthel|Après la rencontre avec Agar, le récit situe un puits entre Kadès et Bared. Quel nom lui donne-t-il ?
+Ge 23:9|Macpéla|Morija,Guilgal,Mitspa|Abraham demande aux fils de Heth un lieu pour ensevelir Sara. Quelle caverne veut-il acheter ?
+Ge 31:47|Galed|Gosen,Guilgal,Gabaon|Jacob et Laban donnent chacun un nom à leur monceau de pierres. Quel nom emploie Jacob ?
+Ge 36:1|Édom|Moab,Ammon,Madian|Au début de la généalogie d’Ésaü, le texte donne un second nom au même homme. Quel est-il ?
+Ge 38:29|Pérets|Zérach,Onan,Schéla|Lors de la naissance des fils de Tamar, l’un sort avant celui qui avait tendu la main. Quel nom reçoit ce premier garçon ?
+Ge 41:45|Asnath|Thamar,Osnath,Dina|Pharaon change le nom de Joseph et lui donne pour épouse la fille du prêtre d’On. Comment s’appelle-t-elle ?
+Ge 48:14|Éphraïm|Manassé,Benjamin,Joseph|Israël croise ses mains quand il bénit les fils de Joseph. Sur lequel des deux, le plus jeune, pose-t-il la main droite ?
+Ex 6:20|Amram|Kehath,Itshar,Uziel|Dans la famille de Lévi, Jokébed devient la mère d’Aaron et de Moïse. Quel homme l’épouse ?
+Ex 17:15|bannière|rocher,refuge,berger|Après le combat contre Amalek, Moïse construit un autel. À quel emblème compare-t-il l’Éternel en lui donnant un nom ?
+Ex 24:6|bassins|outres,cruches,coupes|Lors de l’alliance au Sinaï, Moïse sépare le sang en deux. Où met-il la première moitié avant d’en répandre l’autre sur l’autel ?
+Ex 31:2|Betsaleel|Oholiab,Amram,Huram|Pour les travaux du sanctuaire, Dieu appelle par son nom un descendant de Juda. Qui est ce fils d’Uri ?
+Lv 10:1|Nadab|Ithamar,Éléazar,Phinées|Deux fils d’Aaron offrent un feu que Dieu n’a pas demandé. Qui le fait avec Abihu ?
+No 13:16|Hosée|Caleb,Éléazar,Sethur|Dans la liste des explorateurs, le fils de Nun reçoit de Moïse le nom de Josué. Quel prénom portait-il avant ?
+No 16:1|Koré|Pehath,Dathan,Aaron|Au début du récit de la contestation contre Moïse, Dathan et Abiram sont nommés avec un descendant de Lévi. Qui est-ce ?
+No 20:28|Éléazar|Ithamar,Phinées,Nadab|Sur la montagne de Hor, Moïse retire à Aaron ses vêtements. Quel fils d’Aaron les reçoit ?
+No 27:1|Tselophchad|Jaïr,Makir,Galaad|Cinq sœurs se présentent pour demander une part d’héritage. De qui Machla, Noa, Hogla, Milca et Thirtsa sont-elles les filles ?
+Dt 34:6|Beth-Peor|Bethléhem,Béthel,Bethanie|Moïse est enterré dans une vallée du pays de Moab. En face de quel lieu se trouve cette vallée ?
+Jo 22:34|témoin|rappel,muraille,monceau|Les tribus de Ruben et de Gad donnent un nom à un autel pour marquer ce qu’elles confessent ensemble. Quel mot le texte emploie-t-il pour sa fonction ?
+Jg 3:15|Éhud|Othniel,Schamgar,Jephté|Israël envoie un présent à Églon, roi de Moab. Quel libérateur gaucher se charge de le porter ?
+Jg 7:5|chien|chat,cheval,ours|L’Éternel demande à Gédéon d’observer la manière dont les hommes boivent. À quel animal compare-t-il ceux qui lapent l’eau ?|dog
+1S 4:21|I-Kabod|Ich-Boscheth,Abinadab,Ahitub|À la nouvelle de la prise de l’arche, la mère du nouveau-né parle de la gloire quittant Israël. Quel nom donne-t-elle à son fils ?
+2S 9:6|Mephiboscheth|Absalom,Adonija,Tsiba|David fait venir un membre de la famille de Saül. Quel fils de Jonathan se prosterne devant lui ?
+1R 12:20|Jéroboam|Roboam,Abija,Omri|Après le retour d’un homme d’Égypte, l’assemblée se réunit. Qui établit-elle roi sur Israël ?
+2R 22:14|Hulda|Débora,Anne,Abigaïl|Sous Josias, des envoyés se rendent à Jérusalem pour interroger une prophétesse. Quel est son nom ?
+Es 8:3|Maher-Schalal-Chasch-Baz|Emmanuel,Schéar-Jaschub,Éliakim|Ésaïe raconte la naissance d’un fils de la prophétesse. Quel long nom l’Éternel lui ordonne-t-il de donner ?
+Ac 18:2|Aquilas|Apollos,Sosthène,Tite|À Corinthe, Paul rencontre un couple venu récemment d’Italie. Comment s’appelle le mari de Priscille ?
+Ac 27:1|Julius|Corneille,Félix,Festus|Au départ du voyage par mer vers l’Italie, Paul est remis à un centenier. Quel est son nom ?
+@7 Pro
+Ge 49:10|sceptre|couronne,arc,anneau|Jacob parle de Juda parmi ses fils. Quel emblème d’autorité annonce-t-il qu’on ne retirera pas à Juda ?|scepter
+Ex 3:14|suis|viens,vois,parle|Au buisson ardent, Dieu se présente à Moïse. Quel verbe complète les deux blancs dans « Je … celui qui … » ?
+Ex 12:46|os|membre,côte,doigt|Les règles de la Pâque disent de manger l’agneau dans une seule maison. Quelle partie ne doit pas être brisée ?
+Lv 16:21|bouc|agneau,bélier,taureau|Le jour des expiations, Aaron confesse les fautes du peuple en posant les mains sur un animal vivant. Quel animal est ensuite envoyé au désert ?
+Lv 25:10|jubilé|sabbat,pâque,moisson|La cinquantième année est consacrée et chacun retourne dans sa propriété. Comment s’appelle cette année ?
+No 24:17|astre|nuage,éclair,pluie|Balaam dit qu’il voit de loin quelque chose qui sort de Jacob. Quelle image prise dans le ciel emploie-t-il ?
+Dt 6:5|cœur|bras,regard,voile|Moïse transmet le commandement d’aimer l’Éternel. Que cite-t-il avant l’âme et la force ?
+Dt 18:15|prophète|roi,juge,scribe|Moïse annonce que Dieu suscitera du milieu du peuple quelqu’un comme lui. Quelle fonction aura cette personne ?
+1S 2:10|oint|berger,serviteur,juste|Dans son cantique, Anne annonce que Dieu donnera la puissance à son roi. De qui dit-elle qu’il relèvera la force ?
+2S 7:16|trône|palais,armée,territoire|Dans la promesse faite à David, sa maison et son règne sont annoncés comme durables. Quel siège royal doit être affermi pour toujours ?
+Ps 22:19|tunique|manteau,couronne,ceinture|Dans le Psaume 22, les personnes se partagent les vêtements. Lequel est tiré au sort selon le verset ?
+Ps 51:12|pur|calme,docile,humble|Dans le Psaume 51, le psalmiste demande un esprit bien disposé. Quelle qualité demande-t-il aussi pour son cœur ?
+Ps 110:4|Melchisédek|Aaron,Lévi,Éli|Le Psaume 110 annonce un sacrificateur pour toujours. Selon l’ordre de quel personnage ?
+Pr 3:5|sagesse|force,richesse,réputation|Le proverbe invite à se confier en l’Éternel de tout son cœur. Sur quelle faculté personnelle conseille-t-il de ne pas s’appuyer ?
+Es 7:14|Emmanuel|Schéar-Jaschub,Jésus,Jérémie|Ésaïe annonce comme signe la naissance d’un fils. Quel nom l’enfant doit-il recevoir ?
+Es 40:3|désert|temple,ville,mer|Une voix appelle à préparer le chemin de l’Éternel et parle d’aplanir une route. Dans quel lieu faut-il la préparer ?
+Es 53:5|meurtrissures|paroles,miracles,prières|Ésaïe évoque le châtiment qui donne la paix. À quelles blessures le texte associe-t-il notre guérison ?
+Jr 31:33|cœur|portes,pierres,parchemin|Jérémie rapporte la promesse d’une alliance nouvelle. Où Dieu dit-il qu’il écrira sa loi ?
+Ez 36:26|chair|or,bois,terre|Ézéchiel rapporte que Dieu ôtera le cœur de pierre et donnera un esprit nouveau. De quoi sera fait le nouveau cœur ?
+Da 7:13|homme|roi,prêtre,berger|Daniel voit venir sur les nuées quelqu’un qui se présente devant l’Ancien des jours. Le texte le compare au fils de qui ?
+Mi 5:1|Bethléhem|Nazareth,Capernaüm,Béthel|Michée annonce qu’un chef d’Israël sortira d’une petite localité de Juda. Quel est son nom ?
+Za 9:9|âne|cheval,chameau,mulet|Zacharie invite Sion à se réjouir de l’arrivée de son roi, humble et monté sur un animal. Lequel ?
+Mt 5:9|paix|justice,joie,patience|Dans les béatitudes, Jésus dit que certaines personnes seront appelées fils de Dieu. Que procurent-elles ?
+Lc 24:27|Moïse|Aaron,David,Samuel|Sur le chemin d’Emmaüs, Jésus explique ce qui le concerne dans les Écritures. De quel personnage part-il avant les prophètes ?
+Jn 1:14|chair|souffle,lumière,pierre|Au début de l’Évangile de Jean, la Parole vient habiter parmi les humains. Que devient-elle ?
+Rm 12:2|intelligence|mémoire,richesse,force|Paul demande aux croyants de ne pas se conformer au siècle présent. Par le renouvellement de quelle faculté doivent-ils être transformés ?
+1Co 13:13|charité|foi,espérance,patience|Paul dit que trois vertus demeurent, dont la foi et l’espérance. Quel mot emploie la Louis Segond 1910 pour la plus grande des trois ?
+Ga 5:22|amour|envie,orgueil,jalousie|Paul décrit le fruit de l’Esprit en commençant une liste. Quel est son premier élément ?
+He 11:1|foi|loi,sagesse,force|La lettre aux Hébreux parle d’une assurance des choses espérées et d’une démonstration de celles qu’on ne voit pas. Quel mot définit-elle ?

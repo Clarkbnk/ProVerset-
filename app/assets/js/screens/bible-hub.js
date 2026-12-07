@@ -343,25 +343,29 @@
     const repeats = h('input',{type:'number',class:'input',value:1,min:1,max:100});
     const grid = h('div',{class:'bible-chapters'});
     const totals = h('p',{role:'status'});
+    let allChapters=false;
+    const more=action('Voir tous les chapitres',()=>{allChapters=!allChapters;draw();});
     function draw() {
       const id=Number(book.value), max=books.find(item=>item.id===id).chapters;
       const selected=chosen.get(id)||new Set(); chosen.set(id,selected);
-      PV.util.clear(grid).append(...Array.from({length:max},(_,i)=>h('button',{type:'button','aria-pressed':String(selected.has(i+1)),
+      PV.util.clear(grid).append(...Array.from({length:allChapters?max:Math.min(7,max)},(_,i)=>h('button',{type:'button','aria-pressed':String(selected.has(i+1)),
         'aria-label':'Chapitre '+(i+1),onclick:event=>{
           if (selected.has(i+1)) selected.delete(i+1); else selected.add(i+1);
           event.currentTarget.setAttribute('aria-pressed',String(selected.has(i+1))); count();
         }},i+1)));
-      count();
+      more.hidden=max<=7;
+      more.textContent=allChapters?'Afficher les 7 premiers':'Voir tous les chapitres';
+      more.setAttribute('aria-expanded',String(allChapters));count();
     }
     function count() { totals.textContent=[...chosen.values()].reduce((sum,set)=>sum+set.size,0)+' chapitre(s) sélectionné(s)'; }
-    book.onchange=draw; draw();
+    book.onchange=()=>{allChapters=false;draw();};draw();
     const error=h('p',{role:'alert'});
     const recap=h('p',{class:'pv-form-recap'});
     const entry=PV.biblePrograms.twoSteps({title:'Déclarer mes lectures',steps:['Livres et chapitres','Détails de lecture'],
       first:h('section',{class:'bible-form'},h('label',null,'Livre',book),action('Sélectionner le livre entier',()=>{
         const id=Number(book.value);
         chosen.set(id,new Set(Array.from({length:books.find(item=>item.id===id).chapters},(_,i)=>i+1)));draw();
-      },'check'),totals,grid),
+      },'check'),totals,grid,more),
       second:h('section',{class:'bible-form'},recap,h('label',null,'Type de lecture',type),h('label',null,'Date si connue',date),
         h('label',null,'Nombre de lectures',repeats)),
       next:()=>{

@@ -4,7 +4,7 @@
   const { h, icon, fmtDate, fmtRelative, plural, rng, addDays, startOfDay } = PV.util;
   const { toast } = PV.ui;
 
-  const APP_VERSION = '2.43.3';
+  const APP_VERSION = '2.44.2';
 
   /* ---------- Profil ---------- */
   function profil() {
