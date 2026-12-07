@@ -43,11 +43,14 @@
   const STAR_SCALE = {
     status: 'Validé',
     starsFor(score100) {
-      return score100 >= 90 ? 3 : score100 >= 60 ? 2 : score100 >= 20 ? 1 : 0;
+      if (score100 >= 90) return 3;
+      if (score100 >= 70) return 2;
+      if (score100 >= 40) return 1;
+      if (score100 >= 20) return 0;
+      return score100 >= 5 ? -1 : -2;
     }
   };
 
-  const ZERO_SCORE_PENALTY = 3;
   const DEMOTION_PENALTY = 3;
 
   function tierIndex(i) { return Math.max(0, Math.min(11, i)); }
@@ -72,8 +75,9 @@
     const before = Math.max(0, state.balance || 0);
     const fromTribe = tribeForBalance(before);
     const highest = Math.max(fromTribe, state.maxTribe || 0);
-    const stars = resultStars(game.score100);
-    const scorePenalty = game.score100 === 0 ? Math.min(before, ZERO_SCORE_PENALTY) : 0;
+    const scoreDelta = resultStars(game.score100);
+    const stars = Math.max(0, scoreDelta);
+    const scorePenalty = Math.min(before, Math.max(0, -scoreDelta));
     const afterScore = before + stars - scorePenalty;
     const reached = tribeForBalance(afterScore);
     const dropPenalty = reached < fromTribe ? Math.min(afterScore, DEMOTION_PENALTY) : 0;
@@ -95,6 +99,7 @@
       maxTribe: Math.max(highest, toTribe),
       stars,
       bonus,
+      scoreDelta,
       scorePenalty,
       penalty: scorePenalty + dropPenalty,
       promotion: { happened: promoted, tribe: promoted ? TRIBES[toTribe].name : null, bonus },

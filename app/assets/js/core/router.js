@@ -79,7 +79,7 @@
     PV.modal.closeAll();
     PV.bible?.close();
     PV.voice?.stopSpeaking();
-    document.querySelectorAll('#layer .celebrate, #layer .toast, #layer .flash').forEach((element) => element.remove());
+    document.querySelectorAll('#layer :is(.celebrate,.toast,.flash,.q-choice-flight)').forEach(element=>element.remove());
     const tf = document.getElementById('pv-timer-float');
     if (tf) tf.remove();
 
@@ -106,11 +106,6 @@
     view.classList.remove('view-enter');
     void view.offsetWidth;
     view.classList.add('view-enter');
-    if (found.path === '/defi/studio' && PV.play?.session) {
-      const session = PV.play.session;
-      PV.experience?.cue('GAME_STARTED', { target:view.querySelector('.studio-v2 .sv-panel, .studio-hero .stage, .duel-arena.studio-hero') || view.querySelector('.arena-top') || view.firstElementChild,
-        mode:session.hub === 'parcours' ? 'parcours' : 'defi', session });
-    }
     if (['/avancer/mots','/avancer/reference','/avancer/seance'].includes(found.path)) {
       PV.experience?.cue('GAME_STARTED', { target:view.querySelector('.qexercise, .seance-card'), mode:'training' });
     }

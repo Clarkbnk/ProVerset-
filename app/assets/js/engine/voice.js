@@ -177,8 +177,13 @@
     if(spokenQuestion)stopSpeaking();
   }
 
-  function readQuestion(text,{manual=false,onStart,onDone}={}) {
-    if(!manual&&PV.store.state.prefs.gameReadQuestions===false){onDone?.();return false;}
+  function questionReadingEnabled(scope) {
+    const prefs=PV.store.state.prefs;
+    return (scope==='parcours' ? (prefs.gameReadParcours ?? prefs.gameReadQuestions) : prefs.gameReadQuestions)!==false;
+  }
+
+  function readQuestion(text,{manual=false,force=false,scope,onStart,onDone}={}) {
+    if(!force&&(!manual||scope==='parcours')&&!questionReadingEnabled(scope)){onDone?.();return false;}
     stopQuestion();
     onStart?.();
     const task={};
@@ -194,7 +199,9 @@
     task.startTimer=setTimeout(()=>{if(spokenQuestion===task)stopSpeaking();},2600);
     if(!speak(text,{onStart:()=>clearTimeout(task.startTimer),onFinish:complete})){complete(true);return false;}
     const words=text.trim().split(/\s+/).length;
-    if(spokenQuestion===task)task.timer=setTimeout(stopQuestion,Math.min(28000,Math.max(5000,words*600+2500)));
+    const watchdog=scope==='correction'?Math.max(25000,words*1800+5000):
+      Math.min(28000,Math.max(5000,words*600+2500));
+    if(spokenQuestion===task)task.timer=setTimeout(stopQuestion,watchdog);
     return true;
   }
 
@@ -202,6 +209,15 @@
     if(!passage?.book||!passage.chapter||!passage.start)return passage?.ref||'';
     return `${passage.book}, chapitre ${passage.chapter}, `+(passage.end>passage.start?
       `versets ${passage.start} à ${passage.end}`:`verset ${passage.start}`);
+  }
+
+  function correctionText(passage,type) {
+    return type==='reference'?referenceForSpeech(passage):passage.excerpt||passage.text||'';
+  }
+
+  function readCorrection(passage,type,{manual=false,onDone}={}) {
+    if(!manual&&PV.store.state.prefs.gameReadCorrections===false){onDone?.();return false;}
+    return readQuestion(correctionText(passage,type),{manual,force:true,scope:'correction',onDone});
   }
 
   function readButton(text, label = 'Écouter') {
@@ -229,6 +245,6 @@
     return button;
   }
 
-  PV.voice = {available,reasonUnavailable,listen,applyCorrections,speak,stopSpeaking,voices,readButton,
-    readQuestion,stopQuestion,referenceForSpeech};
+  PV.voice = {available,reasonUnavailable,listen,applyCorrections,speak,stopSpeaking,voices,readButton,readCorrection,busy:()=>!!reading,
+    readQuestion,questionReadingEnabled,stopQuestion,referenceForSpeech};
 })(window.PV = window.PV || {});

@@ -40,12 +40,12 @@
       subtitle ? h('p',null,subtitle) : null);
   }
 
-  function screen(name, content, { back = go(base), close = false } = {}) {
+  function screen(name, content, { back = go(base), close = false, showHeader = true } = {}) {
     PV.app.hideHeader();
     const view = document.getElementById('view');
     PV.util.clear(view);
     view.classList.add('bleed');
-    const page = h('article', { class:'pv-route-page '+name }, header(back,close), content);
+    const page = h('article', { class:'pv-route-page '+name }, showHeader ? header(back,close) : null, content);
     view.appendChild(page);
     return page;
   }
@@ -114,9 +114,9 @@
       title('Comprendre mon parcours','Découvre la route des 12 tribus et comment progresser.'),
       sectionStep(1,'Les 12 tribus','De Ruben à Juda, avance sur la route en franchissant les seuils d’étoiles.',
         [badge(TRIBES[0]),icon('chevron'),badge(TRIBES[2]),icon('chevron'),badge(TRIBES[11])]),
-      sectionStep(2,'Comment avancer ?','Gagne 1 étoile dès 20 points, 2 dès 60 et 3 dès 90 sur 100. Au premier accès à un niveau, le bonus d’ouverture est de 5 étoiles (2 à 4), 6 (5 à 8) ou 7 (9 à 12).',
+      sectionStep(2,'Comment avancer ?','Gagne 1 étoile dès 40 points, 2 dès 70 et 3 dès 90 sur 100. Au premier accès à un niveau, le bonus d’ouverture est de 5 étoiles (2 à 4), 6 (5 à 8) ou 7 (9 à 12).',
         [relief('etoile'),meter(tribe,state.balance)]),
-      sectionStep(3,'Comment conserver son niveau ?','Un score de zéro coûte 3 étoiles. Si ton solde passe sous le seuil de ta tribu, tu redescends et perds 3 étoiles de plus. Le solde reste au minimum à zéro.',
+      sectionStep(3,'Comment conserver son niveau ?','Sous 5 points, tu perds 2 étoiles. De 5 à moins de 20, tu en perds 1. De 20 à moins de 40, ton solde reste stable. Si tu passes sous le seuil de ta tribu, tu redescends avec 3 étoiles de pénalité. Ton solde ne descend jamais sous zéro.',
         [badge(tribe),icon('chevron'),badge(TRIBES[11])]),
       action('Commencer mon parcours',go(base)),
       action('Voir l’aperçu du retour de niveau',go(base+'/retour'),true,'info')
@@ -191,53 +191,94 @@
   }
 
   function starRow(stars) {
-    return h('div',{class:'pv-earned-stars','aria-label':label(stars)+' gagnées'},
+    return h('div',{class:'pv-earned-stars',role:'img','aria-label':label(stars)+' sur 3'},
       Array.from({length:3},(_,i)=>relief('etoile',i<stars?'pv-star-lit':'pv-star-off')));
   }
 
-  function result(session, result, score) {
-    const tribe=TRIBES[result.tribeIndex], before=result.before;
-    const change = netStars(result);
-    const total = stat('chart','Variation du solde',signed(change));
+  async function shareResult(score, tribe, result) {
+    const title='Mon résultat de Parcours · Pro Versets+';
+    const text=`${title}\n${score} / 100 · Tribu de ${tribe.name} · ${label(result.stars)} sur cette partie.\nSolde : ${result.before} → ${result.balance} étoiles.`;
+    if (navigator.share) {
+      try { await navigator.share({title,text});return; }
+      catch(error) { if(error.name==='AbortError')return; }
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      PV.ui.toast('Résumé copié.');
+    } catch {
+      const input=h('textarea',{class:'input',rows:5,readonly:true,'aria-label':'Résumé à copier',value:text,
+        onfocus:event=>event.target.select()});
+      PV.modal.open({title:'Partager le résultat',body:input,initialFocus:input});
+    }
+  }
+
+  function result(session, result, score, coaching) {
+    const tribe=TRIBES[result.tribeIndex];
+    const {remaining,next}=PV.tribes.progressToNext(result);
+    const change=result.balance-result.before;
+    const level=`Niveau ${tribe.level} / ${TRIBES.length}`;
     const formatScore = (value) => value.toLocaleString('fr-FR', { maximumFractionDigits:1 });
-    const scoreNumber = h('b', { 'aria-hidden':'true' }, formatScore(score));
+    const scoreNumber=h('b',null,formatScore(score));
+    const balanceNumber=h('b',null,result.balance);
+    const changes=[
+      ['Étoiles de la partie',result.stars],
+      result.bonus ? ['Bonus d’ouverture',result.bonus] : null,
+      result.scoreDelta < 0 ? [result.scorePenalty < -result.scoreDelta
+        ? 'Pénalité limitée au solde' : 'Pénalité de résultat',-result.scorePenalty] : null,
+      result.demotion.penalty ? ['Pénalité de descente',-result.demotion.penalty] : null
+    ].filter(Boolean);
+    const continueRun=result.demotion.happened?go(base+'/retour'):
+      result.promotion.happened?go(base+'/deblocage'):PV.play.leaveMatch;
+    const share=h('button',{type:'button',class:'pv-route-secondary pv-report-share','aria-label':'Partager le résultat',
+      onclick:()=>shareResult(formatScore(score),tribe,result)},icon('share'));
+    const details=session.recordId?action('Voir le rapport détaillé',go('/defi/rapport/'+session.recordId),true,'list'):null;
+    const starsUntil=remaining===0?'Atteint':remaining+' ★';
+    const progressMarks=h('ol',{class:'pv-report-levels','aria-label':'Les douze tribus'},TRIBES.map(item=>
+      h('li',{title:item.name,'aria-current':item.level===tribe.level?'step':null,class:item.level===tribe.level+1?'is-next':null},
+        h('span',{class:'sr-only'},item.name))));
+    const ribbon=h('div',{class:'pv-report-ribbon'},h('div',{class:'pv-report-ribbon-shape',html:
+      '<svg viewBox="0 0 400 92" preserveAspectRatio="none" aria-hidden="true"><path class="pv-report-ribbon-ends" d="M0 34h60v44H12l16-22z M400 34h-60v44h48l-16-22z"/><path class="pv-report-ribbon-front" d="M40 14Q200 0 360 14V66Q200 52 40 66z"/></svg>'}),
+      h('h1',null,'Rapport du jeu'));
     const stage=screen('pv-route-result',[
-      h('div',{class:'pv-route-prize'},relief('coupe'),h('h1',{class:'pv-route-ribbon'},session.expired?'TEMPS ÉCOULÉ':'PARTIE TERMINÉE !'),
-        h('span',null,'Votre résultat'),h('strong',{class:'pv-route-score', role:'img', 'aria-label':formatScore(score)+' sur 100 points'},scoreNumber,' / 100 points')),
-      starRow(result.stars),
-      panel(null,null,h('div',{class:'pv-route-receipt'},
-        stat('target','Étoiles de la partie',signed(result.stars)),
-        result.bonus ? stat('gift','Bonus d’ouverture',signed(result.bonus)) : null,
-        score === 0 ? stat('target','Pénalité pour score nul',signed(-result.scorePenalty)) : null,
-        result.demotion.happened ? stat('arrowDown','Pénalité de descente',signed(-result.demotion.penalty)) : null,
-        total)),
-      panel('Mon évolution','chart',h('div',{class:'pv-route-split pv-result-progress'},badge(tribe),
-        h('div',null,h('h3',null,'Tribu de '+tribe.name),h('span',{class:'pv-route-chip'},'Niveau '+tribe.level+' / 12'),
-          meter(tribe,result.balance,before),h('p',null,result.demotion.happened
-            ? 'Encore '+label(TRIBES[result.fromTribe].entry-result.balance)+' pour retrouver '+TRIBES[result.fromTribe].name+'.'
-            : destination(tribe,result.balance))))),
-      result.demotion.happened ? action('Comprendre mon retour de niveau',go(base+'/retour'))
-        : action(result.promotion.happened?'Voir ma tribu':'Continuer mon parcours',
-          result.promotion.happened?go(base+'/deblocage'):PV.play.leaveMatch),
-      action('Rejouer',replay,true,'refresh'),
-      session.recordId ? action('Voir le rapport',go('/defi/rapport/'+session.recordId),true,'list') : null
-    ],{back:PV.play.leaveMatch});
+      h('header',{class:'pv-report-hero'},
+        h('div',{class:'pv-report-brand'},h('img',{src:'assets/branding/insigne.webp',alt:''}),'Pro Versets+'),
+        relief('coupe','pv-report-cup'),ribbon,
+        h('span',{class:'pv-report-status'},icon(session.expired?'clock':'check'),session.expired?'Temps écoulé':'Partie terminée !')),
+      h('div',{class:'pv-report-tribe'},badge(tribe),h('div',null,
+        h('h2',null,'Tribu de '+tribe.name,' ',h('em',null,'– '+tribe.meaning)),h('p',null,level))),
+      h('div',{class:'pv-report-grid pv-report-summary'},
+        panel('Mon résultat','target',h('div',{class:'pv-report-score',role:'img','aria-label':formatScore(score)+' points sur 100'},
+          scoreNumber,h('small',null,' / 100')),starRow(result.stars),h('p',{class:'pv-report-note'},
+          ['Un nouveau départ.','Bon début, continue !','Belle progression !','Excellent résultat !'][result.stars])),
+        panel('Variation du solde','chart',
+          h('div',{class:'pv-report-balance',role:'img','aria-label':`${result.before} à ${result.balance} étoiles`},
+            h('span',null,result.before),icon('arrowRight'),balanceNumber),
+          h('strong',{class:'pv-report-delta '+(change>0?'is-positive':change<0?'is-negative':'')},signed(change)),
+          h('dl',{class:'pv-report-changes'},changes.map(([text,value])=>h('div',null,h('dt',null,text),h('dd',null,signed(value))))))),
+      panel('Bilan de la partie','list',h('div',{class:'pv-route-stats'},
+        stat('target','Points',formatScore(score)+' %'),stat('star','Étoiles',result.stars?'+'+result.stars:result.scorePenalty?'−'+result.scorePenalty:'0'),
+        stat('route',next?next.name+' dans':'Objectif final',starsUntil))),
+      h('div',{class:'pv-report-grid'},
+        panel('Mon évolution','chart',h('div',{class:'pv-report-progress'},h('span',{class:'pv-route-chip'},level),
+          meter(tribe,result.balance,result.before),h('small',null,Math.min(result.balance,tribe.end)+' / '+tribe.end),progressMarks)),
+        panel('Objectif','bulb',h('p',{class:'pv-report-goal'},result.demotion.happened
+          ? ['Encore ',h('b',null,label(remaining)),' pour retrouver ',h('b',null,TRIBES[result.fromTribe].name),'.']
+          : next ? destination(tribe,result.balance) : remaining
+            ? ['Encore ',h('b',null,label(remaining)),' pour terminer le Parcours.'] : 'Les douze tribus sont parcourues.'),
+          h('p',{class:'pv-report-tip'},remaining?'Chaque partie te rapproche de ton objectif.':'Continue à entretenir tes connaissances.'))),
+      coaching,
+      h('div',{class:'pv-report-actions'},action('Continuer mon parcours',continueRun),
+        h('div',{class:'pv-report-action-row'},action('Rejouer',replay,true,'refresh'),share),details)
+    ],{showHeader:false});
     if (session.resultRevealShown || !PV.experience.animated()) return;
     session.resultRevealShown = true;
     stage.classList.add('pv-reveal');
-    PV.experience.countTo(scoreNumber, 0, score * 10, 420, (value) => formatScore(value / 10));
-    if (change > 0) {
-      const value = total.querySelector('strong');
-      const star = relief('etoile','reward-flight');
-      star.setAttribute('aria-hidden','true');
-      total.append(star);
-      value.setAttribute('aria-label',signed(change));
-      value.textContent = label(0);
-      const flight = star.animate([{transform:'translate(-45px,-24px) rotateY(-25deg) scale(.5)',opacity:0},
-        {transform:'translate(-19px,-31px) rotateY(38deg) scale(1.2)',opacity:1,offset:.45},
-        {transform:'translate(0,0) rotateY(0) scale(.48)',opacity:0}], {duration:500, delay:420, fill:'backwards', easing:'ease-out'});
-      const finish = () => { star.remove(); value.textContent = signed(change); };
-      flight.finished.then(finish, finish);
+    PV.experience.countTo(scoreNumber,0,score*10,420,value=>formatScore(value/10));
+    PV.experience.countTo(balanceNumber,result.before,result.balance,620);
+    if (PV.store.state.prefs.gameParticles!==false && change>0) {
+      const sparks=h('div',{class:'pv-report-sparks','aria-hidden':'true'},Array.from({length:6},(_,i)=>
+        h('i',{style:{'--left':(31+i*7)+'%','--drift':(i-2.5)*10+'px','--delay':i*55+'ms'}})));
+      stage.querySelector('.pv-report-hero').prepend(sparks);
     }
   }
 
@@ -285,7 +326,7 @@
       h('p',{class:'pv-route-paper pv-route-encouragement'},'Chaque entraînement te rapproche de ton prochain objectif. Continue à progresser !'),
       action(actual?'Continuer mon parcours':'Reprendre l’entraînement',actual?PV.play.leaveMatch:training),
       action('Comprendre ma descente',()=>PV.modal.open({title:'Comprendre la descente',
-        body:h('p',null,'Le score de zéro a coûté '+label(result.scorePenalty)+'. Le solde est passé sous le seuil de '+upper.name+
+        body:h('p',null,'Le résultat de la partie a retiré '+label(result.scorePenalty)+'. Le solde est passé sous le seuil de '+upper.name+
           ', ce qui a retiré '+label(result.demotion.penalty)+' de plus.')}),
         true,'info')
     ],{back:actual?go('/defi/classement'):go(base+'/guide')});

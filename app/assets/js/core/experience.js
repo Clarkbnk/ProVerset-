@@ -65,7 +65,7 @@
     const motion=animated();
     const prefs = PV.store.state.prefs;
     const showWord = prefs.gameCaptions !== false;
-    if ((!motion&&!showWord)||!target?.isConnected||document.hidden) { reveal(); return; }
+    if ((!motion&&!showWord&&!details.coachSpeak)||!target?.isConnected||document.hidden) { reveal(); return; }
     const controller = new AbortController();
     reaction = controller;
     if (showWord) {
@@ -86,6 +86,8 @@
     effect.style.setProperty('--reaction-time', duration + 'ms');
     const track=motion&&effect.animate?.([{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.92},{opacity:0}],{duration,fill:'forwards'});
     const timer=track?null:setTimeout(settle,duration);
+    let voiceDone=true;
+    let visualDone=false;
     const abort = () => {
       clearTimeout(timer);track?.cancel?.();effect.remove();
       panel?.classList.remove('reaction-host');
@@ -93,6 +95,8 @@
     };
     function settle() {
       if (reaction !== controller) return;
+      visualDone=true;
+      if(!voiceDone)return;
       reaction = null;
       abort();
       if (talking) PV.voice.stopSpeaking();
@@ -103,7 +107,13 @@
     if(track)track.finished.then(settle,()=>{});
     const voiceInterval = prefs.coachFrequency === 'rare' ? 22000 : prefs.coachFrequency === 'often' || profile() === 'immersive' ? 6500 : 12000;
     let voiced = false;
-    if (!microphone && audible() && prefs.gameCoach && (perfect || performance.now() - lastCue >= voiceInterval)) {
+    if(details.coachSpeak){
+      voiceDone=false;
+      voiced=details.coachSpeak(word,()=>{
+        voiceDone=true;
+        if(visualDone)settle();
+      });
+    } else if (!details.visualOnly && !microphone && audible() && prefs.gameCoach && (perfect || performance.now() - lastCue >= voiceInterval)) {
       PV.ui.stopGameSound();
       voiced = talking = PV.voice.speak(word, { rate:1.15, volume:Number(prefs.coachVolume ?? .75), onFinish:()=>{ talking=false; } });
       if (voiced) lastCue = performance.now();

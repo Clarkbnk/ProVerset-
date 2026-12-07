@@ -318,7 +318,7 @@
       h('legend', null, label), h('div', { class: 'game-choice-grid' }, buttons));
   }
 
-  function settingsSection(key) {
+  function settingsSection(key, mode) {
     const parcours = key === journeyPreferences;
     const settings = preferences(key);
     const set = (field, value) => {
@@ -346,18 +346,23 @@
         settings.gameMode, (value) => set('gameMode', value)),
       choices('Difficulté', levels, settings.level, (value) => set('level', value)),
       formatOptions, duration,
-      choices('Longueur en solo', [[5,'5 questions'],[8,'8 questions'],[10,'10 questions']],
+      mode==='amis'?null:choices('Longueur en solo', [[5,'5 questions'],[8,'8 questions'],[10,'10 questions']],
         settings.questionsPerPlayer, (value) => set('questionsPerPlayer', value)),
-      rounds);
+      mode==='solo'?null:rounds);
   }
 
-  function gameSettings(active) {
-    return [
-      ['parcours','Parcours',journeyPreferences], ['defi','Défi',challengePreferences]
-    ].map(([id,title,key]) => h('details', { class:'game-more', open:id === active },
-      h('summary', { class:'game-advanced' },
-        h('span', { class:'game-advanced-plus', 'aria-hidden':'true' }), h('strong', null, title)),
-      settingsSection(key)));
+  function gameSettings(active, mode, session, trainingContext) {
+    if(active==='remote')return h('p',{class:'game-option-hint'},'À distance · 5 questions · chrono partagé');
+    if(active==='training'){
+      const source=query();
+      const exercise=trainingContext?.exercise||(session?.studyTest?'Test de maîtrise':PV.router.path==='/avancer/mots'?'Mots du passage':
+        PV.router.path==='/avancer/reference'?'Retrouver la référence':'Entraînement biblique');
+      const count=trainingContext?.count??(session?.learning?.passageIds || (source.ids||source.passage||'').split(',')).filter(Boolean).length;
+      return h('div',{class:'game-option-stack'},h('h3',null,exercise),
+        h('p',{class:'game-option-hint'},count?count+' passage'+(count===1?' sélectionné':'s sélectionnés'):
+          session?.studyTest?'Vérifier tes connaissances sur les passages à renforcer.':'Travailler les passages de la séance.'));
+    }
+    return settingsSection(active==='parcours'?journeyPreferences:challengePreferences,mode);
   }
 
 

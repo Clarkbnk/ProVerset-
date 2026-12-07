@@ -207,10 +207,13 @@ html .qshell.quiz-v2 .qanswer-reference .qslot { min-height: clamp(34px, 4.6svh,
 /* Tiroir de la référence : grille 2 colonnes, sans rebond (comme la maquette) */
 html .quiz-v2-sheet .sheet-head h2 { flex: 1 1 auto; min-width: 0; }
 html .quiz-v2-sheet.reference-choice-sheet .qchoices-grid,
-html .quiz-v2-sheet.reference-choice-sheet .qchoices-grid:has(> button) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html .quiz-v2-sheet.reference-choice-sheet .qchoices-grid:has(> button),
+html .quiz-v2-sheet.reference-choice-sheet .qchoices-grid:has(> button:nth-child(5):last-child) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 html .quiz-v2-sheet.reference-choice-sheet .qchoices-grid:has(> button:nth-child(7)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 html .quiz-v2-sheet.reference-choice-sheet .qchoices-grid > button { grid-column: auto; }
 html .quiz-v2-sheet.reference-choice-sheet .qchoices-grid:not(:has(> button:nth-child(7))) > button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+html .quiz-v2-sheet.reference-choice-sheet .qchoices-grid:has(> button:nth-child(5):last-child) > button { grid-column:auto; }
+html .quiz-v2-sheet.reference-choice-sheet .qchoices-grid:has(> button:nth-child(5):last-child) > button:last-child { grid-column:1 / -1; }
 html .quiz-v2-sheet.reference-choice-sheet .qchoices-grid .qwordbtn { position: relative; overflow: hidden; min-height: clamp(46px, 6.3svh, 62px); border-radius: 18px; padding: 6px 10px;
   font-size: clamp(.95rem, 4.6cqw, 1.25rem); }
 html .quiz-v2-sheet.reference-choice-sheet .qchoices-grid .qwordbtn.qchoice-long { font-size: clamp(.74rem, 3.5cqw, .98rem); white-space: nowrap; letter-spacing: -.01em; }
@@ -246,5 +249,77 @@ html .quiz-v2-sheet .sheet-head .icon-btn { width: clamp(38px, 6svh, 48px); heig
 html .quiz-v2-sheet .qchoices-grid { gap: clamp(6px, 1.2svh, 12px); }
 html .quiz-v2-sheet .qchoices-grid .qwordbtn { min-height: clamp(40px, 5.6svh, 56px); }
 html .quiz-v2-sheet.reference-choice-sheet .qchoices-grid .qwordbtn { min-height: clamp(42px, 5.8svh, 58px); }
+
+/* Les feuillets du haut et du bas gardent leur forme quand le texte s’allonge. */
+html .qshell.quiz-v2.has-match-header .qask {
+  margin:clamp(6px,1.4svh,12px) 0 0; padding-inline:5px;
+  text-align:center; text-wrap:balance; overflow-wrap:anywhere;
+  font-size:clamp(.91rem,4.75cqw,1.32rem);
+}
+html .qshell.quiz-v2.has-match-header .qbook {
+  --q-book-top:clamp(26px,9.5cqw,54px);
+  --q-book-bottom:clamp(36px,13cqw,72px);
+  height:auto; grid-template-rows:auto; align-content:center; justify-items:stretch;
+  min-height:clamp(120px,40cqw,215px); margin:10px -7px 8px;
+  padding:var(--q-book-top) 10% var(--q-book-bottom);
+  background:none;
+  border-image-source:url('../img/livre/parcours-nuit.webp');
+  border-image-slice:84 0 118 0 fill;
+  border-image-width:var(--q-book-top) 0 var(--q-book-bottom) 0;
+  border-image-repeat:stretch;
+  filter:drop-shadow(0 4px 5px #07071799) drop-shadow(0 1px 7px #ffb72d63);
+  animation:none;
+}
+html .qshell.quiz-v2.has-match-header .qbook.qbook-ref {
+  border-image-source:url('../img/livre/parcours-parchemin.webp');
+}
+html .qshell.quiz-v2.has-match-header .qbook::before {
+  left:50%; right:auto; top:calc(-.55 * var(--q-book-top));
+  width:min(52%,240px); height:calc(1.15 * var(--q-book-top)); aspect-ratio:auto;
+  opacity:.65; transform:none;
+  background:
+    radial-gradient(ellipse at 50% 99%,#fff8da 0%,#ffd877a0 13%,#fcb43638 36%,transparent 68%),
+    repeating-conic-gradient(from -180deg at 50% 100%,#ffdc8066 0 4deg,transparent 4deg 14deg);
+  mask-image:radial-gradient(ellipse at 50% 100%,#000 18%,transparent 74%);
+}
+html .qshell.quiz-v2.has-match-header .qbook::after { content:none; }
+html .qshell.quiz-v2.has-match-header .qbook:not(.qbook-ref)::after {
+  content:"✦"; z-index:0; left:50%; top:-11px; bottom:auto; width:auto; height:auto;
+  clip-path:none; background:none; translate:-50% 0; color:#ffe084;
+  font-size:clamp(12px,4.8cqw,22px); line-height:1; text-shadow:0 0 9px #ffc834a6;
+}
+html.pv-alive .qshell.quiz-v2.has-match-header .qbook::before {
+  animation:q-book-light 4.8s ease-in-out infinite;
+}
+@keyframes q-book-light { 0%,100% { opacity:.53; } 50% { opacity:.78; } }
+@media (prefers-reduced-motion:reduce) {
+  html.pv-alive .qshell.quiz-v2.has-match-header .qbook::before { animation:none; }
+}
+html .qshell.quiz-v2.has-match-header .qref {
+  display:flex; justify-content:center; align-items:center; gap:clamp(8px,3.3cqw,19px);
+  width:100%; margin:0; padding:2px 0; background:none; border:0; border-radius:0;
+  box-shadow:none; overflow:visible; animation:none;
+  text-align:center; white-space:normal; text-wrap:balance; overflow-wrap:anywhere;
+  font-size:clamp(1.35rem,8cqw,2.75rem); line-height:1.16; color:#fff;
+  text-shadow:0 2px 3px #000b;
+}
+html .qshell.quiz-v2.has-match-header .qref::after { content:none; }
+html .qshell.quiz-v2.has-match-header .qref svg { color:#ffdb61; flex:none; width:1.13em; height:1.13em; }
+html .qshell.quiz-v2.has-match-header .qbook-ref .qpassage.featured-passage {
+  display:block; height:auto; max-height:none; min-height:0; width:100%; overflow:visible;
+  margin:0; padding:0; border:0; border-radius:0; box-shadow:none; background:none; animation:none;
+  text-align:center; text-wrap:pretty; overflow-wrap:anywhere; hyphens:none;
+  color:#15172b; font-size:clamp(1.05rem,5.2cqw,1.55rem); line-height:1.28; text-shadow:none;
+}
+.quiz-v2-sheet .qparcours-audio { position:relative; min-inline-size:44px; min-block-size:44px;
+  touch-action:manipulation; user-select:none; -webkit-touch-callout:none; }
+.quiz-v2-sheet.parcours-choice-sheet .sheet-head h2 { white-space:normal; overflow-wrap:anywhere; padding-inline:5px; }
+html .quiz-v2-sheet.parcours-choice-sheet .qchoices-grid .qwordbtn { white-space:normal; overflow-wrap:anywhere; }
+html .quiz-v2-sheet.reference-choice-sheet[data-studio-scope="defi"] .qchoices-grid .qchoice-long { white-space:normal; overflow-wrap:anywhere; }
+.quiz-v2-sheet .qparcours-audio.is-muted { color:var(--ivory-80); }
+.quiz-v2-sheet .qparcours-audio.is-muted::after {
+  content:''; position:absolute; width:22px; height:2px; background:currentColor;
+  border-radius:99px; rotate:-44deg; pointer-events:none;
+}
 html .quiz-v2-sheet .sheet { padding-bottom: max(clamp(22px, 3.6svh, 48px), calc(env(safe-area-inset-bottom) + 18px)); }
 html .quiz-v2-sheet .sheet::after { height: clamp(34px, 6svh, 70px); }

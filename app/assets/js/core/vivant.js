@@ -7,8 +7,9 @@
   'use strict';
 
   const SCENES = [
-    { root: '.parcours-scene', motes: 30, sparks: 10, fireflies: 10, mist: 3, birds: 3, rays: true, cool: .25 },
-    { root: '.qshell', motes: 22, sparks: 8, fireflies: 0, mist: 2, birds: 0, rays: true, cool: .35 },
+    { root: '.parcours-scene', motes: 13, sparks: 4, fireflies: 5, mist: 1, birds: 2, rays: true, cool: .25 },
+    { root: '.qshell.is-parcours-quiz', motes: 7, sparks: 3, fireflies: 0, mist: 1, birds: 0, rays: true, cool: .3 },
+    { root: '.qshell:not(.is-parcours-quiz)', motes: 22, sparks: 8, fireflies: 0, mist: 2, birds: 0, rays: true, cool: .35 },
     { root: '.focus-home', motes: 20, sparks: 7, fireflies: 0, mist: 2, birds: 0, rays: true, cool: .2 },
     { root: '.studio-v2', motes: 22, sparks: 9, fireflies: 0, mist: 2, birds: 0, rays: false, cool: .45 },
     { root: '.hub-card-stack', motes: 20, sparks: 8, fireflies: 0, mist: 2, birds: 0, rays: true, cool: .3 }
@@ -170,11 +171,13 @@
   function syncQuestion(on) {
     const shell = document.querySelector('#view .qshell');
     if (!shell) { lastStep = ''; lastFilled = 0; return; }
+    const parcours=shell.classList.contains('is-parcours-quiz');
     // Chaque bonne case remplie fait jaillir quelques étincelles.
     const filled = [...shell.querySelectorAll('.qslot.filled')];
     if (on && filled.length > lastFilled) {
       const slot = filled[filled.length - 1].getBoundingClientRect();
-      burst(slot.left + slot.width / 2, slot.top + slot.height / 2, { count: 14, power: .55, stars: 3 });
+      burst(slot.left + slot.width / 2, slot.top + slot.height / 2,
+        parcours ? {count:6,power:.28,stars:1} : {count:14,power:.55,stars:3});
     }
     lastFilled = filled.length;
     const step = (shell.querySelector('.qcount')?.textContent || '') + '|' + (shell.querySelector('.qask')?.textContent || '');
@@ -184,6 +187,11 @@
     if (!on) return;
     const book = shell.querySelector('.qbook');
     if (!book?.animate) return;
+    if (parcours) {
+      const target=first?book:shell.querySelector('.qask');
+      target?.animate([{opacity:.78,translate:'0 5px'},{opacity:1,translate:'0 0'}],{duration:230,easing:'ease-out'});
+      return;
+    }
     if (first) {
       book.animate([
         { opacity: 0, translate: '0 90px', scale: '.55', rotate: '-8deg', filter: 'brightness(2)' },
@@ -264,6 +272,7 @@
     if (!alive() || !inGame() || event.button > 0) return;
     const target = event.target.closest?.('button, a, [role="button"], .tappable');
     if (!target || target.disabled) return;
+    const parcours=!!document.querySelector('#view .qshell.is-parcours-quiz');
     const layer = document.getElementById('layer');
     if (!layer?.animate) return;
     const ring = document.createElement('i');
@@ -272,11 +281,11 @@
     layer.appendChild(ring);
     const at = `translate(${event.clientX}px, ${event.clientY}px)`;
     const animation = ring.animate([
-      { transform: at + ' scale(.1)', opacity: 1 },
-      { transform: at + ' scale(1)', opacity: 0 }
-    ], { duration: 520, easing: 'cubic-bezier(.2,.8,.3,1)' });
+      { transform: at + ' scale(.1)', opacity: parcours ? .4 : 1 },
+      { transform: at + (parcours?' scale(.7)':' scale(1)'), opacity: 0 }
+    ], { duration: parcours?360:520, easing: 'cubic-bezier(.2,.8,.3,1)' });
     animation.onfinish = animation.oncancel = () => ring.remove();
-    if (target.matches('.btn-primary, .journey-play, .qwordbtn')) burst(event.clientX, event.clientY, { count: 10, power: .45, stars: 2 });
+    if (!parcours&&target.matches('.btn-primary, .journey-play, .qwordbtn')) burst(event.clientX, event.clientY, { count: 10, power: .45, stars: 2 });
   }
 
   function bump(element) {
@@ -300,12 +309,14 @@
           const box = panel.getBoundingClientRect();
           const perfect = score === 10;
           const x = box.left + box.width / 2, y = box.top + Math.min(box.height / 2, 60);
-          burst(x, y, { count: perfect ? 50 : 30, power: perfect ? 1.9 : 1.4, stars: perfect ? 14 : 6 });
-          if (perfect) {
+          const parcours=!!target.closest('.is-parcours-quiz');
+          burst(x,y,parcours? {count:perfect?12:7,power:.45,stars:perfect?3:1}
+            : {count:perfect?50:30,power:perfect?1.9:1.4,stars:perfect?14:6});
+          if (perfect&&!parcours) {
             flash();
             setTimeout(() => burst(x, y - 40, { count: 30, power: 1.3, stars: 10 }), 280);
           }
-          setTimeout(() => bump(document.querySelector('#view .q-score-chip')), 260);
+          if (!parcours) setTimeout(() => bump(document.querySelector('#view .q-score-chip')), 260);
         }
       } catch (error) { /* l'animation ne doit jamais gêner la partie */ }
       return result;

@@ -29,7 +29,8 @@
   }
 
   function start(session, { immediate = false, replace = false } = {}) {
-    if (!PV.router.go('/defi/studio', { replace })) return false;
+    const direct=!!session.parcours;
+    if (!PV.router.go(direct?'/defi/quiz':'/defi/studio', { replace })) return false;
     play.session = session;
     session.autoLaunch = immediate && session.mode!=='amis';
     const objective = session.engagementId && PV.store.activeEngagement();
@@ -42,11 +43,18 @@
     play.fallback = false;
     play.pauseAt = null;
     play.manualPause = false;
-    play.preparing = false;
+    play.preparing = direct;
     play.readingIntro = false;
     play.readingQuestion = false;
+    play.quizReadyAt = Infinity;
     play.voiceIssue = false;
     play.state = 'studio_pret';
+    session.directIntro=direct;
+    if(direct){
+      const turn=PV.sessionEngine.currentTurn(session);
+      play.question={turn,passage:PV.store.getPassage(turn.question.passageId),type:turn.question.type};
+      PV.router.setGuard(studioGuard);
+    }
     return true;
   }
 
@@ -91,11 +99,13 @@
   function mountTimer() {
     if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
     let float = document.getElementById('pv-timer-float');
+    const isQuiz=PV.router.path==='/defi/quiz'&&!!play.session;
     if (!play.deadline) {
       if (float) float.remove();
-      return;
+      float=null;
+      if(!isQuiz)return;
     }
-    if (!float) {
+    if (play.deadline&&!float) {
       float = h('div', { id: 'pv-timer-float', class: 'pv-timer-float', 'aria-live': 'polite' }, timerText());
       document.getElementById('layer').appendChild(float);
     }
@@ -103,22 +113,33 @@
       mountTimer.bound = true;
       document.addEventListener('visibilitychange', updateClockPause);
     }
+    const session=play.session;
     const tick = () => {
+      if(session!==play.session||(isQuiz&&PV.router.path!=='/defi/quiz')){
+        clearInterval(timerHandle);
+        timerHandle=null;
+        return;
+      }
+      const left=play.deadline?Math.max(0,Math.ceil((play.deadline-(play.pauseAt||Date.now()))/1000)):null;
+      if(isQuiz&&!play.preparing&&!play.pauseAt&&!play.manualPause&&!play.readingQuestion&&
+        !play.readingIntro&&performance.now()>=play.quizReadyAt&&left!==0){
+        PV.gameCoach.live(session,document.querySelector('.qtop'),left);
+      }
       if (!play.deadline || play.pauseAt) return;
       const ring = document.querySelector('.qring[data-global]');
+      PV.gameStudio.updateClock(timerText());
       if (ring) {
         ring.textContent = timerText();
         const remaining = Math.max(0, play.deadline - Date.now());
         ring.style.setProperty('--timer-remaining', String(Math.min(100, remaining * 100 / play.clockDuration)) + '%');
       }
-      const left = Math.max(0, Math.ceil((play.deadline - (play.pauseAt || Date.now())) / 1000));
       if (float) float.textContent = timerText();
       if (float) float.classList.toggle('low', left <= 30);
       ring?.classList.toggle('qring-low', left > 0 && left <= 5);
       if (ring && left > 0 && left <= 5 && !play.session.clockAlerted) {
         play.session.clockAlerted = true;
-        PV.ui.gameSound('warning');
-        PV.experience.cue('TIMER_WARNING', { target:ring });
+        if(!PV.voice.busy())PV.ui.gameSound('warning');
+        ring.classList.add('watch-glint');
       }
       if (Date.now() >= play.deadline) {
         clearInterval(timerHandle); timerHandle = null;
@@ -137,11 +158,11 @@
         }
         if (float) float.remove();
         clearTimers();
-        finishContinuous(play.session);
+        PV.gameCoach.afterVoice(()=>{if(play.session===session)finishContinuous(session);});
       }
     };
-    tick();
     timerHandle = setInterval(tick, 500);
+    tick();
   }
 
   function armTimer() {
@@ -216,14 +237,14 @@
     const reveal=()=>{
       if (play.session!==s||play.lastResult!==feedback) return;
       beforeFeedback?.();
-      showFeedback();
+      PV.gameCoach.afterVoice(()=>{if(play.session===s&&play.lastResult===feedback)showFeedback();});
     };
     if (delay) play.timers.push(setTimeout(reveal,delay)); else reveal();
   }
 
   function finishContinuous(session) {
     if (!session) return;
-    if (session.parcours || (!session.expired && session.players.length===2 && !session.tiebreak && PV.sessionEngine.isTie(session))) {
+    if (session.parcours || (!session.expired && session.players.length>1)) {
       PV.router.go('/defi/classement');
       return;
     }
@@ -252,25 +273,28 @@
     const next=PV.sessionEngine.currentTurn(session);
     const player=PV.sessionEngine.currentPlayer(session);
     const handoff=next && next.playerId!==result.turn.playerId;
-    const phase=next && session.phases[next.phaseIndex];
-    const duelStart=phase && next.phaseIndex!==result.turn.phaseIndex && (phase.semifinals || phase.finalists);
+    const solo=session.players.length===1;
+    const tourEnded=!solo && PV.sessionEngine.isTourEnd(session);
     let timeout;
     let holdTimer;
     let origin;
-    const solo = session.players.length === 1;
+    let reading=false;
+    let waitingToAdvance=false;
     const advance=()=>{
       if(play.session!==session||play.lastResult!==result||!feedback.isConnected) return;
       clearTimeout(timeout);
       clearTimeout(holdTimer);
+      if(reading){waitingToAdvance=true;return;}
       PV.experience.cancel();
       PV.voice.stopSpeaking();
       play.lastResult=null;
+      if(tourEnded){PV.router.go('/defi/classement');return;}
       if(!next){finishContinuous(session);return;}
       const passage=PV.store.getPassage(next.question.passageId);
       play.question={turn:next,passage,type:next.question.type};
       play.preparing=true;
       play.state='preparation_3s';
-      if (session.mode==='amis' || duelStart) {
+      if (session.mode==='amis') {
         session.autoLaunch=session.mode!=='amis';
         PV.router.go('/defi/studio');
         return;
@@ -282,10 +306,10 @@
     };
     const text = PV.ui.passageText(result.passage);
     const nextButton = h('button',{class:'btn btn-primary btn-sm',type:'button',onclick:advance},
-      handoff?'À '+player.name+' de jouer':duelStart?phase.name:next?'Question suivante':'Voir le résultat final');
+      tourEnded?'Voir le bilan du tour':handoff?'À '+player.name+' de jouer':next?'Question suivante':'Voir le résultat final');
     const holdButton = solo ? h('button', { class:'btn btn-ghost btn-sm', type:'button', onclick:hold }, 'Garder la correction') : null;
-    const listen=PV.voice.readButton((result.type==='reference'?PV.voice.referenceForSpeech(result.passage)+'. ':'')+text,'Écouter la correction');
-    listen.addEventListener('click',()=>{ if(solo)hold(); },{capture:true});
+    const listen=h('button',{class:'btn btn-ghost btn-sm',type:'button','aria-label':'Écouter la correction',
+      onclick:()=>{if(solo)hold();readAnswer(true);}},icon('volume'),'Écouter');
     const passageButton = h('button',{class:'btn btn-ghost btn-sm',type:'button',onclick:()=>{
       clearTimeout(timeout);
       if(solo)hold();
@@ -314,7 +338,8 @@
       h('div', { class:'pv-feedback-answer' },
         h('small', null, result.type === 'recitation' ? 'Réponse attendue' : 'Référence attendue'),
         h('strong',null,result.passage.ref), h('p',null,text)),
-      h('div', { class:'pv-feedback-actions' },nextButton,holdButton,listen,passageButton,solo?holdStatus:null));
+      h('div', { class:'pv-feedback-actions' },nextButton,holdButton,solo?holdStatus:null),
+      h('div', { class:'pv-feedback-actions pv-feedback-secondary' },listen,passageButton));
     const score = result.score.score;
     const earlier = PV.store.attemptsFor(result.passage.id).filter(item => item.id !== result.record?.id);
     const recovered = score >= 9 && earlier.at(-1)?.score < 7;
@@ -322,16 +347,35 @@
     const goalAchieved = !!objective && objective.id === session.engagementId && PV.analytics.engagementProgress(objective).mastered >= objective.target;
     if (goalAchieved) session.experienceGoalPending = false;
     PV.router.setGuard(studioGuard);
-    PV.experience.answer(exercise, { score, recovered, timeout:result.score.detail?.timedOut, streak:session.lastOutcome?.combo || 0, goalAchieved }, () => {
+    function autoAdvance() {
+      if(!feedback.isConnected||tourEnded||handoff||!holdStatus.hidden)return;
+      const words=text.trim().split(/\s+/).length;
+      timeout=setTimeout(advance,Math.max(4000,Math.min(8000,words*220)));
+      play.timers.push(timeout);
+    }
+    function readAnswer(manual=false) {
+      reading=true;
+      listen.disabled=true;
+      passageButton.disabled=true;
+      PV.voice.readCorrection(result.passage,result.type,{manual,onDone:()=>{
+        reading=false;
+        if(!feedback.isConnected||play.lastResult!==result)return;
+        listen.disabled=false;
+        passageButton.disabled=false;
+        if(waitingToAdvance)advance();
+        else autoAdvance();
+      }});
+    }
+    const reveal=()=>{
       if (play.session !== session || play.lastResult !== result || !exercise.isConnected) return;
       exercise.append(feedback);
       feedback.scrollIntoView({block:'nearest',behavior:'instant'});
-      if (!next || !handoff) {
-        const words = text.trim().split(/\s+/).length;
-        timeout = setTimeout(advance, Math.max(4000, Math.min(8000, words * 220)));
-        play.timers.push(timeout);
-      }
-    });
+      readAnswer();
+    };
+    const streak=session.lastOutcome?.combo||0;
+    if(score>=8&&!PV.gameCoach.enabled('success'))reveal();
+    else PV.experience.answer(exercise, { score, recovered, timeout:result.score.detail?.timedOut,
+      streak, goalAchieved, visualOnly:true, coachSpeak:PV.gameCoach.reaction(session,{score,recovered,streak}) }, reveal);
   }
 
   function ensureSession() {
@@ -406,9 +450,14 @@
     const pair = tour.phase?.semifinals
       ? tour.phase.pairs?.find((players) => players.some((entry) => entry.id === player.id))
       : tour.phase?.finalists && !s.tiebreak ? tour.phase.finalistIds.map((id) => s.players.find((entry) => entry.id === id)) : null;
-    if (pair?.length === 2 && s.mode!=='amis') {
+    const announcement=pair?.length===2?[tour.phase.id,...pair.map(p=>p.id).sort()].join(':'):null;
+    s.announcedDuels??=new Set();
+    if (announcement && !s.announcedDuels.has(announcement)) {
       const arena=renderDuel(view, pair, tour.phase.semifinals ? 'Demi-finale' : 'Grande finale',
-        'Question ' + q.no + ' / ' + q.total + ' · À ' + player.name + ' de jouer', lancer);
+        'Question ' + q.no + ' / ' + q.total + ' · À ' + player.name + ' de jouer',button=>{
+          s.announcedDuels.add(announcement);
+          lancer(button);
+        });
       PV.router.setGuard(studioGuard);
       autoLaunchStudio(s, arena, PV.experience.animated() ? 720 : 0);
       return;
@@ -485,7 +534,7 @@
       svg('<svg width="0" height="0" focusable="false">' + STUDIO_ART.defs + '</svg>', 'sv-defs')
     );
 
-    view.appendChild(arena);
+    view.appendChild(PV.gameStudio.decorate(arena,PV.gameStudio.scope(s)));
     PV.router.setGuard(studioGuard);
     autoLaunchStudio(s,arena);
   }
@@ -531,7 +580,7 @@
       playerAvatar(player,{size:106,glow:true}),
       h('strong', null, player.name),
       h('span', null, player.score + ' pts'));
-    return view.appendChild(h('div', { class: 'arena studio-arena duel-arena studio-hero' + (showCup ? ' duel-final' : '') },
+    const room=h('div', { class: 'arena studio-arena duel-arena studio-hero' + (showCup ? ' duel-final' : '') },
       h('header', { class: 'arena-top' },
         h('button', { class: 'orb-btn', 'aria-label': 'Quitter la partie', onclick: homeDialog }, h('span', { html: icon('home') })),
         lockup({ tagline: true }),
@@ -546,7 +595,8 @@
       h('p', { class: 'duel-meta' }, subtitle),
       h('button', { class: 'btn-lancer', id: 'lancerBtn', onclick: (event) => launch(event.currentTarget) }, h('span', { html: icon('play') }), 'LANCER'),
       h('img', { class:'studio-book-floor', src:'assets/img/relief/studio-floor.webp', alt:'' })
-    ));
+    );
+    return view.appendChild(PV.gameStudio.decorate(room,PV.gameStudio.scope(play.session)));
   }
 
   function bibleSvg() {
@@ -604,12 +654,16 @@
       passage: PV.store.getPassage(turn.question.passageId),
       type: turn.question.type
     };
-    // Transition de 0,5 à 0,8 s avant la question (dictée ou jeu sans dictée)
-    play.timers.push(setTimeout(() => {
-      play.state = 'preparation_3s';
-      if (s.gameMode === 'text') { play.preparing = false; updateClockPause(); }
-      PV.router.go(s.gameMode === 'text' ? '/defi/quiz' : '/defi/concentration');
-    }, reduced ? 0 : 240));
+    const host=btn.closest('.arena');
+    PV.gameCoach.intro(s,host?.querySelector('.sv-panel, .duel-cards')||host,()=>{
+      if(play.session!==s||!btn.isConnected)return;
+      play.timers.push(setTimeout(() => {
+        if(play.session!==s||!btn.isConnected)return;
+        play.state = 'preparation_3s';
+        if (s.gameMode === 'text') { play.preparing = false; updateClockPause(); }
+        PV.router.go(s.gameMode === 'text' ? '/defi/quiz' : '/defi/concentration');
+      }, reduced ? 0 : 240));
+    });
   }
 
   function leaveMatch() {
@@ -645,7 +699,10 @@
     if (next) PV.ui.gameSound('prepare');
   }
 
-  function studioSettings(active) {
+  function studioSettings(active, trainingContext) {
+    const inGame=PV.router.path?.startsWith('/defi/')&&play.session;
+    active=inGame?PV.gameStudio.scope(inGame):active==='parcours'||active==='training'||active==='remote'?active:'defi';
+    const themeScope=active==='remote'?'defi':active;
     const prefs = PV.store.state.prefs;
     function toggle(key, label, enabled, value) {
       return h('div', { class: 'switch-row' }, h('span', { class: 'grow' }, label),
@@ -658,7 +715,7 @@
               PV.experience.cancel();
               PV.ui.stopGameSound();
             }
-            if (key==='gameReadQuestions'&&prefs.gameReadQuestions===false)PV.voice.stopQuestion();
+            if ((key==='gameReadQuestions'||key==='gameReadParcours')&&!PV.voice.questionReadingEnabled(active))PV.voice.stopQuestion();
             const sound = document.querySelector('.arena-top [aria-label="Sons du jeu"]');
             if (sound && key === 'sound') {
               sound.classList.toggle('on', prefs.sound);
@@ -678,12 +735,25 @@
       title: 'Réglages du jeu',
       placement: 'bottom',
       body: h('div', { class: 'game-option-stack' },
+        PV.gameSetup.settings(active,inGame?.mode,inGame,trainingContext),
+        inGame ? h('p',{class:'game-option-hint'},'Les réglages de partie s’appliquent au prochain lancement.') : null,
+        PV.gameStudio.picker(themeScope),
         h('h3', null, 'Ambiance du studio'),
         toggle('sound', 'Sons du jeu', () => !!prefs.sound, (on) => on),
         toggle('motion', 'Animations réduites', () => prefs.motion === 'reduced', (on) => on ? 'reduced' : 'full'),
         flag('gameMusic', 'Jingles musicaux', true),
         flag('gameCoach', 'Commentateur vocal', true),
-        flag('gameReadQuestions','Lire les questions à voix haute',true),
+        flag('gameReadCorrections','Lire automatiquement la correction',true),
+        active==='parcours'
+          ? toggle('gameReadParcours','Lire à voix haute dans Parcours',()=>PV.voice.questionReadingEnabled('parcours'),on=>on)
+          : flag('gameReadQuestions','Lire les questions à voix haute',true),
+        h('details',{class:'game-more'},
+          h('summary',{class:'game-advanced'},h('span',{class:'game-advanced-plus','aria-hidden':'true'}),h('strong',null,'Commentaires du coach')),
+          flag('gameCaptions','Sous-titres du coach',true),
+          select('Fréquence du coach','coachFrequency',[['rare','Rare'],['normal','Normale'],['often','Fréquente']],'normal'),
+          PV.gameCoach.categories.map(([id,label])=>flag('coachCategory.'+id,label,true)),
+          select('Style de voix','gameVoice',[['calm','Coach calme'],['dynamic','Présentateur dynamique'],['guide','Guide pédagogique']],'guide'),
+          volume('Volume du commentateur','coachVolume',.75)),
         h('details', { class: 'game-more' },
           h('summary', { class: 'game-advanced' },
             h('span', { class: 'game-advanced-plus', 'aria-hidden': 'true' }), h('strong', null, 'Options avancées de l’ambiance')),
@@ -709,13 +779,7 @@
             h('input', { type: 'range', min: '0', max: '1', step: '0.1', value: String(prefs.fx),
               oninput: (event) => { PV.store.setPref('fx', Number(event.target.value)); PV.app.applyPrefs(); } })),
           volume('Volume des jingles','musicVolume',.65),
-          volume('Volume des effets sonores','effectsVolume',.65),
-          flag('gameCaptions','Sous-titres du coach',true),
-          select('Fréquence du coach','coachFrequency',[['rare','Rare'],['normal','Normale'],['often','Fréquente']],'normal'),
-          select('Style de voix','gameVoice',[['calm','Coach calme'],['dynamic','Présentateur dynamique'],['guide','Guide pédagogique']],'guide'),
-          volume('Volume du commentateur','coachVolume',.75)),
-        play.session ? h('p',{class:'game-option-hint'},'Les réglages de partie s’appliquent au prochain lancement.') : null,
-        PV.gameSetup.settings(active)
+          volume('Volume des effets sonores','effectsVolume',.65))
       ),
       footer: h('button', { class: 'btn btn-primary btn-block', onclick: () => PV.modal.close(entry) }, 'Terminé')
     });
@@ -824,15 +888,17 @@
       w,
       h('div', { class: 'stage-floor' }, h('div', { class: 'podium' }))
     );
-    view.appendChild(arena);
+    view.appendChild(PV.gameStudio.decorate(arena,PV.gameStudio.scope(s)));
+    PV.gameStudio.clockRelay(arena,arena.querySelector('.conc-top'),shownTimer,global?timerChipText():remaining+' s');
     if (type==='reference') PV.ui.typeText(arena.querySelector('.featured-passage p'),{duration:670});
 
     const arcEl = timerSvg.querySelector('.arc');
     const tickTimer = () => {
       remaining = Math.max(0, remaining - 1);
       timerVal.innerHTML = `≈ ${remaining}<small>s</small>`;
+      PV.gameStudio.updateClock(remaining+' s');
       arcEl.style.strokeDashoffset = String(C * (1 - remaining / totalSeconds));
-      if (remaining === 5) PV.experience.cue('TIMER_WARNING', { target:timerSvg });
+      if (remaining <= 10 && remaining>0)PV.gameCoach.live(s,arena.querySelector('.conc-top'),remaining,{silent:true});
       if (remaining <= 0) finish(listening ? listening.text : '');
     };
     timerVal.innerHTML = global ? '∞' : `≈ ${remaining}<small>s</small>`;
@@ -1398,16 +1464,20 @@
     if (s.state === 'finale') { renderFinale(view); return; }
     if (s.parcours) { renderParcoursResult(view); return; }
 
-    const ranked = PV.sessionEngine.ranking(s);
     const lastTurn = s.turns[Math.max(0, s.cursor - 1)] || s.turns[0];
     const tourIndex = (lastTurn ? lastTurn.phaseIndex : 0) + 1;
     const tourTotal = s.phases.length;
     const lastTour = tourIndex >= tourTotal;
     const nextPhase = s.phases[tourIndex] || null;
+    const phaseResults=s.results.filter(entry=>entry.turn.phaseId===lastTurn?.phaseId);
+    const phasePlayers=new Set(phaseResults.map(entry=>entry.playerId));
+    const ranked=PV.sessionEngine.ranking(s).filter(player=>phasePlayers.has(player.id));
+    const tourScores=new Map(ranked.map(player=>[player.id,
+      sum(phaseResults.filter(entry=>entry.playerId===player.id),entry=>entry.result.score)]));
     const me = ranked.findIndex((p) => p.id === (s.players[0] && s.players[0].id));
     const maxScore = Math.max(1, ...ranked.map((p) => p.score));
     const tie = lastTour && !s.expired && PV.sessionEngine.isTie(s) && !s.tiebreak;
-    if (tie && ranked.length === 2) {
+    if (tie && ranked.length === 2 && s.showDecisiveAnnouncement) {
       renderDuel(view, ranked, 'Grande finale', 'La question décisive', (button) => {
         button.disabled = true;
         if (PV.sessionEngine.addTiebreak(s).length) PV.router.go('/defi/studio');
@@ -1416,7 +1486,7 @@
       return;
     }
 
-    const title = lastTour ? 'Fin de partie' : `Tour ${tourIndex} terminé`;
+    const title = s.tiebreak?'Question décisive terminée':`Tour ${tourIndex} terminé`;
 
     const rows = ranked.map((p, i) => {
       const isMe = i === me;
@@ -1428,7 +1498,7 @@
           h('div', { class: 'nm' }, p.name),
           h('div', { class: 'bar-mini' }, h('i', { style: { width: Math.round(ratio * 100) + '%' } }))
         ),
-        h('span', { class: 'rank-score' }, `${p.score} pts`)
+        h('span', { class: 'rank-score' }, `${p.score} pts`,h('small',null,`${tourScores.get(p.id)} ce tour`))
       );
     });
 
@@ -1458,7 +1528,8 @@
       ),
       tie
         ? h('button', { class: 'btn-lancer', onclick: () => {
-          if (PV.sessionEngine.addTiebreak(s).length) PV.router.go('/defi/studio');
+          if(ranked.length===2){s.showDecisiveAnnouncement=true;renderClassement();}
+          else if (PV.sessionEngine.addTiebreak(s).length) PV.router.go('/defi/studio');
           else PV.ui.toast('Aucune question de départage disponible à ce niveau.');
         } },
             h('span', { html: icon('sparkle') }), 'QUESTION DÉCISIVE')
@@ -1469,6 +1540,7 @@
                 if (ranked.length > 1) { s.state = 'finale'; renderClassement(); }
                 else { PV.sessionEngine.finish(s); PV.router.go(s.simulated ? '/defi' : '/defi/rapport/' + s.recordId); }
               } else {
+                s.autoLaunch=false;
                 PV.router.go('/defi/studio');
               }
             }
@@ -1479,7 +1551,7 @@
         h('div', { class: 'bible-decor', html: bibleSvg() })
       )
     );
-    view.appendChild(arena);
+    view.appendChild(PV.gameStudio.decorate(arena,'defi'));
   }
 
   /* ---------- Résultat de palier (parcours des tribus) ---------- */
@@ -1502,10 +1574,13 @@
       result = s.parcoursResult;
     }
     PV.router.setGuard(null);
-    PV.journey.result(s,result,score100);
+    const record=PV.store.sessions.find(item=>item.id===s.recordId);
+    const coaching=PV.gameCoach.report(record,{result,session:s});
+    PV.journey.result(s,result,score100,coaching?.node);
     if (!s.experienceFinished) {
       s.experienceFinished = true;
-      PV.experience.cue('GAME_COMPLETED', { target:view.firstElementChild });
+      PV.ui.gameSound('outro');
+      coaching?.read();
     }
   }
 
@@ -1564,6 +1639,7 @@
       }):h('p',null,'Aucun passage dans ce bilan.')});
     }
     const ranked = (rec.players || []).slice().sort((a,b)=>b.score-a.score);
+    const coaching=PV.gameCoach.report(rec);
     const recentPlayers = matchPortraits?.id===rec.id ? matchPortraits.players
       : play.session?.recordId===rec.id ? play.session.players : [];
     const reportLevel = rec.hub === 'parcours' && Number.isInteger(rec.tribe)
@@ -1599,6 +1675,7 @@
                 h('span', { class: 'nm' }, p.name),
                 h('span', { class: 'sc' }, `${p.score} pts`))))
         : null,
+      coaching?.node,
       h('div', { class: 'section-label' }, 'Questions'),
       rounds.length > 1 ? h('div', { class:'panel' }, h('h3',null,'Détail des manches'),
         rounds.map(round=>{
@@ -1633,7 +1710,8 @@
     view.appendChild(wrap);
     if (finishedReport === rec.id) {
       finishedReport = null;
-      PV.experience.cue('GAME_COMPLETED', { target:wrap });
+      PV.ui.gameSound('outro');
+      coaching?.read();
     }
   }
 

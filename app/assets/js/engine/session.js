@@ -497,12 +497,14 @@
       matchId: session.id,
       at: session.startedAt,
       mode: session.mode,
+      gameMode: session.gameMode,
+      format: session.format,
       level: session.level,
       engagementId: session.engagementId,
       questions: session.results.map((r) => ({
         passageId: r.passageId, type: r.turn.question.type, score: r.result.score, playerId: r.playerId,
         round: r.turn.phaseId==='decisive' ? 'Question décisive' : session.phases[r.turn.phaseIndex]?.name || null,
-        detail: r.result.detail?.game || null,
+        detail: r.result.detail?.game || null, bySkill:r.result.detail?.bySkill,
         ...(r.studyChange?{studyChange:r.studyChange}:{})
       })),
       players: session.players.map((p) => ({ id: p.id, name: p.name, score: p.score })),

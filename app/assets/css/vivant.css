@@ -101,7 +101,7 @@
 .pv-alive.pv-play .journey-stop[aria-current="step"] .journey-pin { animation:pv-pin-glow 1.6s ease-in-out infinite; }
 .pv-alive.pv-play .journey-stop[aria-current="step"]::before,
 .pv-alive.pv-play .journey-stop[aria-current="step"]::after {
-  content:""; position:absolute; left:0; top:50%; width:clamp(29px,8vw,43px); aspect-ratio:1; margin-top:calc(clamp(29px,8vw,43px) / -2);
+  content:""; position:absolute; left:0; top:50%; width:var(--journey-pin-size); aspect-ratio:1; margin-top:calc(var(--journey-pin-size) / -2);
   border-radius:50%; border:3px solid #ffd76e; box-shadow:0 0 16px #ffc94d;
   animation:pv-ripple 1.8s ease-out infinite;
 }
@@ -124,6 +124,10 @@
   background:radial-gradient(circle,#fff 0,#ffe28a 45%,#ffb52e00 72%);
   box-shadow:0 0 14px 5px #ffd469, 0 0 34px 12px #ffb84a88; opacity:0;
 }
+.parcours-scene .pv-ambient,.is-parcours-quiz .pv-ambient { opacity:.48; }
+.parcours-scene .pv-rays,.is-parcours-quiz .pv-rays { opacity:.22; }
+.pv-alive.pv-play .parcours-scene .journey-play { animation:pv-play-glow 3.4s ease-in-out infinite; }
+.pv-alive.pv-play .is-parcours-quiz .qchoices-open { animation:pv-play-glow 3.4s ease-in-out infinite; }
 .pv-alive .pv-comet.is-tail { width:10px; height:10px; margin:-5px 0 0 -5px; box-shadow:0 0 10px 3px #ffd469aa; }
 
 /* =================== Défi =================== */

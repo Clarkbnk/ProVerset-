@@ -76,17 +76,91 @@
 .pv-route-prize { display:grid;justify-items:center;gap:3px;text-align:center; }
 .pv-route-prize > .pv-relief-art { width:clamp(53px,19vw,94px);height:clamp(46px,16vw,77px);object-fit:contain;filter:drop-shadow(0 0 8px #e8b94f); }
 .pv-route-prize p,.pv-route-prize > span { font-size:clamp(.75rem,3.4vw,1rem); }
-.pv-route-score { border:1px solid #abd7f6;border-radius:99px;background:var(--route-blue);padding:4px 14px; }
-.pv-route-score b { display:inline-block; min-width:3ch; text-align:right; font-size:1.8em;color:#ffe266;font-variant-numeric:tabular-nums; }
 .pv-earned-stars { display:flex;justify-content:center;gap:8px; }
 .pv-earned-stars img { width:clamp(29px,13vw,62px);height:clamp(29px,13vw,62px);object-fit:contain; }
 .pv-star-off { filter:grayscale(1);opacity:.36; }
 .pv-star-lit { filter:drop-shadow(0 0 8px #ffba2d); }
-.pv-route-receipt .pv-route-stat { grid-template-columns:25px minmax(0,1fr) auto;place-items:center start; border:0;text-align:left; }
-.pv-route-receipt .pv-route-stat + .pv-route-stat { border-top:1px solid #a5c8eb89; }
-.pv-route-receipt .pv-route-stat:last-child strong { background:var(--route-metal);color:#102241;border-radius:99px;padding:3px 6px; }
-.pv-result-progress { grid-template-columns:24% minmax(0,1fr); }
-.pv-result-progress h3 { font-size:1rem; }
+
+/* Rapport de fin du Parcours, dans la disposition de la maquette HTML. */
+.pv-route-result {
+  width:min(100%,430px); gap:12px; padding:12px clamp(10px,3.6vw,16px) max(16px,env(safe-area-inset-bottom));
+  color:var(--ivory);
+  background:radial-gradient(ellipse at 50% 0,#1c4a84 0,transparent 45%),
+    linear-gradient(var(--navy-800),var(--navy-900) 62%,var(--navy-950));
+}
+.pv-report-hero { position:relative; display:grid; justify-items:center; text-align:center; }
+.pv-report-brand { display:flex; align-items:center; justify-content:center; gap:8px; color:var(--gold-200);
+  font:800 1.3rem var(--font-serif); }
+.pv-report-brand img { width:31px; height:31px; object-fit:contain; border-radius:50%; background:#bcddff; box-shadow:0 0 12px #69b3ed85; }
+.pv-report-cup { position:relative; z-index:1; width:104px; height:86px; object-fit:contain; margin:0 0 -16px;
+  filter:drop-shadow(0 0 14px #f1bc5dba); }
+.pv-report-ribbon { position:relative; width:calc(100% + 9px); height:84px; }
+.pv-report-ribbon-shape,.pv-report-ribbon svg { position:absolute; inset:0; width:100%; height:100%; }
+.pv-report-ribbon svg { filter:drop-shadow(0 5px 8px #0009); }
+.pv-report-ribbon-ends { fill:#ae7428; }
+.pv-report-ribbon-front { fill:var(--navy-800); stroke:var(--gold-300); stroke-width:2.5; }
+.pv-report-ribbon h1 { position:relative; display:grid; place-items:center; height:71px; padding:0 12%; margin:0;
+  color:var(--ivory); white-space:nowrap; text-shadow:0 3px 6px #0009;
+  font:italic 800 clamp(1.37rem,7.4vw,2.16rem)/1 var(--font-serif); }
+.pv-report-status { position:relative; display:flex; align-items:center; gap:7px; margin-top:-9px; padding:5px 14px;
+  color:var(--ivory); font-weight:750; background:var(--navy-850); border:1px solid var(--gold-300); border-radius:99px;
+  box-shadow:0 0 10px #bd914358; }
+.pv-report-status svg { width:17px; height:17px; }
+.pv-report-tribe { display:grid; grid-template-columns:clamp(43px,15vw,62px) minmax(0,1fr); align-items:center; gap:10px; }
+.pv-report-tribe .pv-tribe-badge { height:59px; filter:drop-shadow(0 0 6px #bd91437d); }
+.pv-report-tribe h2 { font:800 clamp(1.15rem,5.8vw,1.65rem)/1.12 var(--font-serif); }
+.pv-report-tribe h2 em { font-style:normal; color:var(--gold-200); }
+.pv-report-tribe p { color:var(--ivory-80); font-size:.8rem; margin-top:3px; }
+.pv-report-grid { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:9px; }
+.pv-route-result .pv-route-panel { padding:clamp(8px,2.7vw,12px); border-radius:19px;
+  border-color:#78b5e2; box-shadow:inset 0 1px 2px #cff0ff57,0 4px 11px #0311299c; }
+.pv-report-grid .pv-route-panel:first-child { border-color:var(--gold-300);
+  box-shadow:inset 0 1px 2px #ffd58a75,0 4px 12px #bd914332; }
+.pv-report-grid .pv-route-panel h2 { font:750 clamp(.78rem,3.8vw,1rem)/1.12 var(--font-ui); }
+.pv-report-grid .pv-route-panel h2 svg { width:17px; height:17px; }
+.pv-report-summary h2 { justify-content:center; }
+.pv-report-score { text-align:center; white-space:nowrap; margin:8px 0 4px; font:800 clamp(1.6rem,8.8vw,2.8rem)/1 var(--font-serif);
+  color:var(--gold-200); text-shadow:0 0 12px #bd91437a; font-variant-numeric:tabular-nums; }
+.pv-report-score small { font:750 clamp(.75rem,3.8vw,1.03rem) var(--font-ui); color:var(--ivory); }
+.pv-route-result .pv-earned-stars { gap:5px; }
+.pv-route-result .pv-earned-stars img { width:clamp(22px,7vw,33px); height:auto; aspect-ratio:1; }
+.pv-route-panel .pv-report-note { text-align:center; font-size:clamp(.71rem,3.4vw,.87rem); }
+.pv-report-balance { display:flex; justify-content:center; align-items:center; gap:5px; margin:10px 0 7px;
+  color:var(--ivory); font:800 clamp(1.2rem,6.2vw,1.9rem) var(--font-serif); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.pv-report-balance b { color:var(--gold-200); text-shadow:0 0 10px #bd91436b; }
+.pv-report-balance svg { flex:none; width:clamp(12px,4.8vw,22px); height:19px; color:#9ec8ff; }
+.pv-report-delta { display:block; width:max-content; max-width:100%; margin:auto; padding:4px 9px; border:1px solid #8bbce2;
+  border-radius:99px; font-size:clamp(.71rem,3.7vw,.91rem); text-align:center; background:#0a2b54; }
+.pv-report-delta.is-positive { color:#edfff5; background:linear-gradient(#226c50,#13402f); border-color:#73cb9c; }
+.pv-report-delta.is-negative { color:#fff0df; background:linear-gradient(#713a26,#462717); border-color:#f0a96f; }
+.pv-report-changes { margin:7px 0 0; color:var(--ivory-80); font-size:clamp(.65rem,3vw,.78rem); text-align:center; }
+.pv-report-changes div + div { margin-top:3px; }
+.pv-report-changes dt,.pv-report-changes dd { display:inline; margin:0; }
+.pv-report-changes dd::before { content:' · '; }
+.pv-route-result .pv-route-stats { border-top:1px solid #8bb9de55; padding-top:6px; }
+.pv-route-result .pv-route-stat strong { font-variant-numeric:tabular-nums; }
+.pv-route-result .pv-route-stat:last-child strong { color:var(--gold-200); }
+.pv-report-progress .pv-route-chip { border-color:#88b3d6; }
+.pv-report-progress .pv-route-meter { height:13px; margin-top:5px; }
+.pv-report-progress .pv-route-meter b { display:none; }
+.pv-report-progress > small { display:block; margin-top:3px; text-align:right; font-size:.77rem; font-weight:750; }
+.pv-report-levels { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:1px; padding:0; margin:8px 0 0; list-style:none; }
+.pv-report-levels li { width:min(100%,11px); aspect-ratio:1; border:1px solid #77a8d5; border-radius:50%; background:#194477; }
+.pv-report-levels li[aria-current] { border-color:#fff1c4; background:var(--gold-300); box-shadow:0 0 7px #e3c07a; }
+.pv-report-levels li.is-next { border-color:var(--gold-300); }
+.pv-route-panel .pv-report-goal { font-size:clamp(.75rem,3.7vw,.94rem); line-height:1.35; }
+.pv-route-panel .pv-report-goal b { color:var(--gold-200); }
+.pv-route-panel .pv-report-tip { color:var(--ivory-80); line-height:1.32; }
+.pv-report-actions,.pv-report-action-row { display:grid; gap:8px; }
+.pv-report-action-row { grid-template-columns:minmax(0,1fr) auto; }
+.pv-report-actions .pv-route-primary { min-height:54px; }
+.pv-report-actions .pv-report-share { min-width:54px; }
+.pv-report-actions > .pv-route-secondary { width:auto; justify-self:center; border-color:transparent; box-shadow:none; background:none; }
+.pv-report-actions button:focus-visible { outline:2px solid var(--gold-200); outline-offset:2px; }
+.pv-report-sparks { position:absolute; inset:8px 0 auto; height:125px; pointer-events:none; }
+.pv-report-sparks i { position:absolute; bottom:20px; left:var(--left); width:4px; height:4px; border-radius:50%;
+  background:var(--gold-200); box-shadow:0 0 7px var(--gold-300); opacity:0; animation:pv-report-spark .9s var(--delay) ease-out; }
+@keyframes pv-report-spark { 20% { opacity:.85; } to { transform:translate(var(--drift),-62px); opacity:0; } }
 .pv-tribe-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;align-items:stretch; }
 .pv-tribe-grid button { display:grid;justify-items:center;align-content:start;min-width:0;padding:6px 2px;color:#fff;font:inherit;cursor:pointer;
   background:linear-gradient(153deg,#19477d,#091d3d 68%);border:1px solid #79b3e370;border-radius:9px;text-align:center;

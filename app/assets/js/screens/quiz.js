@@ -126,13 +126,14 @@
   }
 
   const WHEAT = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.3 22V10.6h1.4V22z"/><path d="M12 2c1.4 1.3 1.6 3.3.6 4.7L12 7.4l-.6-.7C10.4 5.3 10.6 3.3 12 2zM7.6 5.4c1.9.2 3.3 1.7 3.4 3.4v.9h-.9C8.4 9.6 7 8.1 6.9 6.4zm8.8 0 .7 1c-.1 1.7-1.5 3.2-3.2 3.3h-.9v-.9c.1-1.7 1.5-3.2 3.4-3.4zM7.2 10.2c1.9.2 3.3 1.7 3.4 3.4v.9h-.9c-1.7-.1-3.1-1.6-3.2-3.3zm9.6 0 .7 1c-.1 1.7-1.5 3.2-3.2 3.3h-.9v-.9c.1-1.7 1.5-3.2 3.4-3.4zM7.2 15c1.9.2 3.3 1.7 3.4 3.4v.9h-.9c-1.7-.1-3.1-1.6-3.2-3.3zm9.6 0 .7 1c-.1 1.7-1.5 3.2-3.2 3.3h-.9v-.9c.1-1.7 1.5-3.2 3.4-3.4z"/></svg>';
-  function topBar(label, back, pause) {
+  function topBar(label, back, pause, player) {
     return h('header', { class: 'qtop' },
       h('button', { class: 'qround qback', 'aria-label': 'Retour', onclick: back }, h('span', { html: icon('chevron') })),
       h('div', { class:'qbrand' },h('div',{class:'qgame-brand'},h('img',{src:'assets/branding/jeu-192.png',alt:''}),
         h('span',null,'Pro Versets',h('b',null,'+'))),
         h('span',{class:'qv-divider','aria-hidden':'true'}),
         h('span',{class:'qsub qv-mode'},h('span',{class:'qv-mode-ic','aria-hidden':'true',html:label==='Parcours'?WHEAT:icon('trophy')}),label)),
+      player?h('span',{class:'q-live-player',role:'status',title:player.name,'aria-label':'Au tour de '+player.name},player.name):null,
       pause ? h('button', { class: 'qround', 'aria-label': 'Mettre en pause', onclick: pause }, h('span', { html: icon('pause') })) : null);
   }
 
@@ -149,11 +150,11 @@
         dots(q.total, q.no - 1)),h('div',{class:'q-time-score'},score,ring));
   }
 
-  function tray(title, { prompt, back, pause, reference = false, delayed = false, read, listen }) {
+  function tray(title, { prompt, back, pause, reference = false, delayed = false, read, listen, audio, ready = callback=>callback() }) {
     const body = h('div', { class: 'qtray-body' });
     const accessiblePrompt = h('p', { class: 'sr-only', id: 'quiz-choice-description' }, prompt);
     const opener = h('button', { class: 'btn btn-primary btn-block qchoices-open', type: 'button',
-      'aria-haspopup': 'dialog', onclick: show }, 'Afficher les choix');
+      'aria-haspopup': 'dialog', onclick: () => ready(show) }, 'Afficher les choix');
     let entry = null;
 
     function show() {
@@ -161,15 +162,17 @@
       const shell = opener.closest('.qshell');
       shell.classList.add('quiz-choices-open');
       opener.hidden = true;
+      audio?.refresh();
       entry = PV.modal.open({
-        title, className: 'game-choice-sheet quiz-v2-sheet' + (reference ? ' reference-choice-sheet' : ''), backdropDismiss: false, focus: false,
+        title, className: 'game-choice-sheet quiz-v2-sheet' + (reference ? ' reference-choice-sheet' : '') + (audio ? ' parcours-choice-sheet' : ''),
+        backdropDismiss: false, focus: false,
         freeBackground: true,
         descriptionId: accessiblePrompt.id,
         body: h('div', null, accessiblePrompt, body),
         actions: [
-          read?h('button',{class:'icon-btn',type:'button','aria-label':'Lire le passage en entier',onclick:read},icon('book')):
+          audio?.button || (read?h('button',{class:'icon-btn',type:'button','aria-label':'Lire le passage en entier',onclick:read},icon('book')):
             listen?h('button',{class:'icon-btn',type:'button','aria-label':'Écouter la question',onclick:listen},icon('volume')):
-            h('button',{class:'icon-btn',type:'button','aria-label':'Retour',onclick:back},icon('chevron')),
+            h('button',{class:'icon-btn',type:'button','aria-label':'Retour',onclick:back},icon('chevron'))),
           h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Mettre en pause', onclick: pause }, icon('pause'))
         ],
         onClose: () => {
@@ -182,6 +185,7 @@
           if (!document.getElementById('view').inert && opener.isConnected) opener.focus({ preventScroll: true });
         }
       });
+      if(shell.dataset.studioScope)PV.gameStudio.decorate(entry.element,shell.dataset.studioScope);
       reserveRoom(shell);
     }
     /* Le tiroir couvre le bas de l'écran : on réserve sa hauteur sous le
@@ -227,7 +231,7 @@
       if (entry) PV.modal.close(entry, true);
       opener.hidden = true;
     }
-    if (!delayed) queueMicrotask(show);
+    if (!delayed) queueMicrotask(()=>ready(show));
     return { opener, body, setTitle, finish,show };
   }
 
@@ -251,15 +255,42 @@
       st.key = key;
     }
     const reveal=kind==='blocs'&&!st.introShown&&!PV.ui.motionReduced();
+    const opening=s.directIntro;
+    const waiting=[];
+    let waitForIntro=opening;
+    const ready=callback=>{ if(waitForIntro)waiting.push(callback); else callback(); };
+    s.directIntro=false;
     PV.play.pauseForReading(reveal);
     PV.play.armTimer();
     const score=PV.play.scoreChip(PV.sessionEngine.currentPlayer(s));
     const header=progress(PV.sessionEngine.questionInfo(s),score);
+    PV.play.play.quizReadyAt=performance.now()+2200;
     mount(s.hub === 'parcours' ? 'Parcours' : 'Défi', quit, pauseGame,
-      h('div',null,PV.journey?.context(s),PV.play.activePlayerBadge(s,turn),header),
-      kind==='mots'?motsBody(st):blocsBody(st,false,reveal));
+      h('div',null,s.parcours?PV.journey?.context(s):defiMatchInfo(s),header),
+      kind==='mots'?motsBody(st,false,ready):blocsBody(st,false,reveal,ready));
     PV.play.mountTimer();
     updateScore(st.score.earned);
+    if(opening){
+      const head=document.querySelector('.qshell .qtop');
+      const intro=h('div',{class:'q-game-intro'});
+      head?.after(intro);
+      PV.gameCoach.intro(s,intro,()=>{
+        if(PV.play.session!==s||!head?.isConnected)return;
+        intro.remove();
+        PV.play.play.preparing=false;
+        PV.play.pauseForReading(reveal);
+        waitForIntro=false;
+        waiting.splice(0).forEach(callback=>callback());
+      });
+    }
+  }
+
+  function defiMatchInfo(session) {
+    const tour=PV.sessionEngine.tourInfo(session);
+    return h('div',{class:'q-defi-match-info'},
+      h('span',null,icon('chart'),PV.scoring.LEVEL_LABEL[session.level]||'Défi'),
+      h('span',null,tour.phase?.semifinals?'Demi-finale':tour.phase?.finalists?'Finale':
+        tour.total>1?'Tour '+tour.index+' / '+tour.total:session.players.length>1?'Entre amis':'Défi solo'));
   }
 
   function mount(label, back, pause, header, activity) {
@@ -267,10 +298,20 @@
     const view = document.getElementById('view');
     PV.util.clear(view);
     view.classList.add('bleed');
-    view.appendChild(h('div', { class: 'qshell quiz-v2' }, topBar(label, back, pause), header,
-      h('div', { class: 'qpage' }, activity), landscape()));
-    const question = view.querySelector('.qbook');
-    if (question && PV.experience.animated()) question.animate([
+    const parcours=label==='Parcours';
+    const match=label==='Défi'||parcours;
+    const session=match?PV.play.session:null;
+    const scope=match?PV.gameStudio.scope(session):'training';
+    const player=session?.players.length>1?PV.sessionEngine.currentPlayer(session):null;
+    const top=topBar(label,back,pause,player);
+    const shell=PV.gameStudio.decorate(h('div',{class:'qshell quiz-v2'+(parcours?' is-parcours-quiz':'')},
+      top,header,h('div',{class:'qpage'},activity),landscape()),scope);
+    if(match)shell.classList.add('has-match-header');
+    view.appendChild(shell);
+    if(match)PV.gameStudio.clockRelay(shell,top,shell.querySelector('.qring[data-global]'),PV.play.timerChipText());
+    const question=shell.querySelector('.qbook');
+    if(question)question.classList.add('studio-book-arrival');
+    if (question && !parcours && PV.experience.animated()) question.animate([
       { opacity:.72, transform:'perspective(650px) rotateX(7deg) translateY(5px)' },
       { opacity:1, transform:'perspective(650px) rotateX(0) translateY(0)' }
     ], {duration:260, easing:'ease-out'});
@@ -278,9 +319,58 @@
 
   const pointsText=value=>value.toLocaleString('fr-FR',{maximumFractionDigits:1});
 
-  function speakPrompt(text,practice,manual=false) {
-    PV.voice.readQuestion(text,{manual,onStart:()=>{if(!practice)PV.play.pauseForQuestion(true);},
-      onDone:()=>{if(!practice)PV.play.pauseForQuestion(false);}});
+  function speakPrompt(text,practice,manual=false,scope) {
+    const session=PV.play.session;
+    const cursor=session?.cursor;
+    const host=document.querySelector('.qshell');
+    PV.gameCoach.afterVoice(()=>{
+      if(!host?.isConnected||(!practice&&(PV.play.session!==session||session?.cursor!==cursor)))return;
+      PV.voice.readQuestion(text,{manual,scope,onStart:()=>{if(!practice)PV.play.pauseForQuestion(true);},
+        onDone:()=>{if(!practice)PV.play.pauseForQuestion(false);}});
+    });
+  }
+
+  function parcoursAudio(text, label) {
+    const enabled=()=>PV.voice.questionReadingEnabled('parcours');
+    const read=(manual=false)=>speakPrompt(text,false,manual,'parcours');
+    let timer, origin, suppressClick=false;
+    const button=h('button',{type:'button',class:'icon-btn qparcours-audio',onfocus:refresh,
+      oncontextmenu:event=>event.preventDefault(),
+      onclick:event=>{
+        if(suppressClick&&event.detail){suppressClick=false;return;}
+        refresh();
+        if(enabled())read(true);
+        else PV.ui.toast('Lecture coupée. Maintiens le bouton pour la réactiver.');
+      },
+      onpointerdown:event=>{
+        if(!event.isPrimary||event.button!==0)return;
+        clearPress();
+        suppressClick=false;
+        origin={x:event.clientX,y:event.clientY};
+        button.setPointerCapture(event.pointerId);
+        timer=setTimeout(()=>{
+          if(!button.isConnected)return;
+          suppressClick=true;
+          const next=!enabled();
+          PV.store.setPref('gameReadParcours',next);
+          if(!next)PV.voice.stopQuestion();
+          refresh();
+          PV.ui.toast(next?'Lecture du Parcours activée.':'Lecture du Parcours coupée.');
+        },550);
+      },
+      onpointermove:event=>{
+        if(origin&&Math.hypot(event.clientX-origin.x,event.clientY-origin.y)>10){suppressClick=true;clearPress();}
+      },onpointerup:clearPress,onpointercancel:clearPress,onlostpointercapture:clearPress},icon('volume'));
+    function clearPress(){clearTimeout(timer);origin=null;}
+    function refresh(){
+      const on=enabled();
+      const caption=on?label+' · appui long pour couper':'Lecture coupée · appui long pour réactiver';
+      button.classList.toggle('is-muted',!on);
+      button.title=caption;
+      button.setAttribute('aria-label',caption);
+    }
+    refresh();
+    return {button,refresh,read};
   }
 
   function updateScore(points) {
@@ -330,33 +420,32 @@
     return duration;
   }
 
-  function motsBody(q, practice = false) {
+  function motsBody(q, practice = false, ready=callback=>callback()) {
     const count = h('b', { 'aria-live': 'polite' }, '· ' + q.picked.length + '/' + q.need + ' mots');
     const slots = Array.from({ length: q.need }, (_, i) => {
       const word=q.picked.find(item=>item.position===i)?.w;
       return h('span', { class: word ? 'qslot filled' : 'qslot empty', 'aria-label': 'Mot '+(i+1)+(word?': '+word:' à trouver') }, word);
     });
     const feedback = h('span', { class: 'quiz-feedback', role: 'status' });
-    const prompt='Retrouve les mots du passage de '+PV.voice.referenceForSpeech(q.passage)+'.';
+    const ask=h('p',{class:'qask'},'Retrouve les mots du passage de :');
+    const reference=PV.voice.referenceForSpeech(q.passage);
+    const prompt='Retrouve les mots du passage de '+reference+'.';
+    const audio=q.parcours?parcoursAudio(reference,'Réécouter la référence'):null;
     const drawer=tray('Mots du verset',{prompt,back:practice?leavePractice:quit,pause:practice?pausePractice:pauseGame,
-      listen:()=>speakPrompt(prompt,practice,true)});
+      audio,ready,listen:()=>speakPrompt(prompt,practice,true)});
     if(!q.spoken&&!q.done){
       q.spoken=true;
-      queueMicrotask(()=>{if(grid.isConnected)speakPrompt(prompt,practice);});
+      queueMicrotask(()=>ready(()=>{if(grid.isConnected){if(audio)audio.read();else speakPrompt(prompt,practice);}}));
     }
     const revealed = h('p', { class: 'qguided-excerpt', 'aria-live':'polite', hidden:true });
     function showExcerpt(position,animate=false) {
       q.excerptPosition = position;
       const tokenIndex = q.indices[position];
-      const from = Math.max(0, tokenIndex - 3), to = Math.min(q.tokens.length-1, tokenIndex+3);
-      const excerpt=[from?'… ':''];
-      for(let i=from;i<=to;i++){
-        const token=q.tokens[i], slot=q.indices.indexOf(i);
-        if (i===tokenIndex) excerpt.push(h('mark',null,token[0]));
-        else excerpt.push(slot>=0&&!q.picked.some(choice=>choice.position===slot)?'___':token[0]);
-        if(i<to) excerpt.push(q.excerpt.slice(token.index+token[0].length,q.tokens[i+1].index));
-      }
-      PV.util.clear(revealed).append(...excerpt,to<q.tokens.length-1?' …':'');
+      const token=q.tokens[tokenIndex];
+      const from=Math.max(0,tokenIndex-2), to=Math.min(q.tokens.length-1,tokenIndex+2);
+      const end=to===q.tokens.length-1?q.excerpt.length:q.tokens[to].index+q.tokens[to][0].length;
+      PV.util.clear(revealed).append(from?'… ':'',q.excerpt.slice(q.tokens[from].index,token.index),
+        h('mark',null,token[0]),q.excerpt.slice(token.index+token[0].length,end),to<q.tokens.length-1?' …':'');
       revealed.hidden=false;
       if(animate)PV.ui.typeText(revealed,{duration:350});
     }
@@ -424,9 +513,9 @@
     drawer.body.append(grid, feedback);
     if (!q.done && Number.isInteger(q.excerptPosition)) showExcerpt(q.excerptPosition);
     return h('div', { class: 'qexercise qexercise-mots' },
-      h('div', { class: 'qbook' },
-        h('p', { class: 'qask' }, 'Retrouve les mots du passage de :'),
-        h('div', { class: 'qref' }, icon('book'), q.passage.ref.toUpperCase())),
+      practice?null:ask,
+      h('div', { class: 'qbook' },practice?ask:null,
+        h('div', { class: 'qref' }, icon('book'), h('span',null,q.passage.ref.toUpperCase()))),
       h('div', { class: 'qanswer' }, h('div', { class: 'head' },icon('edit'),'Ma réponse',count),
         h('div', { class: 'qslots' }, slots), revealed), drawer.opener, correction);
   }
@@ -440,24 +529,25 @@
       detail:{ game:'mots', correct:found, total:q.need, faults:q.wrong.size, orderPenalty:q.orderLoss } };
   }
 
-  function blocsBody(q, practice = false, reveal=false) {
+  function blocsBody(q, practice = false, reveal=false, ready=callback=>callback()) {
     const passage = q.passage;
     const asks = ['Quel est le livre de ce passage ?', 'Quel est le chapitre de ce passage ?', 'Quel est le verset de ce passage ?'];
     const titles = ['Choisis le livre', 'Choisis le chapitre', 'Choisis le verset'];
     const stage = h('div', { class: 'qsteps', 'aria-live': 'polite' });
     const prompt = h('p', { class: 'qask' });
-    const quote=h('div',{class:'qpassage featured-passage'},passage.excerpt||passage.text);
-    const book = h('div', { class: 'qbook qbook-ref' }, prompt,
-      quote);
+    const text=passage.excerpt||passage.text;
+    const quote=h('div',{class:'qpassage featured-passage'},text);
+    const book=h('div',{class:'qbook qbook-ref'},practice?prompt:null,quote);
+    const audio=q.parcours?parcoursAudio(text,'Réécouter le passage'):null;
     const drawer = tray(titles[0], { prompt: asks[0], back: practice ? leavePractice : quit,
-      pause:practice?pausePractice:pauseGame,reference:true,delayed:reveal,
+      pause:practice?pausePractice:pauseGame,reference:true,delayed:reveal,audio,ready,
       listen:()=>speakPrompt(asks[Math.min(q.block,2)]+' '+(passage.excerpt||passage.text),practice,true) });
     q.introShown = true;
-    if(reveal) queueMicrotask(()=>PV.ui.typeText(quote,{duration:700,onDone:()=>{
+    if(reveal) queueMicrotask(()=>ready(()=>PV.ui.typeText(quote,{duration:700,onDone:()=>{
       if (!quote.isConnected) return;
       PV.play.pauseForReading(false);
       drawer.show();
-    }}));
+    }})));
     const feedback = h('div', { class: 'quiz-feedback', role: 'status' });
     const choices = h('div', { class: 'qgrid3 qchoices-grid' });
     drawer.body.append(choices, feedback);
@@ -488,10 +578,13 @@
       prompt.textContent = asks[step];
       PV.ui.typeText(prompt);
       drawer.setTitle(titles[step], asks[step] + ' ' + (passage.excerpt || passage.text));
-      if(!q.done&&q.spokenStep!==step){
+      if(audio&&!q.done&&!q.spoken){
+        q.spoken=true;
+        queueMicrotask(()=>ready(()=>{if(book.isConnected)audio.read();}));
+      } else if(!audio&&!q.done&&q.spokenStep!==step){
         q.spokenStep=step;
         const words=step===0?asks[step]+' '+(passage.excerpt||passage.text):asks[step];
-        queueMicrotask(()=>{if(book.isConnected&&q.block===step)speakPrompt(words,practice);});
+        queueMicrotask(()=>ready(()=>{if(book.isConnected&&q.block===step)speakPrompt(words,practice);}));
       }
       if (practice) {
         hintText.textContent = [
@@ -565,7 +658,7 @@
     update();
     return h('div', { class: 'qexercise qexercise-blocs' },
       h('div', { class: 'qreference-progress' }, h('span', { class: 'qcount' }, icon('target'), 'Retrouver la référence'), stage),
-      book, referenceAnswer, drawer.opener, correction);
+      practice?null:prompt, book, referenceAnswer, drawer.opener, correction);
   }
 
   function finishPractice(passage, correction, activity, assisted) {
@@ -637,6 +730,11 @@
     return result;
   }
 
+  function partialPoints(session) {
+    if(st.done||st.key!==session.id+':'+session.cursor+':'+st.kind)return null;
+    return {earned:st.score.earned,possible:st.score.earned+st.score.available};
+  }
+
   function submit(q, result, delay, beforeFeedback) {
     if (q.submitted) return;
     q.submitted = true;
@@ -698,7 +796,8 @@
   function pausePractice() {
     let sheet;
     sheet = PV.modal.open({ title:'Entraînement en pause', placement:'bottom',
-      body:h('p', { class:'qpause-card' }, 'Reprenez quand vous voulez.'),
+      body:h('div',{class:'qpause-card'},h('p', null, 'Reprenez quand vous voulez.'),
+        h('button',{class:'btn btn-ghost',type:'button',onclick:()=>PV.play.settings('training')},icon('settings'),'Réglages du jeu')),
       footer:h('button', { class:'btn btn-primary btn-block', onclick:() => PV.modal.close(sheet) }, 'Reprendre') });
   }
 
@@ -743,6 +842,6 @@
   PV.screens.quiz = renderQuiz;
   PV.screens.referencePractice = renderPractice;
   PV.screens.wordsPractice = renderWordsPractice;
-  PV.quiz = { reset() { st = { key: null }; }, get state() { return st; }, highlightedPassage, partialResult };
+  PV.quiz = { reset() { st = { key: null }; }, get state() { return st; }, highlightedPassage, partialResult, partialPoints };
 })(window.PV = window.PV || {});
 

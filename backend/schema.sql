@@ -79,6 +79,8 @@ declare
   key uuid; target uuid; begins timestamptz; cap int;
   mode text; index_now int; selected int; definition jsonb; q proversets.deck%rowtype;
   question_ids text[]; question_refs text[]; prefer_passage boolean;
+  schedule jsonb; slot jsonb; elapsed int; starts_in int; round_count int;
+  round_now int; closed_questions int; correction_duration int; phase_now text; ends_at timestamptz;
   answer proversets.answers%rowtype; payload jsonb; records jsonb;
 begin
   if char_length(coalesce(session_token,'')) = 64 then
@@ -142,6 +144,7 @@ begin
       select pseudo into name from proversets.accounts where id=link.owner;
       return jsonb_build_object('id',key,'kind',link.kind,'title',link.title,'message',link.message,'owner',name,
         'capacity',link.capacity,'total',total,'member',is_member,'mine',me.id=link.owner,'start',link.starts_at,
+        'rounds',case when link.kind='challenge' then coalesce((link.data->>'rounds')::int,1) end,
         'closed',link.closed_at is not null,'expired',coalesce(link.expires_at<=now_at,false),
         'data',case when link.kind in ('quote','gift') then link.data - 'thanks' else '{}'::jsonb end);
     end if;
@@ -149,7 +152,7 @@ begin
   if me.id is null then return jsonb_build_object('error','Connectez-vous pour continuer.','code','AUTH'); end if;
 
   case action
-    when 'me' then return jsonb_build_object('id',me.id,'pseudo',me.pseudo,'premiumUntil',me.premium_until,'classiqueUntil',me.classique_until);
+    when 'me' then return jsonb_build_object('id',me.id,'pseudo',me.pseudo,'premiumUntil',me.premium_until,'classiqueUntil',me.classique_until,'challengeRounds',3);
     when 'signout' then
       delete from proversets.sessions where token_hash=extensions.digest(session_token,'sha256');
     when 'create' then
@@ -169,7 +172,11 @@ begin
         end if;
         question_ids := '{}'::text[];
         question_refs := '{}'::text[];
-        for position in 1..5 loop
+        round_count := coalesce((input->>'rounds')::int,2);
+        if round_count not between 1 and 3 then return jsonb_build_object('error','Choisissez entre 1 et 3 tours.'); end if;
+        schedule := '[]'::jsonb;
+        starts_in := 0;
+        for position in 1..(5*round_count) loop
           prefer_passage := random() < 0.6;
           select d.* into q from proversets.deck d
             where d.reference <> all(question_refs)
@@ -177,8 +184,14 @@ begin
           if not found then return jsonb_build_object('error','Les questions ne sont pas encore disponibles.'); end if;
           question_ids := array_append(question_ids,q.id);
           question_refs := array_append(question_refs,q.reference);
+          correction_duration := case when right(q.id,5)='-mots' then
+            greatest(10,ceil(cardinality(regexp_split_to_array(btrim(q.content->>'text'),'\s+'))/1.8)::int+4) else 10 end;
+          schedule := schedule || jsonb_build_array(jsonb_build_object('open',starts_in,'answerEnd',starts_in+30,
+            'correctionEnd',starts_in+30+correction_duration));
+          starts_in := starts_in+30+correction_duration+
+            case when position%5=0 and position<5*round_count then 12 else 0 end;
         end loop;
-        payload := jsonb_build_object('questions',question_ids);
+        payload := jsonb_build_object('questions',question_ids,'rounds',round_count,'schedule',schedule);
       elsif mode='group' then
         if cap not between 1 and 60 then return jsonb_build_object('error','Choisissez entre 1 et 60 places.'); end if;
       elsif mode='gift' then
@@ -313,19 +326,53 @@ begin
     when 'challenge', 'answer' then
       if link.kind<>'challenge' or (not is_member and link.owner<>me.id) then return jsonb_build_object('error','Réservez votre place pour rejoindre ce défi.'); end if;
       if link.closed_at is not null and link.closed_at<link.starts_at and total=0 then return jsonb_build_object('error','Ce défi a été fermé.'); end if;
-      if now_at<link.starts_at then return jsonb_build_object('phase','waiting','start',link.starts_at,'now',now_at,'total',total); end if;
-      index_now := floor(extract(epoch from now_at-link.starts_at)/30)::int;
-      if index_now>=5 then
+      round_count := coalesce((link.data->>'rounds')::int,1);
+      if now_at<link.starts_at then return jsonb_build_object('phase','waiting','start',link.starts_at,'now',now_at,'total',total,'rounds',round_count); end if;
+      elapsed := floor(extract(epoch from now_at-link.starts_at))::int;
+      if link.data ? 'schedule' then
+        select s.value,s.ordinality::int-1 into slot,index_now
+        from jsonb_array_elements(link.data->'schedule') with ordinality s(value,ordinality)
+        where (s.value->>'open')::int<=elapsed order by s.ordinality desc limit 1;
+        if elapsed<(slot->>'answerEnd')::int then
+          phase_now := 'live';
+          ends_at := link.starts_at+make_interval(secs=>(slot->>'answerEnd')::int);
+        elsif elapsed<(slot->>'correctionEnd')::int then
+          phase_now := 'correction';
+          ends_at := link.starts_at+make_interval(secs=>(slot->>'correctionEnd')::int);
+        elsif index_now+1<5*round_count then
+          phase_now := 'round_end';
+          ends_at := link.starts_at+make_interval(secs=>(link.data->'schedule'->(index_now+1)->>'open')::int);
+        else
+          phase_now := 'done';
+        end if;
+      else
+        index_now := elapsed/30;
+        phase_now := case when index_now>=5 then 'done' else 'live' end;
+        ends_at := link.starts_at+make_interval(secs=>(index_now+1)*30);
+      end if;
+      round_now := least(round_count,index_now/5+1);
+      if action='answer' and phase_now<>'live' then
+        return jsonb_build_object('error','Cette question n’accepte plus cette réponse.');
+      end if;
+      if phase_now in ('round_end','done') then
+        closed_questions := 5*round_now;
         select coalesce(jsonb_agg(x order by x.score desc,x.pseudo),'[]') into records from (
-          select a.pseudo,coalesce(sum(s.points),0) as score from proversets.members m
-          join proversets.accounts a on a.id=m.account_id left join proversets.answers s on s.link_id=key and s.account_id=m.account_id
+          select a.pseudo,coalesce(sum(s.points),0) as score,
+            array(select coalesce(sum(p.points),0) from generate_series(1,round_now) r(n)
+              left join proversets.answers p on p.link_id=key and p.account_id=a.id
+                and p.question>=(r.n-1)*5 and p.question<r.n*5
+              group by r.n order by r.n) as "roundScores"
+          from proversets.members m join proversets.accounts a on a.id=m.account_id
+          left join proversets.answers s on s.link_id=key and s.account_id=m.account_id and s.question<closed_questions
           where m.link_id=key group by a.id,a.pseudo
         ) x;
+        if phase_now='round_end' then return jsonb_build_object('phase',phase_now,'now',now_at,'ends',ends_at,
+          'round',round_now,'rounds',round_count,'ranking',records); end if;
         select jsonb_agg(jsonb_build_object('reference',d.reference,'book',d.book,'chapter',d.chapter,'verse',d.verse,
-          'text',d.content->>'text','points',coalesce(s.points,0)) order by ord) into payload
+          'text',d.content->>'text','points',coalesce(s.points,0),'round',(ord-1)/5+1) order by ord) into payload
         from jsonb_array_elements_text(link.data->'questions') with ordinality questions(id,ord)
         join proversets.deck d on d.id=questions.id left join proversets.answers s on s.link_id=key and s.account_id=me.id and s.question=ord-1;
-        return jsonb_build_object('phase','done','ranking',records,'review',payload);
+        return jsonb_build_object('phase','done','rounds',round_count,'ranking',records,'review',payload);
       end if;
       select * into q from proversets.deck where id=link.data->'questions'->>index_now;
       definition := q.content;
@@ -341,7 +388,14 @@ begin
         on conflict(account_id,event_id) do nothing;
       end if;
       select * into answer from proversets.answers where link_id=key and account_id=me.id and question=index_now;
-      return jsonb_build_object('phase','live','now',now_at,'ends',link.starts_at+make_interval(secs=>(index_now+1)*30),
+      if phase_now='correction' then
+        return jsonb_build_object('phase',phase_now,'now',now_at,'ends',ends_at,'question',index_now,'round',round_now,'rounds',round_count,
+          'kind',case when right(q.id,5)='-mots' then 'recitation' else 'reference' end,
+          'reference',q.reference,'book',q.book,'chapter',q.chapter,'verse',q.verse,
+          'text',definition->>'text','points',coalesce(answer.points,0));
+      end if;
+      return jsonb_build_object('phase','live','now',now_at,'ends',ends_at,'round',round_now,'rounds',round_count,
+        'kind',case when right(q.id,5)='-mots' then 'recitation' else 'reference' end,
         'question',index_now,'prompt',definition->>'prompt','text',definition->>'visible','options',definition->'options',
         'answered',answer.choice is not null,'picked',answer.choice);
     else return jsonb_build_object('error','Action indisponible.');

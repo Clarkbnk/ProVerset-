@@ -423,14 +423,6 @@
 
 /* ---------- Adaptation large : carte panoramique ---------- */
 @media (min-width: 1024px) {
-  body[data-route^="/parcours"] .device {
-    width: min(100vw, 1180px);
-    max-width: 1180px;
-    height: 100dvh;
-    max-height: 100dvh;
-    border-radius: 0;
-  }
-  body[data-route^="/parcours"] .view { padding-left: 28px; padding-right: 28px; }
   .parcours-screen { max-width: 1120px; margin: 0 auto; }
   .pc-head h1 { font-size: 2rem; }
   .pc-hero { grid-template-columns: 96px minmax(0, 1fr) 120px; padding: 18px 22px; }
@@ -454,13 +446,6 @@
   .pc-side { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
   .pc-play { max-width: 420px; margin: 16px auto 0; }
   .pc-map-hint { display: none; }
-}
-
-@media (min-width: 1024px) and (min-height: 720px) {
-  body[data-route^="/parcours"] .device {
-    height: calc(100dvh - 40px);
-    max-height: calc(100dvh - 40px);
-  }
 }
 
 @media (max-width: 359px) {

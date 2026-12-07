@@ -20,9 +20,9 @@
   function challengeRules() {
     const rules = [
       ['Réservez votre place', 'Ouvrez l’invitation et acceptez-la avant l’heure de départ. Connectez-vous ou créez un compte avec un pseudo et un mot de passe. Le nombre de places est limité.'],
-      ['Jouez ensemble, en direct', 'Revenez dans la salle d’attente quelques minutes avant le départ. À l’heure prévue, tout le monde reçoit les mêmes 5 questions sur les mots et les références bibliques.'],
-      ['Répondez en 30 secondes', 'Choisissez une proposition par question. Une fois validé, le choix est définitif. Une bonne réponse vaut 10 points, pour un maximum de 50 points.'],
-      ['Retenez plus qu’un score', 'Le classement indique votre résultat. Dans la correction, retrouvez les passages de la partie et ouvrez-les dans la Bible pour les relire. Vous découvrez ce que vous savez déjà et ce que vous pouvez revoir.']
+      ['Jouez ensemble, en direct', 'Revenez dans la salle d’attente avant le départ. À l’heure prévue, les mêmes questions apparaissent pour tous. Chaque tour compte cinq questions.'],
+      ['Répondez en 30 secondes', 'Choisissez une proposition par question. Une fois validé, le choix est définitif. Une bonne réponse vaut 10 points.'],
+      ['Suivez chaque tour', 'La correction s’ouvre quand le temps commun est écoulé. Le bilan affiche les points du tour et le cumul avant le départ automatique du tour suivant.']
     ];
     PV.modal.open({ title:'Règles du Défi à distance', placement:'bottom',
       body:h('div',{class:'pv-invite-rules'},
@@ -59,6 +59,8 @@
     const time=h('input',{class:'input',type:'time',required:true,value:hour});
     const code=h('output',{class:'pv-challenge-code','aria-label':'Nom du défi'});
     const capacity=h('input',{class:'input',type:'number',min:1,max:20,step:1,value:4,required:true,inputmode:'numeric'});
+    const rounds=h('select',{class:'select',disabled:true},[1,2,3].map(n=>h('option',{value:n,selected:n===2},n+(n===1?' tour':' tours'))));
+    const format=h('p',{class:'game-option-hint'},'Vérification du format disponible…');
     const organizer=h('input',{class:'input',type:'text',required:true,maxlength:30,value:PV.online.account.pseudo});
     const subtitle=h('input',{class:'input',type:'text',maxlength:64,placeholder:'Ex. Défi du samedi'});
     const note=h('textarea',{class:'input',maxlength:190,rows:2});
@@ -68,6 +70,7 @@
     refreshCode();
     const form=h('form',{id:'pv-program-challenge',class:'pv-online-form'},
       field('Nombre de challengers',capacity),
+      field('Format en direct · Nombre de tours',rounds),
       h('fieldset',{class:'game-option-group'},h('legend',null,'Date et heure du lancement'),
         h('div',{class:'pv-challenge-schedule'},field('Date du lancement',date),field('Heure du lancement',time)),
         h('p',{class:'game-option-hint'},'Heure locale de cet appareil')),
@@ -76,9 +79,20 @@
         h('summary',{class:'game-advanced'},
           h('span',{class:'game-advanced-plus','aria-hidden':'true'}),h('strong',null,'Personnaliser l’invitation')),
         h('div',{class:'pv-online-form'},field('Organisé par',organizer),field('Sous-nom (facultatif)',subtitle),field('Message d’invitation (facultatif)',note))),
-      h('p',{class:'game-option-hint'},'5 questions en direct · 30 secondes par question'));
+      format);
+    const submit=h('button',{type:'submit',form:form.id,class:'btn btn-primary btn-block',disabled:true},'Créer la carte');
     const entry=PV.modal.open({title:'Programmer un défi',className:'pv-challenge-program pv-premium-form',focus:false,
-      body:form,footer:h('button',{type:'submit',form:form.id,class:'btn btn-primary btn-block'},'Créer la carte')});
+      body:form,footer:submit});
+    let multiRound=false;
+    const updateFormat=()=>{format.textContent=Number(rounds.value)*5+' questions en direct · 30 secondes par question';};
+    rounds.addEventListener('change',updateFormat);
+    api('me').then(identity=>{
+      multiRound=identity.challengeRounds>=3;
+      rounds.value=multiRound?'2':'1';
+      rounds.disabled=!multiRound;
+      submit.disabled=false;
+      updateFormat();
+    }).catch(error=>{format.textContent=error.message;});
     organizer.addEventListener('invalid',()=>{ organizer.closest('details').open=true; });
     form.addEventListener('submit',action(form,()=>{
       const begins=new Date(date.value+'T'+time.value);
@@ -88,7 +102,7 @@
       // Les invitations déjà en circulation restent lisibles par les anciennes versions.
       const message=['Organisé par '+label,note.value.trim()].filter(Boolean).join('\n');
       return api('create',{kind:'challenge',title:[title(),subtitle.value.trim()].filter(Boolean).join(' · '),
-        capacity:Number(capacity.value),start:begins.toISOString(),message});
+        capacity:Number(capacity.value),start:begins.toISOString(),message,...(multiRound?{rounds:Number(rounds.value)}:{})});
     },({id})=>{PV.modal.close(entry);PV.router.go('/lien/'+id);}));
   }
 
@@ -506,7 +520,7 @@
 
   function playLive(root, link) {
     PV.util.clear(root);
-    const status = h('section',{class:'pv-online-form'});
+    const status = PV.gameStudio.decorate(h('section',{class:'pv-online-form pv-online-status'}),'defi');
     const notice = h('p',{role:'status',class:'pv-online-message'});
     root.append(status,notice);
     const page=root.closest('.pv-online');
@@ -515,6 +529,8 @@
     let state, lobby, correction = 0, signature = '';
     let lobbyModal, leavingLobby=false, dismissed=false;
     let polling = false, reserving = false, sending = false, nextPreviewAt = Date.now()+6000;
+    let boundary='';
+    let readingCorrection=false, pendingQuestion;
 
     function timeLeft() {
       return Math.max(0,Math.ceil((Date.parse(state.ends || state.start)-Date.now()-correction)/1000));
@@ -538,13 +554,20 @@
         lobby.availability.classList.toggle('is-reserved',!!link.member);
         lobby.availability.hidden=!availability;
       } else {
+        const transition=status.querySelector('[data-transition-clock]');
+        if(transition)transition.textContent=left+' s';
         const label=status.querySelector('[data-clock]');
         if(label){
           label.textContent=left+' s';
           label.style.setProperty('--timer-remaining',Math.min(100,left*100/30)+'%');
           label.classList.toggle('qring-low',left>0&&left<=5);
+          PV.gameStudio.updateClock(left+' s');
+          const warning=status.querySelector('.pv-online-time-warning');
+          if(warning)warning.hidden=left>10||left<=0||!PV.gameCoach.enabled('time');
+          if(!left)status.querySelectorAll('.pv-live-options button').forEach(button=>{button.disabled=true;});
         }
       }
+      if(state.ends&&!left&&boundary!==signature){boundary=signature;queueMicrotask(poll);}
     }
 
     function publicWaiting() {
@@ -658,6 +681,39 @@
       return true;
     }
 
+    function scoreTable(ranking,round) {
+      return h('ol',{class:'pv-rank pv-live-rank'},(ranking||[]).map((item,index)=>
+        h('li',null,h('strong',null,(index+1)+'. '+item.pseudo),
+          h('span',null,round?(item.roundScores?.[round-1]??0)+' pts ce tour':
+            item.roundScores?.length>1?item.roundScores.map((points,i)=>'T'+(i+1)+' '+points).join(' · '):null),
+          h('b',null,item.score+' pts'))));
+    }
+
+    function correctionCard(answer) {
+      const reference=String(answer.reference||'');
+      const refParts=reference.match(/^(.+?)\s+(\d+):(\d+)(?:\s*[-–]\s*(\d+))?$/);
+      const passage={ref:reference,text:answer.text,book:refParts?.[1],chapter:Number(refParts?.[2]),
+        start:Number(refParts?.[3]),end:Number(refParts?.[4]||refParts?.[3])};
+      function read(manual=false) {
+        if(readingCorrection)return;
+        readingCorrection=true;
+        listen.disabled=true;
+        PV.voice.readCorrection(passage,answer.kind,{manual,onDone:()=>{
+          readingCorrection=false;
+          listen.disabled=false;
+          const resume=pendingQuestion;
+          pendingQuestion=null;
+          resume?.();
+        }});
+      }
+      const listen=button('Écouter la correction',()=>read(true));
+      status.append(h('h2',null,'Correction · Question '+(answer.question%5+1)),
+        h('p',{class:'gold-text'},answer.points+' / 10 points'),
+        h('strong',null,reference),h('blockquote',{class:'featured-passage'},answer.text),listen,
+        h('p',{class:'game-option-hint'},'La partie reprend dans ',h('strong',{'data-transition-clock':''},'…')));
+      if(timeLeft()>2&&link.member)read();
+    }
+
     function apply(next) {
       if (state?.now && next.now && Date.parse(next.now)<Date.parse(state.now)) return;
       const isNewQuestion=state?.phase!=='live'||state.question!==next.question;
@@ -686,7 +742,7 @@
         return;
       }
 
-      const key=[state.phase,state.question,state.answered,state.picked].join(':');
+      const key=[state.phase,state.round,state.question,state.answered,state.picked].join(':');
       if (signature===key) { tick(); return; }
       signature=key;
       const arrivedFromLobby=closeLobbyForPlay();
@@ -694,40 +750,67 @@
       PV.util.clear(status);
       status.classList.remove('pv-lobby');
       status.classList.add('panel','gold-edge');
-      status.classList.toggle('pv-live-arena',state.phase==='live');
+      status.classList.toggle('pv-live-arena',state.phase!=='done');
       if (state.phase==='live') {
+        const top=h('header',{class:'pv-live-studio-head'},
+          h('strong',null,'Défi à distance'),
+          h('button',{class:'icon-btn',type:'button','aria-label':'Réglages du jeu',
+            onclick:()=>PV.play.settings('remote')},icon('settings')));
         const answers = h('div', { class: 'pv-live-options' });
-        const quote=h('blockquote',{class:'featured-passage'},state.text);
-        const spoken=state.prompt+' '+state.text;
-        const question=h('div',{class:'pv-live-question'},h('h2',null,state.prompt),quote);
-        status.append(h('div',{class:'pv-live-head'},h('span',null,`Question ${state.question + 1} / 5`),
-          h('button',{class:'icon-btn',type:'button','aria-label':'Écouter la question',onclick:()=>PV.voice.readQuestion(spoken,{manual:true})},icon('volume')),
-          h('strong',{class:'qring','data-clock':'','aria-label':'Temps restant'},'…')),question,answers);
+        const referenceQuestion=state.kind==='reference'||(!state.kind&&!/^Quel mot/.test(state.prompt));
+        const quote=referenceQuestion?h('blockquote',{class:'qpassage featured-passage'},state.text):
+          h('div',{class:'qref'},icon('book'),h('span',null,state.text));
+        const spoken=state.text;
+        const question=h('div',{class:'qshell quiz-v2 has-match-header pv-live-question'},
+          h('h2',{class:'qask'},state.prompt),h('div',{class:'qbook'+(referenceQuestion?' qbook-ref':'')},quote));
+        const index=state.question;
+        function readQuestion(manual=false){
+          const read=()=>{if(root.isConnected&&state.phase==='live'&&state.question===index&&!state.answered&&timeLeft()>0)
+            PV.voice.readQuestion(spoken,{manual});};
+          if(readingCorrection)pendingQuestion=read;
+          else read();
+        }
+        const dial=h('strong',{class:'qring','data-clock':'','aria-label':'Temps restant'},'…');
+        status.append(top,h('div',{class:'pv-live-head'},h('span',null,`Tour ${state.round||1} / ${state.rounds||1} · Question ${state.question%5+1} / 5`),
+          h('button',{class:'icon-btn',type:'button','aria-label':'Écouter la question',onclick:()=>readQuestion(true)},icon('volume')),
+          dial),h('small',{class:'pv-online-time-warning coach-line',hidden:true},'Dernières secondes'),question,answers);
+        PV.gameStudio.clockRelay(status,top,dial,timeLeft()+' s');
         if(isNewQuestion){
           if(PV.experience.animated())PV.ui.typeText(quote,{duration:620});
-          if(link.member)PV.voice.readQuestion(spoken);
+          if(link.member)readQuestion();
         }
         tick();
         if (link.member) state.options.forEach((text, choice) => {
           const option = button(text, async () => {
-            if (sending || state.answered) return;
-            PV.voice.stopQuestion();
+            if (sending || state.answered || !timeLeft()) return;
+            if(!readingCorrection)PV.voice.stopQuestion();
             sending = true;
             for (const item of answers.children) item.disabled = true;
             try { apply(await api('answer', { id, question: state.question, choice })); notice.textContent = ''; }
             catch (error) { notice.textContent = error.message; for (const item of answers.children) item.disabled = false; }
             finally { sending = false; }
           }, state.picked === choice);
-          option.disabled = state.answered; answers.append(option);
+          option.disabled = state.answered||!timeLeft(); answers.append(option);
         });
         if (!link.member) status.append(h('p', {class:'game-option-hint'}, 'Vous suivez le défi en tant qu’organisateur.'));
         if (state.answered) status.append(h('p', { role: 'status' }, 'Réponse enregistrée. La question suivante arrive automatiquement.'));
+      } else if(state.phase==='correction'){
+        correctionCard(state);
+        tick();
+      } else if(state.phase==='round_end'){
+        status.append(h('h2',null,'Tour '+state.round+' terminé'),scoreTable(state.ranking,state.round),
+          h('p',{class:'game-option-hint'},'Tour '+(state.round+1)+' dans ',h('strong',{'data-transition-clock':''},'…')));
+        tick();
       } else {
-        PV.voice.stopQuestion();
-        status.append(h('h2', null, 'Classement final'), h('ol', { class: 'pv-rank' }, state.ranking.map(item => h('li', null, item.pseudo + ' · ' + item.score + ' / 50'))));
+        if(!readingCorrection)PV.voice.stopQuestion();
+        status.append(h('h2', null, 'Classement final'),scoreTable(state.ranking));
         if (state.review?.length) status.append(h('h3', null, 'Correction'), ...state.review.map(item =>
           h('details', { class: 'pv-member' }, h('summary', null, item.reference + ' · ' + item.points + ' / 10'), h('p', null, item.text),
             button('Lire dans la Bible', () => PV.bible.open(item)))));
+        const priority=state.review?.find(item=>item.points<8);
+        if(priority&&PV.gameCoach.enabled('review'))status.append(h('section',{class:'panel coach-report'},
+          h('h3',null,'Ma prochaine action'),h('p',null,'Relis ce passage, puis essaie de retrouver sa référence.'),
+          button('Revoir '+priority.reference,()=>PV.bible.open(priority))));
         status.append(discoverApplication());
       }
       if (arrivedFromLobby) {

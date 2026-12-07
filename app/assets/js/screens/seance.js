@@ -100,7 +100,7 @@
       if (passage.modes.dictee) options.push({ label: 'Récitation guidée', icon: 'mic',
         run: () => PV.play.startLearningRecall(passage, { guided: true, returnTo: '/avancer/seance' }) });
     }
-    options.push({ label: 'Quitter la séance', icon: 'close', run: quit });
+    options.push(trainingSettings(title), { label: 'Quitter la séance', icon: 'close', run: quit });
     const primary = h('button', { class: 'btn btn-primary', onclick: () => advance(passage) },
       discovery ? 'M’exercer' : review ? 'Programmer la révision' : 'Voir la correction', icon('arrowRight'));
     view.appendChild(h('div', { class: 'learning-screen' }, card, learningActions(primary, options)));
@@ -144,9 +144,13 @@
     icon('arrowRight'));
     const options = [];
     if (reading || state.revealed) options.push({ label: 'Écouter l’extrait', icon: 'volume', run: () => PV.voice.speak(excerpt) });
-    options.push({ label: 'Passer ce passage', icon: 'arrowRight', run: nextRoadmapPassage },
+    options.push(trainingSettings('Feuille de route'),{ label: 'Passer ce passage', icon: 'arrowRight', run: nextRoadmapPassage },
       { label: 'Quitter la séance', icon: 'close', run: quit });
     return h('div', { class: 'learning-screen' }, card, learningActions(primary, options));
+  }
+
+  function trainingSettings(exercise) {
+    return {label:'Réglages du jeu',icon:'settings',run:()=>PV.play.settings('training',{exercise,count:state.plan.length})};
   }
 
   function nextRoadmapPassage() {

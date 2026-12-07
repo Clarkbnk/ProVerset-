@@ -241,28 +241,41 @@ eq('admin : rang recalculé', built[0].rank, 1);
 // ---------- Parcours : seuils cumulés et deux voies ----------
 vm.runInContext(read('assets/js/engine/tribes.js'), sandbox, { filename: 'tribes.js' });
 const T = sandbox.PV.tribes;
+vm.runInContext(read('assets/js/core/game-coach.js'), sandbox, { filename: 'game-coach.js' });
+const Coach = sandbox.PV.gameCoach;
+eq('coach : seuil de la deuxième étoile à deux points', Coach.starOpportunity(68, 1)?.gap, 2);
+eq('coach : seuil hors de portée après pénalité', Coach.starOpportunity(68, 1, 4, 4.9), null);
+eq('coach : seuil atteignable au dixième', Coach.starOpportunity(69.8, 1, 0, .1)?.target, 70);
+eq('coach : après 90 points, aucun prochain seuil', Coach.starOpportunity(90, 1), null);
+eq('coach : catégories activées par défaut', Coach.categories.every(([id]) => Coach.enabled(id)), true);
+PV.store.setPref('coachCategory.time', false);
+eq('coach : alerte désactivable indépendamment', Coach.enabled('time') || !Coach.enabled('stars'), false);
+PV.store.setPref('coachCategory.time', true);
 eq('tribus : 12 paliers, Juda dernier', [T.TRIBES.length, T.TRIBES[11].name], [12, 'Juda']);
 eq('tribus : ordre figé', T.TRIBES.map((t) => t.name), ['Ruben', 'Siméon', 'Lévi', 'Benjamin', 'Gad', 'Aser', 'Nephtali', 'Issacar', 'Zabulon', 'Dan', 'Joseph', 'Juda']);
 eq('tribus : seuils de fin validés', T.TRIBES.map((t) => t.end), [12, 26, 42, 59, 78, 100, 126, 157, 194, 238, 290, 342]);
 eq('tribus : entrées cumulées', [T.TRIBES[0].entry, T.TRIBES[1].entry, T.TRIBES[11].entry], [0, 12, 290]);
 eq('tribu pour 0/11/12/342', [T.tribeForBalance(0), T.tribeForBalance(11), T.tribeForBalance(12), T.tribeForBalance(342)], [0, 0, 1, 11]);
-eq('barème validé aux seuils de Parcours', [0, 19.8, 20, 59.8, 60, 89.8, 90, 100].map(T.resultStars), [0, 0, 1, 1, 2, 2, 3, 3]);
+eq('barème validé aux seuils de Parcours', [0, 4.8, 5, 19.8, 20, 39.8, 40, 69.8, 70, 89.8, 90, 100].map(T.resultStars),
+  [-2, -2, -1, -1, 0, 0, 1, 1, 2, 2, 3, 3]);
 eq('bonus d’ouverture par niveau', [1, 2, 4, 5, 8, 9, 12].map(T.bonusStars), [0, 5, 5, 6, 6, 7, 7]);
 const promo = T.applyGame({ balance: 9 }, { score100: 100 });
 eq('franchissement : 9 + 3 + 5 → Siméon', [promo.balance, promo.tribeIndex, promo.promotion.tribe, promo.bonus], [17, 1, 'Siméon', 5]);
 const noPromo = T.applyGame({ balance: 8 }, { score100: 100 });
 eq('pas de franchissement sous le seuil', [noPromo.balance, noPromo.tribeIndex], [11, 0]);
 const noDrop = T.applyGame(promo, { score100: 0 });
-eq('premier zéro absorbé par le bonus', [noDrop.balance, noDrop.scorePenalty, noDrop.demotion.happened], [14, 3, false]);
-const drop = T.applyGame(noDrop, { score100: 0 });
-eq('deuxième zéro : descente vers Ruben et perte cumulée de 6', [drop.balance, drop.demotion.tribe, drop.demotion.penalty, drop.penalty, drop.maxTribe], [8, 'Ruben', 3, 6, 1]);
-const returnToSimeon = T.applyGame(T.applyGame(drop, { score100: 60 }), { score100: 60 });
+eq('premier zéro absorbé par le bonus', [noDrop.balance, noDrop.scorePenalty, noDrop.demotion.happened], [15, 2, false]);
+const secondZero=T.applyGame(noDrop,{score100:0});
+eq('deuxième zéro : le niveau est conservé à 13 étoiles',[secondZero.balance,secondZero.demotion.happened],[13,false]);
+const drop = T.applyGame(secondZero, { score100: 0 });
+eq('troisième zéro : descente vers Ruben et perte cumulée de 5', [drop.balance, drop.demotion.tribe, drop.demotion.penalty, drop.penalty, drop.maxTribe], [8, 'Ruben', 3, 5, 1]);
+const returnToSimeon = T.applyGame(T.applyGame(drop, { score100: 70 }), { score100: 70 });
 eq('retour à Siméon et conservation du bonus unique', [returnToSimeon.balance, returnToSimeon.tribeIndex, returnToSimeon.bonus], [12, 1, 0]);
 const lowBalance = T.applyGame({ balance: 2 }, { score100: 0 });
 eq('solde plancher : perte limitée aux étoiles disponibles', [lowBalance.balance, lowBalance.penalty], [0, 2]);
-eq('une note positive sous 20 ne provoque aucune perte', T.applyGame({ balance: 12 }, { score100: 0.4 }).balance, 12);
-eq('bonus +6 et +7 au franchissement des niveaux 5 et 9', [T.applyGame({balance:41},{score100:20}).balance,
-  T.applyGame({balance:156},{score100:20}).balance], [47, 164]);
+eq('sous 20, le barème et la descente se cumulent', [0.4,5,19.8,20].map(score100=>T.applyGame({balance:12},{score100}).balance), [7,8,8,12]);
+eq('bonus +6 et +7 au franchissement des niveaux 5 et 9', [T.applyGame({balance:58},{score100:40}).balance,
+  T.applyGame({balance:193},{score100:40}).balance], [65,201]);
 const prog = T.progressToNext({ balance: 6, tribeIndex: 0 });
 eq('progression vers la fin de Ruben', [prog.remaining, prog.end], [6, 12]);
 
@@ -373,7 +386,7 @@ PV.store.applyTribes(PV.tribes.applyGame(balance, {score100:100}), {sessionId:'r
 eq('application unique du résultat', balance.history.length, historySize);
 eq('pas de doublon dans le solde', balance.balance, gain.balance);
 PV.store.applyTribes(drop, {sessionId:'recette-perte-unique'}, 'motsref');
-eq('les pénalités sont conservées dans l’historique', [balance.history.at(-1).scorePenalty, balance.history.at(-1).demotionPenalty, balance.history.at(-1).penalty], [3, 3, 6]);
+eq('les pénalités sont conservées dans l’historique', [balance.history.at(-1).scorePenalty, balance.history.at(-1).demotionPenalty, balance.history.at(-1).penalty], [2, 3, 5]);
 
 const strictPro = PV.sessionEngine.build({ mode:'amis', level:'pro', gameMode:'text', rounds:1, seed:19 });
 eq('groupe Pro indisponible lorsque le N4 est insuffisant', [strictPro.insufficient, strictPro.turns.length], [true, 0]);

@@ -7,6 +7,43 @@ html[data-game-contrast="strong"] :is(.pv-inline-result, .qanswer) { border-colo
 .pv-feedback-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding-top:8px; }
 .pv-feedback-actions .btn { min-height:44px; max-width:100%; padding:6px 10px; font-size:clamp(.72rem,3.2vw,.83rem); white-space:normal; }
 .pv-feedback-actions [hidden] { display: none; }
+.pv-feedback-secondary { display:grid; grid-template-columns:1fr 1fr; align-items:stretch; padding-top:8px; }
+.pv-feedback-secondary .btn { min-width:0; justify-content:center; overflow-wrap:anywhere; }
+.pv-feedback-secondary .btn svg { flex:none; }
+.q-defi-match-info { display:flex; justify-content:space-between; flex-wrap:wrap; gap:5px 12px;
+  padding:4px 9px; color:#ffe4a4; font-size:.75rem; font-weight:750; }
+.q-defi-match-info span { display:flex; align-items:center; gap:5px; }
+.q-defi-match-info svg { width:1em; height:1em; }
+html .qshell.quiz-v2.has-match-header .qbrand { gap:clamp(4px,1.5cqw,8px); }
+html .qshell.quiz-v2.has-match-header .qgame-brand {
+  gap:5px; min-width:0; font-size:clamp(.78rem,4.15cqw,1.4rem);
+}
+html .qshell.quiz-v2.has-match-header .qbrand .qgame-brand img { width:clamp(29px,9.5cqw,45px); }
+html .qshell.quiz-v2.has-match-header .qv-mode {
+  padding-inline:clamp(6px,2.1cqw,12px); font-size:clamp(.72rem,3.9cqw,1.2rem);
+}
+html .qshell.quiz-v2.has-match-header .qtop:has(.q-live-player) .qv-mode { padding-inline:6px; }
+@container (max-width:305px) {
+  html .qshell.quiz-v2.has-match-header .qv-divider,
+  html .qshell.quiz-v2.has-match-header .qv-mode-ic { display:none; }
+}
+body:is([data-route="/defi/studio"],[data-route="/defi/classement"]) #pv-timer-float { display:none; }
+.rank-score small { display:block; font-size:.7rem; color:#e4edfc; font-weight:600; white-space:nowrap; }
+.rank-row.first .rank-score small { color:#50360d; }
+.rank-arena .rank-title { text-align:center; }
+.rank-arena .rank-title .hex-inner { padding-inline:clamp(14px,6vw,28px); font-style:italic; }
+.rank-arena .rank-row .rank-score { min-width:64px; text-align:center; }
+.rank-arena .rank-foot { border-color:#85aacd; box-shadow:inset 0 1px #e9cf8d40; }
+html.pv-alive:not([data-motion="reduced"]) .rank-arena .rank-row.first {
+  animation:round-first-light 650ms ease-out both;
+}
+@keyframes round-first-light {
+  from { box-shadow:inset 0 0 14px #ffe69c88,0 0 15px #ffca4690; }
+  to { box-shadow:inset 0 0 12px #ffe69c28,0 0 5px #ffca4630; }
+}
+@media(prefers-reduced-motion:reduce) {
+  html.pv-alive .rank-arena .rank-row.first { animation:none; }
+}
 .experience-caption { margin: 6px 0 0; color: #ffdfa0; font-size: .83rem; line-height: 1.35; }
 .pv-inline-result.experience-correct { border-color: #8bd0a4; }
 .pv-inline-result.experience-review { border-color: #deaa65; }
@@ -77,8 +114,6 @@ html[data-game-contrast="strong"] :is(.pv-inline-result, .qanswer) { border-colo
   animation:reaction-plate var(--reaction-time) ease-out both; }
 .watch-glint { animation:watch-glint .72s ease-out 1; }
 .qring { box-shadow:inset 0 1px 3px #b5dbff9c, 0 4px 9px #031022ae; }
-.pv-route-stat:has(.reward-flight) { position:relative; perspective:380px; }
-.pv-route-stat .reward-flight { position:absolute; right:6px; top:0; z-index:1; width:32px; height:32px; pointer-events:none; }
 @keyframes reaction-sweep { from{transform:translateX(-42%) rotateY(-8deg);opacity:.2} 48%{opacity:1} to{transform:translateX(30%) rotateY(5deg);opacity:.2} }
 @keyframes reaction-plate { from{transform:rotateX(32deg) translateZ(-14px)} 42%{transform:rotateX(0) translateZ(11px)} to{transform:rotateX(0) translateZ(0)} }
 @keyframes watch-glint { 50%{scale:1.035;filter:drop-shadow(0 0 6px #ffbd58)} }

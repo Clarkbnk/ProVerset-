@@ -6,8 +6,8 @@
   const TABS = [
     { id: 'focus', label: 'Focus', path: '/focus', icon: 'home' },
     { id: 'avancer', label: 'Avancer', path: '/avancer', icon: 'book' },
-    { id: 'defi', label: 'Défi', path: '/defi', icon: 'trophy' },
     { id: 'parcours', label: 'Parcours', path: '/parcours', icon: 'crown' },
+    { id: 'defi', label: 'Défi', path: '/defi', icon: 'trophy' },
     { id: 'progression', label: 'Progression', path: '/progression', icon: 'chart' }
   ];
 
@@ -34,7 +34,7 @@
         'aria-label': t.label,
         onclick: () => PV.router.go(t.path)
       }, h('span', { class: 'tab-ic', 'aria-hidden': 'true' },
-        h('img', { src: 'assets/img/livre/' + t.id + '.webp', alt: '' })), h('span', { class: 'tab-label' }, t.label)));
+        h('img', { src: 'assets/img/livre/menu-' + t.id + '.webp', alt: '' })), h('span', { class: 'tab-label' }, t.label)));
     }
   }
 
