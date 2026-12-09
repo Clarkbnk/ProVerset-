@@ -324,7 +324,7 @@
 
     const wrap = h('div', null,
       h('div', { class: 'row-between', style: { marginBottom: '10px' } },
-        h('button', { class: 'btn btn-quiet', onclick: () => PV.router.go('/progression') }, icon('arrowRight', 'flip'), 'Progression'),
+        h('span'), // retour : bouton rond de l’en-tête
         h('span', { class: 'tiny dim' }, r.tz)
       ),
       h('h1', { style: { fontSize: 'var(--fs-xl)' } }, 'Analyser'),

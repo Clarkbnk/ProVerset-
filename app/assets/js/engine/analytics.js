@@ -194,17 +194,18 @@
     const totalDays = Math.max(1, Math.round((engagement.end - engagement.start) / DAY));
     const elapsed = Math.max(0, Math.min(totalDays, Math.round((Date.now() - engagement.start) / DAY)));
     const remaining = Math.max(0, Math.round((engagement.end - Date.now()) / DAY));
+    const target = Math.max(1, Number(engagement.target) || ids.length || 1);
     return {
       engagement,
       mastered: mastered.length,
       weak: weak.length,
       untouched: untouched.length,
-      target: engagement.target,
-      pct: Math.min(100, Math.round((mastered.length / engagement.target) * 100)),
+      target,
+      pct: Math.min(100, Math.round((mastered.length / target) * 100)),
       elapsedDays: elapsed,
       totalDays,
       remainingDays: remaining,
-      late: remaining === 0 && mastered.length < engagement.target
+      late: remaining === 0 && mastered.length < target
     };
   }
 

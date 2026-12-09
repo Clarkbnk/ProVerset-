@@ -49,6 +49,7 @@
       h('button', { class:'journey-play', type:'button', onclick:depart }, icon('play'), 'Continuer'));
     view.appendChild(h('div', { class: 'parcours-scene' },
       h('h1', { class: 'sr-only' }, 'Parcours'),
+      h('div', { class: 'parcours-top' }, PV.ui.backButton()),
       heroCard(st, tribe, idx, prog, next),
       h('div', { class: 'journey-map-area' },
         mapPanel(idx),

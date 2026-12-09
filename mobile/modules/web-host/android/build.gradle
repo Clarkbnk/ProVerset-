@@ -1,0 +1,17 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.webhost'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.webhost"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+  // L'application web (src/main/assets/www, copiée par scripts/sync-web.mjs) est fusionnée dans l'APK.
+  // Les fichiers dont le nom commence par « _ » ou « . » restent exclus comme le veut aapt par défaut.
+}

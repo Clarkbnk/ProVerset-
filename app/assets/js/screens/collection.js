@@ -23,7 +23,7 @@
 
     const wrap = h('div', null,
       h('div', { class: 'row-between', style: { marginBottom: '8px' } },
-        h('button', { class: 'btn btn-quiet', onclick: () => PV.router.back('/progression') }, icon('arrowRight', 'flip'), 'Progression'),
+        h('span'), // retour : bouton rond de l’en-tête
         h('span', { class: 'badge plain' }, icon('star'), `${totalMastered} / ${total}`)
       ),
       h('h1', { style: { fontSize: 'var(--fs-xl)' } }, 'Ma collection'),

@@ -1,0 +1,37 @@
+{
+  "name": "proversets-mobile",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "dependencies": {
+    "expo": "~58.1.1",
+    "expo-clipboard": "~58.0.4",
+    "expo-constants": "~58.0.16",
+    "expo-dev-client": "~58.0.22",
+    "expo-file-system": "~58.0.16",
+    "expo-speech": "~58.0.4",
+    "expo-speech-recognition": "^58.2.0",
+    "expo-splash-screen": "~58.0.15",
+    "expo-status-bar": "~58.0.5",
+    "expo-system-ui": "~58.0.7",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-web": "^0.21.4",
+    "react-native-webview": "14.0.1"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "typescript": "~6.0.3"
+  },
+  "scripts": {
+    "sync-web": "node scripts/sync-web.mjs",
+    "start": "expo start --dev-client",
+    "ios": "node scripts/sync-web.mjs && expo run:ios",
+    "android": "node scripts/sync-web.mjs && expo run:android",
+    "prebuild": "expo prebuild --clean",
+    "typecheck": "tsc --noEmit",
+    "eas-build-post-install": "node scripts/sync-web.mjs"
+  },
+  "private": true
+}

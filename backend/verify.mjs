@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 
-const endpoint = 'https://jdqresncfotjhupvpiud.supabase.co/functions/v1/proversets';
+// PV_ENDPOINT permet de vérifier un autre backend (ex. l'ancien projet Supabase).
+const endpoint = process.env.PV_ENDPOINT || 'https://jyo.mars-hitech.com/pv-api/';
 const stamp = randomBytes(4).toString('hex');
 const password = randomBytes(18).toString('hex');
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));

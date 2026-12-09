@@ -20,3 +20,6 @@ Thumbs.db
 /app/livrables/
 /app/shots/
 /app/tools/audit-*.json
+
+# Sauvegardes et exports de base (déploiement auto-hébergé)
+/backend/deploy/backups/

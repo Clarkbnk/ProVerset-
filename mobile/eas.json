@@ -1,0 +1,43 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "base": {
+      "env": {
+        "EXPO_NO_TELEMETRY": "1"
+      }
+    },
+    "testeurs": {
+      "extends": "base",
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "production": {
+      "extends": "base",
+      "distribution": "store",
+      "autoIncrement": true,
+      "android": {
+        "buildType": "app-bundle"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "android": {
+        "track": "internal",
+        "releaseStatus": "draft"
+      },
+      "ios": {
+        "ascAppId": "6844589559",
+        "appleTeamId": "R9DQN3898P",
+        "ascApiKeyPath": "/Users/erickolamar/Downloads/AuthKey_JC356RF849.p8",
+        "ascApiKeyIssuerId": "2aa8e17d-a7cc-4002-a1fc-8272340d4330",
+        "ascApiKeyId": "JC356RF849"
+      }
+    }
+  }
+}

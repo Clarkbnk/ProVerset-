@@ -231,11 +231,14 @@
 
   function pct(a, b) { return b ? Math.round((a / b) * 100) : 0; }
 
+  /** Origine publique des liens partagés : le site en ligne, même depuis l'application mobile. */
+  function publicOrigin() { return window.PV_NATIVE?.publicOrigin || location.origin; }
+
   PV.util = {
     icon, h, frag, clear, ICONS,
     DAY, dayKey, startOfDay, daysBetween, addDays,
     fmtDate, fmtDateShort, fmtDateTime, fmtMonth, fmtDuration, fmtRelative,
     plural, clamp, uid, debounce, rng,
-    normalizeText, tokens, escapeHtml, capitalize, groupBy, sum, pct, query
+    normalizeText, tokens, escapeHtml, capitalize, groupBy, sum, pct, query, publicOrigin
   };
 })(window.PV = window.PV || {});

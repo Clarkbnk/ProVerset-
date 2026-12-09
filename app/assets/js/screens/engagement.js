@@ -280,7 +280,7 @@
       : prog.mastered >= expected ? 'Tu es dans le rythme' : 'Reprendre l’apprentissage';
     const summary = isPlan ? h('section', { class: 'panel gold-edge study-summary' },
       PV.ui.ring(prog.pct, prog.pct + '%'),
-      h('div', null, h('strong', null, prog.mastered + ' / ' + eng.target),
+      h('div', null, h('strong', null, prog.mastered + ' / ' + prog.target),
         h('div', null, 'Passages maîtrisés'), h('span', { class: 'study-deadline' }, icon('calendar'), deadline))
     ) : h('section', { class: 'study-summary goal-visual', 'aria-label': 'Progression de l’engagement' },
       h('div', { class: 'goal-meter', style: { '--goal-progress': prog.pct + '%' },
@@ -305,7 +305,7 @@
           onclick: () => engagementOptions(eng) }, '•••')),
       h('header', { class: isPlan ? 'study-banner study-banner-wide' : 'goal-title' },
         h('h1', null, icon(isPlan ? 'book' : 'target'), isPlan ? 'Mon parcours' : 'Mon engagement'),
-        h('p', null, isPlan ? 'Mon parcours d’apprentissage' : 'Maîtriser ' + eng.target + ' passages en ' + prog.totalDays + ' jours')),
+        h('p', null, isPlan ? 'Mon parcours d’apprentissage' : 'Maîtriser ' + prog.target + ' passages en ' + prog.totalDays + ' jours')),
       summary, stats,
       isPlan ? h('section', { class: 'panel study-list' },
         h('h2', null, 'Mes versets (' + items.length + ')'),
@@ -387,12 +387,12 @@
           PV.voice.stopSpeaking();
           PV.router.go('/avancer/engagement/' + eng.id);
         } },
-          h('span', null, icon('target'), 'Mon engagement'), h('strong', null, progress.mastered + ' / ' + eng.target),
+          h('span', null, icon('target'), 'Mon engagement'), h('strong', null, progress.mastered + ' / ' + progress.target),
           h('span', { class: 'bar' }, h('span', { style: { width: progress.pct + '%' } }))) : null,
         h('section', { class: 'study-verse', 'aria-live': 'polite' },
           h('h2', null, passage.ref),
           h('blockquote', null, PV.ui.passageText(passage)),
-          h('small', null, String(passage.translation).toLowerCase() === 'ls1910' ? 'Louis Segond 1910' : passage.translation),
+          h('small', null, !passage.translation || String(passage.translation).toLowerCase() === 'ls1910' ? 'Louis Segond 1910' : passage.translation),
           passages.length > 1 ? h('div', { class: 'study-paging' },
             h('button', { class: 'orb-btn', id: 'study-prev', 'aria-label': 'Verset précédent', onclick: () => move(-1, 'study-prev') }, '‹'),
             h('span', null, (index + 1) + ' / ' + passages.length),
@@ -423,7 +423,7 @@
       period: `${fmtDate(eng.start)} → ${fmtDate(eng.end)}`,
       body: h('div', null,
         h('div', { class: 'split-kpi', style: { marginTop: '2px' } },
-          PV.ui.statChip('Maîtrisés', `${mastered} / ${eng.target}`),
+          PV.ui.statChip('Maîtrisés', `${mastered} / ${prog.target}`),
           PV.ui.statChip('Note moyenne', avg === null ? '—' : `${avg}/10`)
         ),
         h('p', { class: 'explain', style: { marginTop: '12px' } },

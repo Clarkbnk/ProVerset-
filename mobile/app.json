@@ -1,0 +1,63 @@
+{
+  "expo": {
+    "name": "PRO VERSETS+",
+    "slug": "proversets",
+    "scheme": "proversets",
+    "version": "2.44.2",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#071d42",
+    "ios": {
+      "bundleIdentifier": "com.proversetsplus.app",
+      "buildNumber": "1",
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSSpeechRecognitionUsageDescription": "PRO VERSETS+ transcrit votre récitation pour vérifier les versets.",
+        "NSMicrophoneUsageDescription": "PRO VERSETS+ utilise le micro pour écouter les versets que vous récitez.",
+        "NSPhotoLibraryUsageDescription": "PRO VERSETS+ accède à vos photos uniquement si vous choisissez vous-même une image à joindre."
+      }
+    },
+    "android": {
+      "package": "com.proversetsplus.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#0B2A5E",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      },
+      "softwareKeyboardLayoutMode": "resize",
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      "./plugins/with-web-host",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#071d42",
+          "image": "./assets/splash-blank.png",
+          "imageWidth": 1
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "PRO VERSETS+ utilise le micro pour écouter les versets que vous récitez.",
+          "speechRecognitionPermission": "PRO VERSETS+ transcrit votre récitation pour vérifier les versets."
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "b3012185-dbe6-4cb4-8ee3-4c863cdef263"
+      }
+    },
+    "owner": "lamartech240"
+  }
+}

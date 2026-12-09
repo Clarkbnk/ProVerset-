@@ -1,0 +1,62 @@
+# PRO VERSETS+ — backend auto-hébergé (remplace le projet Supabase).
+#   gateway : la fonction backend/index.ts, inchangée (Deno)
+#   proxy   : recrée le chemin /rest/v1 de Supabase devant PostgREST
+#   rest    : PostgREST, expose les fonctions public.pv_* au rôle service_role
+#   db      : PostgreSQL 17 (schéma proversets)
+# Seule la passerelle est publiée, sur 127.0.0.1 : le nginx de l'hôte fait le HTTPS.
+name: proversets
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: proversets
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      AUTHENTICATOR_PASSWORD: ${AUTHENTICATOR_PASSWORD:?}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d proversets"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  rest:
+    image: postgrest/postgrest:v12.2.12
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${AUTHENTICATOR_PASSWORD}@db:5432/proversets
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET:?}
+      PGRST_DB_POOL: "10"
+      PGRST_LOG_LEVEL: warn
+
+  proxy:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on: [rest]
+    volumes:
+      - ./rest-proxy.conf:/etc/nginx/conf.d/default.conf:ro
+
+  gateway:
+    image: denoland/deno:alpine-2.1.4
+    restart: unless-stopped
+    depends_on: [proxy]
+    command: ["run", "--allow-net", "--allow-env", "/app/index.ts"]
+    environment:
+      SUPABASE_URL: http://proxy
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY:?}
+    volumes:
+      - ../index.ts:/app/index.ts:ro
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-7080}:8000"
+
+volumes:
+  db-data:

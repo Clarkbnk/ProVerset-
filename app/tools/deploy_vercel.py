@@ -16,7 +16,7 @@ TOKEN = os.environ.get("VERCEL_TOKEN", "").strip()
 API = "https://api.vercel.com"
 
 INCLUDE_DIRS = ("assets",)
-ROOT_FILES = ("index.html", "manifest.webmanifest", "sw.js")
+ROOT_FILES = ("index.html", "manifest.webmanifest", "sw.js", "confidentialite.html", "support.html")
 SKIP_DIRS = {".git", "tools", "docs", "shots", "node_modules", ".edgeprofile"}
 SKIP_EXT = {".py", ".pyc", ".map"}
 

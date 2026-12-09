@@ -67,13 +67,12 @@
     const head = document.getElementById('appHeader');
     PV.util.clear(head);
     head.hidden = false;
+    const back = PV.ui.backButton(opts && opts.onBack);
+    if (back) head.appendChild(back);
     head.appendChild(h('div', { class: 'brand' },
       h('img', { class:'pv-compact-logo', src:'assets/branding/logo.webp', alt:'Pro Versets+' })
     ));
     head.appendChild(h('div', { class: 'header-actions' },
-      opts && opts.onBack
-        ? h('button', { class: 'icon-btn', 'aria-label': 'Retour', onclick: opts.onBack }, h('span', { html: icon('arrowRight', 'flip') }))
-        : null,
       h('button', {
         class: 'icon-btn', 'aria-label': 'Notifications',
         onclick: () => PV.screens.transverse.notifications()

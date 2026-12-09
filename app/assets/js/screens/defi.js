@@ -75,7 +75,7 @@
           h('span', { class: 'chev dim', html: icon('chevron') })
         ),
         h('div', { class: 'row-between' },
-          h('span', { class: 'explain' }, `${prog.mastered}/${eng.target} maîtrisés · test noté sur ces passages`),
+          h('span', { class: 'explain' }, `${prog.mastered}/${prog.target} maîtrisés · test noté sur ces passages`),
           h('span', { class: 'btn btn-ghost btn-sm' }, 'Me tester')
         )
       ));

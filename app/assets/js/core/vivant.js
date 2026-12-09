@@ -221,10 +221,13 @@
       seenSheets.add(sheet);
       if (!on || !inGame()) return;
       sheet.querySelectorAll('.sheet-body button').forEach((button, index) => {
+        // Entrée animée sur « transform » : les propriétés translate et scale restent au flottement
+        // et à l'appui des boutons. Sous WebKit (Safari iOS, application), les animer ici aussi
+        // pouvait figer les mots dans leur état de départ, petits et inclinés.
         button.animate?.([
-          { opacity: 0, translate: '0 70px', scale: '.3', rotate: rand(-25, 25).toFixed(0) + 'deg' },
-          { opacity: 1, translate: '0 -6px', scale: '1.08', rotate: '0deg', offset: .7 },
-          { opacity: 1, translate: '0 0', scale: '1', rotate: '0deg' }
+          { opacity: 0, transform: 'translateY(70px) rotate(' + rand(-25, 25).toFixed(0) + 'deg) scale(.3)' },
+          { opacity: 1, transform: 'translateY(-6px) rotate(0deg) scale(1.08)', offset: .7 },
+          { opacity: 1, transform: 'none' }
         ], { duration: 560, delay: 120 + index * 70, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'backwards' });
       });
     });

@@ -632,7 +632,7 @@
     const input=()=>({id,profile:profileId});
     const localProfiles=()=>read(null)?.profiles||[];
     const localProfile=()=>localProfiles().find(item=>item.id===profileId);
-    const link=()=>new URL(location.pathname+'#/defi/kids/salle/'+id,location.origin).href;
+    const link=()=>new URL(location.pathname+'#/defi/kids/salle/'+id,PV.util.publicOrigin()).href;
     function account(next){
       if(PV.online.account){next();return;}
       const auth=h('div',{class:'kids-form'});

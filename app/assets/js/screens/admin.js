@@ -172,7 +172,7 @@
   }
 
   function render() {
-    PV.app.renderHeader({});
+    PV.app.renderHeader({ onBack: () => PV.router.back('/parametres') });
     const view = document.getElementById('view');
     PV.util.clear(view);
     const adminCorpus = storedCorpus();
@@ -180,7 +180,7 @@
 
     const wrap = h('div', null,
       h('div', { class: 'row-between', style: { marginBottom: '10px' } },
-        h('button', { class: 'btn btn-quiet', onclick: () => PV.router.back('/parametres') }, icon('arrowRight', 'flip'), 'Paramètres'),
+        h('span'), // retour : bouton rond de l’en-tête
         h('span', { class: 'badge plain' }, icon('lock'), 'Administrateur')
       ),
       h('h1', { style: { fontSize: 'var(--fs-xl)' } }, 'Administration'),

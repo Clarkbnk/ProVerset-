@@ -505,3 +505,22 @@
 
 
 
+
+/* Bouton retour commun (toutes les pages sauf l'accueil), même forme que celui de l'espace Bible. */
+.pv-back-btn {
+  position: relative; flex: 0 0 auto; display: grid; place-items: center; color: #fff;
+  width: 44px; height: 44px; min-width: 44px; border: 1px solid #6fadd9; border-radius: 50%; padding: 0;
+  background: linear-gradient(#16558b, #082b50);
+  box-shadow: inset 0 1px 2px #c1efff92, 0 4px 8px #0008;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform 130ms ease, filter 140ms ease;
+}
+.pv-back-btn svg { width: 21px; height: 21px; }
+.pv-back-btn:active { transform: scale(.94); filter: brightness(1.15); }
+.parcours-top { display: flex; align-items: center; margin: 0 0 8px; }
+/* Barre des onglets : le bouton retour prend place sans pousser les pastilles hors de l'écran. */
+.root-chrome:has(> .pv-back-btn) { gap: 6px; }
+.root-chrome > .pv-back-btn { width: 40px; height: 40px; min-width: 40px; }
+.root-chrome > .pv-back-btn svg { width: 19px; height: 19px; }
+/* Petits écrans : la place du retour est prise sur l'avatar (le profil reste sur l'accueil et les sous-pages). */
+@media (max-width: 380px) { .root-chrome:has(> .pv-back-btn) .rc-avatar-btn { display: none; } }

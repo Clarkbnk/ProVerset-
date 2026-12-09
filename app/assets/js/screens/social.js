@@ -6,10 +6,84 @@
   const kindNames = { group: 'Groupe de suivi', challenge: 'Défi à distance', gift: 'Pass cadeau', quote: 'Citation biblique' };
   const titles = { group: 'Créer un groupe de suivi', challenge: 'Programmer un défi', gift: 'Offrir un pass', quote: 'Partager la citation' };
   const dateTime = value => new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
-  const linkFor = id => location.origin + '/#/lien/' + id;
+  const linkFor = id => PV.util.publicOrigin() + '/#/lien/' + id;
   const discoveryPDF = 'assets/guides/c-est-quoi-pro-versets-plus.pdf';
   const button = (label, onclick, primary = false) => h('button', { type: 'button', class: 'btn ' + (primary ? 'btn-primary' : 'btn-ghost'), onclick }, label);
   const field = (title, input) => h('label', { class: 'field' }, title, input);
+  // App Store : aucun achat ni lien de paiement externe dans l’application iOS (règle 3.1.1).
+  const isIOS = () => window.PV_NATIVE?.platform === 'ios';
+  // Suppression de compte et signalements : servis par le backend auto-hébergé de l’application mobile.
+  const moderationReady = () => Boolean(window.PV_NATIVE?.apiEndpoint);
+  const reportReasons = [['inapproprie', 'Contenu choquant ou inapproprié'], ['harcelement', 'Harcèlement ou propos haineux'],
+    ['spam', 'Spam ou arnaque'], ['autre', 'Autre raison']];
+  const reportTargets = { title: 'Le titre', message: 'Le message', thanks: 'Le remerciement', goal: 'L’objectif' };
+  const decisions = { rejete: 'Rejeté', retire: 'Contenu retiré', banni: 'Auteur exclu' };
+
+  function reportButton(id, targets) {
+    if (!moderationReady() || !id || !targets.length) return null;
+    return h('button', { type: 'button', class: 'btn btn-quiet btn-sm pv-report', onclick: () => reportContent(id, targets) }, 'Signaler');
+  }
+
+  function reportContent(id, targets) {
+    const target = h('select', { class: 'select' }, targets.map(value => h('option', { value }, reportTargets[value])));
+    const reason = h('select', { class: 'select' }, reportReasons.map(([value, label]) => h('option', { value }, label)));
+    const details = h('textarea', { class: 'input', maxLength: 500, rows: 3, placeholder: 'Précisez si besoin (facultatif)' });
+    const form = h('form', { class: 'pv-online-form' },
+      h('p', null, 'Le signalement est anonyme pour l’auteur. Notre équipe l’examine sous 24 heures : un contenu contraire aux règles est retiré et son auteur peut être exclu.'),
+      targets.length > 1 ? field('Ce qui pose problème', target) : null,
+      field('Motif', reason), field('Détails', details),
+      h('button', { type: 'submit', class: 'btn btn-primary' }, 'Envoyer le signalement'));
+    const entry = PV.modal.open({ title: 'Signaler ce contenu', body: form });
+    form.addEventListener('submit', action(form,
+      () => api('report', { id, target: targets.length > 1 ? target.value : targets[0], reason: reason.value, details: details.value }),
+      () => { PV.modal.close(entry); PV.ui.toast('Merci. Le signalement a été envoyé.'); }));
+  }
+
+  function deleteAccount(done) {
+    const password = h('input', { class: 'input', type: 'password', autocomplete: 'current-password', required: true, maxLength: 72 });
+    const form = h('form', { class: 'pv-online-form' },
+      h('p', null, 'Cette suppression est définitive. Votre compte et toutes ses données en ligne sont effacés : pseudo, défis, groupes, cartes et invitations, remerciements, réponses, activité, notes de lecture, profils Kids et pass en cours.'),
+      h('p', { class: 'small dim' }, 'La progression enregistrée sur ce téléphone reste disponible sans compte.'),
+      field('Mot de passe pour confirmer', password),
+      h('button', { type: 'submit', class: 'btn btn-danger' }, 'Supprimer définitivement mon compte'));
+    const entry = PV.modal.open({ title: 'Supprimer mon compte', body: form });
+    form.addEventListener('submit', action(form, () => PV.online.deleteAccount(password.value), () => {
+      PV.modal.close(entry); PV.ui.toast('Votre compte a été supprimé.'); done();
+    }));
+  }
+
+  function moderation() {
+    const body = h('div', { class: 'pv-online-form' }, h('p', { role: 'status' }, 'Chargement…'));
+    PV.modal.open({ title: 'Signalements à traiter', body });
+    const load = async () => {
+      const { reports } = await api('reports_list');
+      if (!body.isConnected) return;
+      PV.util.clear(body);
+      if (!reports.length) return body.append(h('p', { class: 'dim' }, 'Aucun signalement en attente.'));
+      for (const item of reports) {
+        const panel = h('section', { class: 'panel pv-online-form' },
+          h('p', { class: 'small dim' }, dateTime(item.at) + ' · ' + (item.count > 1 ? item.count + ' signalements' : '1 signalement')
+            + ' · par ' + (item.reporter || 'un visiteur')),
+          h('h3', null, (reportTargets[item.target] || 'Contenu') + ' de ' + (item.pseudo || 'compte supprimé')),
+          h('blockquote', { class: 'pv-invitation-message' }, item.excerpt || '(vide)'),
+          h('p', null, 'Motif · ' + (reportReasons.find(([value]) => value === item.reason)?.[1] || item.reason)),
+          item.details ? h('p', { class: 'small' }, item.details) : null,
+          item.link ? button('Voir le lien', () => PV.router.go('/lien/' + item.link)) : null);
+        const decide = decision => action(panel, async () => {
+          if (decision === 'banni' && !await PV.modal.confirm({ title: 'Exclure ' + (item.pseudo || 'cet auteur') + ' ?',
+            text: 'Son compte et toutes ses données seront supprimés.', confirmLabel: 'Exclure' })) return;
+          await api('report_resolve', { id: item.id, decision });
+          PV.ui.toast(decisions[decision]);
+          await load();
+        });
+        panel.append(h('div', { class: 'pv-online-actions' }, button('Rejeter', decide('rejete')),
+          button('Retirer le contenu', decide('retire'), true),
+          item.account ? h('button', { type: 'button', class: 'btn btn-danger', onclick: decide('banni') }, 'Retirer et exclure l’auteur') : null));
+        body.append(panel);
+      }
+    };
+    load().catch(error => { body.textContent = error.message; });
+  }
 
   function discoverApplication(compact = false) {
     return h('a', { class:'btn btn-ghost pv-discover-app', href:discoveryPDF, target:'_blank', rel:'noopener',
@@ -174,12 +248,16 @@
         hasPass ? button('Voir mon bilan', personal, true) : null,
         hasPass ? button('Continuer mon parcours guidé', () => PV.screens.roadmapStart()) : null,
         PV.online.premium() ? button('Mes parcours thématiques', () => PV.screens.chooseLearningCollection()) : null,
-        button('Découvrir l’offre 18 mois', discovery),
-        button('Se déconnecter', action(root, PV.online.signout, show)), button('Accueil', () => PV.router.go('/focus'))));
-      api('access_manager').then(result=>{
-        if(root.isConnected && PV.online.account?.id===identity.id && result.canIssue) {
-          root.firstElementChild.append(button('Préparer un lien d’accès de 18 mois',issueAccess,true));
-        }
+        isIOS() ? null : button('Découvrir l’offre 18 mois', discovery),
+        button('Se déconnecter', action(root, PV.online.signout, show)), button('Accueil', () => PV.router.go('/focus')),
+        moderationReady() ? h('button', { type: 'button', class: 'btn btn-quiet pv-delete-account', onclick: () => deleteAccount(show) },
+          icon('trash'), 'Supprimer mon compte') : null));
+      api('access_manager').then(async result=>{
+        if(!root.isConnected || PV.online.account?.id!==identity.id || !result.canIssue) return;
+        if(!isIOS()) root.firstElementChild.append(button('Préparer un lien d’accès de 18 mois',issueAccess,true));
+        if(!moderationReady()) return;
+        const { reports } = await api('reports_list');
+        if(root.isConnected) root.firstElementChild.append(button('Signalements à traiter' + (reports.length ? ' (' + reports.length + ')' : ''), moderation, reports.length > 0));
       }).catch(()=>{});
     };
     show();
@@ -216,7 +294,7 @@
         for (const item of items) {
           list.append(h('button', { class: 'row pv-online-row', type: 'button', onclick: () => PV.router.go('/lien/' + item.id) },
             h('span', { class: 'grow' }, h('strong', null, item.title), h('small', null, kindNames[item.kind] + (item.kind === 'gift' ? item.total ? ' · Activé' : ' · À recevoir' : ''))), icon('chevron')));
-          if (item.thanks) list.append(h('p', { class: 'small' }, 'Remerciement · ' + item.thanks));
+          if (item.thanks) list.append(h('p', { class: 'small' }, 'Remerciement · ' + item.thanks, ' ', reportButton(item.id, ['thanks'])));
         }
       } catch (error) { list.lastChild.textContent = error.message; }
     };
@@ -261,10 +339,10 @@
     const body=h('div',{class:'pv-online-form'},
       h('p',null,'Lis la Bible Louis Segond 1910, reprends au dernier verset, programme tes lectures et retrouve tes passages à méditer ou mémoriser.'),
       h('a',{class:'btn btn-ghost',href:'assets/guides/c-est-quoi-pro-versets-plus.pdf',target:'_blank',rel:'noopener noreferrer'},'Découvrir toute l’application'),
-      h('details',null,h('summary',null,'Découvrir les offres'),
+      isIOS() ? null : h('details',null,h('summary',null,'Découvrir les offres'),
         h('p',null,'Classique · lecture, entraînement et suivi personnel.'),
         h('p',null,'Premium · bilans avancés, parcours thématiques et synchronisation des annotations.')),
-      h('section',{class:'panel pv-online-form'},h('h3',null,'Accès de 18 mois · 2 000 FCFA'),
+      isIOS() ? null : h('section',{class:'panel pv-online-form'},h('h3',null,'Accès de 18 mois · 2 000 FCFA'),
         h('p',null,'Contacte le gestionnaire sur WhatsApp au +237 699 742 342. Le paiement se fait hors de l’application et le gestionnaire t’envoie ensuite ton lien d’accès.'),
         h('a',{class:'btn btn-primary',href:'https://wa.me/237699742342?text='+encodeURIComponent('Bonjour, je voudrais l’accès Pro Versets+ de 18 mois à 2 000 FCFA.'),
           target:'_blank',rel:'noopener noreferrer'},'Contacter sur WhatsApp')));
@@ -278,7 +356,7 @@
       h('button',{type:'submit',class:'btn btn-primary'},'Créer le lien d’accès'));
     const entry=PV.modal.open({title:'Accès de 18 mois',body:form});
     form.addEventListener('submit',action(form,()=>api('access_issue',{pseudo:pseudo.value.trim(),tier:tier.value}),result=>{
-      const link=location.origin+location.pathname+'#/pass/'+result.token;
+      const link=PV.util.publicOrigin()+location.pathname+'#/pass/'+result.token;
       const output=h('div',{class:'pv-online-form'},h('p',null,'Lien réservé à '+pseudo.value.trim()+'.'),
         h('input',{class:'input',readOnly:true,value:link,'aria-label':'Lien à transmettre',onfocus:event=>event.target.select()}),
         button('Copier le lien',()=>copy(link,'Lien copié.'),true));
@@ -320,7 +398,8 @@
     const url = linkFor(link.id);
     const host = link.kind === 'challenge' ? challengeHost(link) : null;
     const brief = link.kind === 'quote' ? link.data.text : host ? dateTime(link.start) + ' · ' + link.capacity + ' places · Organisé par ' + host.organizer
-      : link.kind === 'gift' ? (link.data.offer === 'premium' ? '30 jours · valeur de référence 5 000 F CFA' : '24 h · valeur de référence 200 F CFA') + ' · Offert'
+      : link.kind === 'gift' ? (link.data.offer === 'premium' ? (isIOS() ? '30 jours de Premium' : '30 jours · valeur de référence 5 000 F CFA')
+        : (isIOS() ? '24 h de Classique' : '24 h · valeur de référence 200 F CFA')) + ' · Offert'
       : link.capacity + ' places · Invité par ' + link.owner;
     const size = h('select', { class: 'select', 'aria-label': 'Format de la carte' },
       h('option', { value: 'square' }, 'Carré'), h('option', { value: 'portrait' }, 'Vertical 9:16'));
@@ -398,7 +477,8 @@
         const host=link.kind==='challenge'?challengeHost(link):null;
         const details = h('section', { class: 'panel gold-edge pv-online-form' }, h('h2', null, link.title),
           h('p', null, host?'Organisé par '+host.organizer:'Partagé par '+link.owner),
-          (host?.message ?? link.message) ? h('p', {class:'pv-invitation-message'}, host?.message ?? link.message) : null);
+          (host?.message ?? link.message) ? h('p', {class:'pv-invitation-message'}, host?.message ?? link.message) : null,
+          link.mine ? null : reportButton(link.id, (host?.message ?? link.message) ? ['message', 'title'] : ['title']));
         root.append(details);
         if (link.kind === 'quote') {
           if (link.closed) { details.append(h('p', null, 'Cette citation a été retirée.')); return; }
@@ -483,6 +563,7 @@
       PV.util.clear(board);
       if (!link.mine) {
         board.append(h('h2', null, 'Mon objectif'), h('p', null, data.goal || 'Le responsable pourra vous proposer un objectif.'),
+          data.goal ? reportButton(link.id, ['goal']) : null,
           h('h3', null, 'Mon suivi sur 30 jours'),
           h('p', null, `${data.stats.sessions} séance(s) · ${data.stats.practiced} passage(s) travaillé(s) · ${data.stats.mastered} maîtrisé(s)`),
           button('Quitter le groupe', () => {
@@ -649,7 +730,7 @@
       status.append(h('div',{class:'pv-lobby-wordmark'},'PRO VERSETS',h('b',null,'+')),
         h('h2',null,'Salle d’attente'),title,date,timer,places,bar,
         h('div',{class:'pv-online-actions pv-lobby-actions'},book,availability,share,manage),
-        localNotice,organizer,message,challengeResources(true));
+        localNotice,organizer,message,link.mine ? null : reportButton(id, ['message', 'title']),challengeResources(true));
       return { date,title,organizer,message,parts,places,bar,fill,availability,notice:localNotice,reserve:book,share,manage };
     }
 

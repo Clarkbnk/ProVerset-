@@ -1,7 +1,8 @@
 /* Comptes, invitations et lecture synchronisée. */
 (function (PV) {
   'use strict';
-  const endpoint = 'https://jdqresncfotjhupvpiud.supabase.co/functions/v1/proversets';
+  // L'application mobile fournit son backend (serveur auto-hébergé) ; le site garde Supabase jusqu'à la migration.
+  const endpoint = window.PV_NATIVE?.apiEndpoint || 'https://jdqresncfotjhupvpiud.supabase.co/functions/v1/proversets';
   const key = 'pv.online.account';
   let account = null;
   try { account = JSON.parse(localStorage.getItem(key)); } catch {}
@@ -98,6 +99,12 @@
 
   PV.online = { api, authenticate, refresh, premium, boot, activity, flushActivity,
     get account() { return account; },
-    async signout() { await api('signout'); setAccount(null); }
+    async signout() { await api('signout'); setAccount(null); },
+    async deleteAccount(password) {
+      const id = account?.id;
+      await api('delete_account', { password });
+      try { if (id) localStorage.removeItem(pendingKey(id)); } catch {}
+      setAccount(null);
+    }
   };
 })(window.PV);

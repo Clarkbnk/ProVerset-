@@ -375,12 +375,31 @@
     );
   }
 
+  /**
+   * Bouton retour commun à toutes les pages autres que l'accueil (même forme que celui de l'espace Bible).
+   * Onglet principal → accueil ; sous-page → page précédente, à défaut son onglet.
+   */
+  function goBack() {
+    const path = PV.router.path;
+    const tabs = (PV.app?.TABS || []).map((t) => t.path);
+    if (tabs.includes(path)) { PV.router.go('/focus'); return; }
+    const root = '/' + (path.split('/')[1] || 'focus');
+    PV.router.back(tabs.includes(root) ? root : '/focus');
+  }
+
+  function backButton(onClick) {
+    if (PV.router.path === '/focus' && !onClick) return null;
+    return h('button', { type: 'button', class: 'pv-back-btn', 'aria-label': 'Retour',
+      onclick: onClick || goBack, html: icon('arrowRight', 'flip') });
+  }
+
   /** En-tête d'arène des quatre fenêtres principales : identité + niveau + série + aide. */
   function rootChrome() {
     const lv = PV.analytics.playerLevel();
     const st = PV.analytics.streak();
     const tour = (PV.guide && PV.guide.currentTour) ? PV.guide.currentTour() : 'bienvenue';
     return h('div', { class: 'root-chrome' },
+      backButton(),
       h('button', {
         class: 'rc-avatar-btn', 'aria-label': 'Profil',
         onclick: () => PV.screens.transverse.profil()
@@ -451,7 +470,7 @@
   PV.ui = {
     badge, deltaEl, kpiValue, ring, chart, barLine, empty, toast, appendPages, celebrate, gameSound, stopGameSound, typeText, motionReduced, passageRow, statChip,
     scoreColor, activityLabel, fmtDuration, fmtDate, pct,
-    lockup, avatar, wave, laurel, hexPlate, LOGO_MARK, rootChrome, actionSheet, learningActions, passageText, sourceSheet,
+    lockup, avatar, wave, laurel, hexPlate, LOGO_MARK, rootChrome, backButton, goBack, actionSheet, learningActions, passageText, sourceSheet,
     verseWithExtract, levelTag
   };
 })(window.PV = window.PV || {});
