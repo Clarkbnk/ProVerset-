@@ -85,8 +85,7 @@
             latest ? tag(pct(latest.done,latest.total)+' %') : null),
           latest ? bar(latest.done,latest.total,'Chapitres terminés dans ce livre') : null,
           location ? h('p',null,'Dernier verset · ' + bookName(location.book) + ' ' + location.chapter + ':' + location.verse) : null,
-          h('div',{class:'bible-actions'},action(location ? 'Reprendre la lecture' : 'Ouvrir la Bible',() => PV.bible.open({resume:true}), 'play',true),
-            location ? action('Ouvrir la Bible',() => PV.bible.open(),'book') : null))),
+          h('div',{class:'bible-actions'},action(location ? 'Reprendre la lecture' : 'Ouvrir la Bible',() => PV.bible.open(), 'play',true)))),
       h('div',{class:'bible-tiles'},tile('Lire un passage','book',() => PV.bibleSearch.open()),
         tile('Prendre un engagement','target',() => PV.biblePrograms.edit()),
         tile('Mes passages','book',() => showPassages('reread')),tile('Méditation','edit',() => showPassages('meditate'))),
@@ -99,7 +98,7 @@
       repeated>=2 ? card(h('h2',null,'Un passage à retenir ?'),
         h('p',null,'Tu as déjà lu ce chapitre plusieurs fois. Tu peux choisir un verset à mémoriser.'),
         action('Revoir le passage',()=>PV.bible.open({resume:true}),'book')) : null,
-      h('div',{class:'bible-tiles'},tile('Livres de la Bible','book',() => PV.bible.open()),
+      h('div',{class:'bible-tiles'},tile('Livres de la Bible','book',() => PV.bible.open({catalogue:true})),
         tile('Suivi et statistiques','chart',() => go('progress')),
         tile('Passages à mémoriser','target',() => showPassages('pending')),
         tile('Plans et rappels','bell',() => go('agenda')))

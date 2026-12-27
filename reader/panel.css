@@ -14,14 +14,19 @@ body:has(.bible-catalogue) { min-height:100svh; background:radial-gradient(ellip
 .bible-catalogue-search span::after { content:''; position:absolute; top:100%; left:100%; width:7px; height:2px; border-radius:1px; background:#ffe19a; transform-origin:left; transform:rotate(46deg); }
 .book-reader .book-top { padding-inline:clamp(14px,4vw,24px); }
 .book-reader .book-top button { min-width:44px; touch-action:manipulation; }
-.book-reader .bible-verse-number { cursor:pointer; touch-action:manipulation; }
+.book-reader .book-page .bible-verse-number { cursor:pointer; touch-action:pan-y; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
 .book-reader .bible-verse-number:focus-visible { outline:2px solid #a77013; outline-offset:3px; }
 :is(.book-theme-night,.book-theme-black) .bible-verse-number:focus-visible { outline-color:#ffdf8a; }
 [data-bible-state=pending] { background:#f5ca4650; box-shadow:-4px 0 #b88a19; }
 [data-bible-state=pending] > .bible-verse-number { text-decoration:underline 2px #b88a19; text-underline-offset:.16em; }
 [data-bible-state=weak], [data-bible-state=acquired] { background:#ed9a4f55; box-shadow:-3px 0 #bc5c14; }
 [data-bible-state=mastered] { background:#56ba7a48; box-shadow:-3px 0 #279860; }
-[data-bible-shared=true] { text-decoration:underline 2px #c09734; text-underline-offset:.18em; }
+[data-bible-shared=true], [data-bible-range] { background-image:linear-gradient(#f2bd4545,#f2bd4545); }
+[data-bible-range=anchor] > .bible-verse-number { outline:2px solid #c09734; outline-offset:2px; border-radius:3px; }
+.bible-verse-range { position:fixed; z-index:110; bottom:calc(52px + env(safe-area-inset-bottom,0px)); left:50%; transform:translateX(-50%);
+  display:flex; align-items:center; gap:8px; width:max-content; max-width:calc(100% - 22px); padding:4px 6px 4px 12px; color:#fff4df;
+  background:#112946; border:1px solid #c09734; border-radius:10px; font:14px/1.3 Arial,sans-serif; pointer-events:none; }
+.bible-verse-range button { min-height:42px; padding:6px 10px; color:#fff4df; background:#203e60; border:0; border-radius:6px; pointer-events:auto; }
 .selection-colors .blue { background:#77cafa; }
 .selection-colors .purple { background:#bba2f3; }
 .book-highlight.blue { background:#77cafa80; }

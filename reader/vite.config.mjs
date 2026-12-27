@@ -11,7 +11,13 @@ export default {
     name: 'proversets-reader-actions',
     enforce: 'pre',
     transform(code, id) {
-      if (!id.replaceAll('\\', '/').endsWith('/module/app/book-reader.tsx')) return;
+      const file=id.replaceAll('\\', '/');
+      if (file.endsWith('/module/app/reader-selection.tsx')) {
+        const targets="closest('button,a,input,select,textarea')";
+        if (!code.includes(targets)) throw Error('Vérifier les cibles ignorées par la sélection de texte JYO.');
+        return code.replace(targets,"closest('button,a,input,select,textarea,[data-verse-number]')");
+      }
+      if (!file.endsWith('/module/app/book-reader.tsx')) return;
       const changes = [
         ['onShare?:(text:string)=>void', 'onShare?:(text:string, segments:Row[])=>void'],
         ['onShare(selection.text);smart.clear();hide()', 'onShare(selection.text,selection.segments);smart.clear();hide()'],

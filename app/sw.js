@@ -2,7 +2,7 @@
    Stratégie : précache de la coque applicative, puis cache-first pour les
    ressources locales et network-first pour la navigation (mise à jour douce). */
 
-const VERSION = 'pv-v2.44.2b';
+const VERSION = 'pv-v2.44.4';
 const SHELL = [
   './',
   './index.html',
@@ -24,7 +24,7 @@ const SHELL = [
   './assets/css/branding.css',
   './assets/css/studio-realism.css',
   './assets/css/bible-hub.css',
-  './assets/css/passage-sheet.css',
+  './assets/css/passage-sheet.css?v=2.44.3',
   './assets/css/vivant.css?v=2.43.0',
   './assets/css/studio-v2.css',
   './assets/css/quiz-v2.css?v=2.43.3',
@@ -54,9 +54,10 @@ const SHELL = [
   './assets/branding/jeu-192.png',
   './assets/branding/jeu-512.png',
   './assets/reader/index.html',
-  './assets/reader/assets/index-CCWhYw4C.js',
-  './assets/reader/assets/index-DkrSVbMy.css',
+  './assets/reader/assets/index-B0aFIiDk.js',
+  './assets/reader/assets/index-C5f5xE9_.css',
   './assets/reader/bible/index.json',
+  './assets/reader/bible/1.json',
   './assets/img/relief/etoile.svg',
   './assets/img/relief/coffre.svg',
   './assets/img/relief/tribu-eau.svg',
@@ -113,7 +114,7 @@ const SHELL = [
   './assets/js/core/experience.js?v=2.43.2',
   './assets/js/core/game-studio.js?v=2.43.2',
   './assets/js/core/game-coach.js?v=2.43.2',
-  './assets/js/core/bible.js',
+  './assets/js/core/bible.js?v=2.44.4',
   './assets/js/core/bible-library.js',
   './assets/js/core/study.js',
   './assets/js/core/study-plans.js',
@@ -133,10 +134,10 @@ const SHELL = [
   './assets/js/screens/opening-scene.js',
   './assets/js/screens/focus.js',
   './assets/js/screens/social.js?v=2.44.2',
-  './assets/js/screens/bible-hub.js?v=2.44.2',
-  './assets/js/screens/bible-search.js',
+  './assets/js/screens/bible-hub.js?v=2.44.4',
+  './assets/js/screens/bible-search.js?v=2.44.4',
   './assets/js/screens/bible-programs.js?v=2.44.2',
-  './assets/js/screens/passage-sheet.js',
+  './assets/js/screens/passage-sheet.js?v=2.44.3',
   './assets/js/screens/avancer.js',
   './assets/js/screens/training.js',
   './assets/js/screens/seance.js?v=2.43.2',
@@ -182,8 +183,9 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== location.origin) return;
 
   if (req.mode === 'navigate' && !url.pathname.endsWith('.pdf')) {
+    const page = url.pathname.endsWith('/assets/reader/index.html') ? './assets/reader/index.html' : './index.html';
     event.respondWith(
-      fetch(req).catch(() => caches.match('./index.html'))
+      fetch(req).catch(() => caches.match(page))
     );
     return;
   }

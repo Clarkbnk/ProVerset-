@@ -35,8 +35,13 @@
 .passage-preview-wrap .sheet-head { padding:9px 14px; }
 .passage-edition { color:#a8c1e3; margin-top:4px; }
 .passage-preview-content { padding:7px 0 0; }
-.passage-preview-content .passage-preview-quote { margin:0; padding:12px 14px; border-left:3px solid #eac679;
+.passage-preview-content .passage-preview-quote { position:relative; margin:0; padding:12px 14px; border-left:3px solid #eac679;
   color:#fff4dd; font:600 clamp(1rem,4.7vw,1.25rem)/1.42 Georgia,serif; }
+/* L’ancien aperçu fixe la hauteur visible, même si le passage intégral est plus long. */
+.passage-preview-quote::before { content:attr(data-preview-size); display:block; visibility:hidden; }
+.passage-preview-scroll { position:absolute; inset:12px 14px; overflow-y:auto; overflow-wrap:anywhere;
+  overscroll-behavior:contain; touch-action:pan-y; scrollbar-width:none; }
+.passage-preview-scroll::-webkit-scrollbar { display:none; }
 .passage-preview-content > button { width:100%; }
 .passage-preview-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
 .passage-preview-actions .passage-button { min-width:0; padding-inline:4px; gap:3px; font-size:clamp(.67rem,3.5vw,.96rem); }

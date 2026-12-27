@@ -83,8 +83,7 @@
         add.disabled=!selected.size;
         add.textContent=selected.size?'Ajouter '+selected.size+' passage(s)':actionLabel;
       }
-      else if(onRead) { PV.modal.close(entry);onRead(value); }
-      else PV.bibleHub.passageSheet(value);
+      else { PV.modal.close(entry); (onRead || PV.bible.open)(value); }
     }
 
     function previewText(text, highlight) {
@@ -101,7 +100,7 @@
       const text=summary||value.excerpt||value.text;
       const content=[h('strong',null,value.ref),text?h('span',null,previewText(text,highlight)):null,
         state?h('small',null,S.STATES[state]):null];
-      if(onRead && !multiple && !onSelect) return h('article',{class:'bible-result bible-reader-result'},content,
+      if(!multiple && !onSelect) return h('article',{class:'bible-result bible-reader-result'},content,
         h('div',{class:'bible-actions'},PV.bibleHub.action('Lire dans la Bible',()=>select(value),'book',true),
           PV.bibleHub.action('Voir la fiche',()=>PV.bibleHub.passageSheet(value),'list')));
       return h('button',{type:'button',class:'bible-result',onclick:()=>select(value),
@@ -229,7 +228,6 @@
         openHere(number);
       }
       function openHere(end) {
-        if (step==='chapter' && !onSelect && !onRead) {PV.modal.closeAll();PV.bible.open({book:book.id,chapter:1});return;}
         const count=PV.versification[book.id-1][(chapter || 1)-1];
         PV.modal.close(dialog);
         show({ book,chapter:chapter||1,start:step==='end'?start:1,end:end||(step==='end'?start:count),chapterOnly:step!=='end' });

@@ -29,6 +29,8 @@
     let detail = '';
     let justAdded = false;
     const position = { essential:0, follow:0 };
+    let previewText;
+    let fullText = '';
     let preserve;
     const entry = PV.modal.open({title:preview?value.ref:'Fiche du passage',className:'passage-sheet-wrap',body,footer,focus:false,
       onClose:() => { unsubscribe(); PV.voice.stopSpeaking(); }});
@@ -43,6 +45,13 @@
       }
     });
     draw();
+    if (preview) {
+      PV.library.passage(address).then(passage => {
+        if (!entry.element.isConnected) return;
+        fullText = passage.text;
+        if (previewText) previewText.textContent = fullText;
+      }).catch(() => {});
+    }
 
     function model() {
       const row = S.stored(key);
@@ -309,8 +318,11 @@
       const memorizedLabel=(S.STATES[m.row?.status]||'À mémoriser')+' ✓';
       const containing=!memorized&&m.related.find(link=>link.relation==='Inclus dans'&&link.item.status);
       const meditate=()=>PV.bibleHub.meditation(passage);
+      const corpusText=m.id && PV.store.getPassage(m.id)?.text;
+      previewText=h('div',{class:'passage-preview-scroll',tabindex:0,role:'region','aria-label':'Texte du passage',
+        onscroll:event=>{ position.previewText=event.currentTarget.scrollTop; }},fullText||corpusText||value.text||passage.text||'');
       return h('div',{class:'passage-content passage-preview-content'},
-        h('blockquote',{class:'passage-preview-quote'},short),
+        h('blockquote',{class:'passage-preview-quote','data-preview-size':short},previewText),
         containing?h('p',{class:'small'},'Inclus dans '+containing.item.ref+' · '+S.STATES[containing.item.status]):null,
         PV.voice.readButton(passage.text),
         h('div',{class:'passage-preview-actions'},
@@ -333,6 +345,7 @@
       PV.util.clear(footer);
       if (preview) {
         PV.util.clear(body).append(simple(m));
+        previewText.scrollTop=position.previewText||0;
         foot.hidden=false;
         footer.append(btn('Ouvrir dans la Bible',()=>read(m.passage),'book',true));
         return;

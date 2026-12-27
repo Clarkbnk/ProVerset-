@@ -4,24 +4,31 @@
   const { h } = PV.util;
   let active;
 
+  function destination(value) {
+    if (value.catalogue) return { method:'catalogue' };
+    if (!(value.bookIndex || value.book)) return { method:'read' };
+    const target = PV.study.address(value);
+    if (!target) return null;
+    const passage = !value.chapterOnly && (value.start || value.verse || value.end);
+    return { method:'navigate', book:target.book, chapter:target.chapter, verse:target.start,
+      end:passage ? target.end : undefined };
+  }
+
   function open(address = {}) {
     if (active?.dialog.open) {
       active.navigate(address);
       return;
     }
+    const target = destination(address);
+    if (!target) { PV.ui.toast('Cette référence biblique est indisponible.'); return; }
     const params = new URLSearchParams();
-    const book = Number(address.bookIndex || address.book);
-    if (book > 0 && book <= 66) {
-      params.set('b', book);
-      params.set('c', Number(address.chapter) || 1);
-      params.set('v', Number(address.start || address.verse) || 1);
-      if (Number(address.end) >= Number(address.start || address.verse || 1)) params.set('e', Number(address.end));
-    } else {
-      const identity = PV.online.account?.id;
-      const key = 'pv.bible.' + (identity ? identity + '.' : '') + 'location';
-      let reading = false;
-      try { reading = address.resume && !!localStorage.getItem(key); } catch {}
-      if (!reading) params.set('open', 'catalogue');
+    params.set('v-build','2.44.4');
+    if (target.method === 'catalogue') params.set('open','catalogue');
+    if (target.method === 'navigate') {
+      params.set('b',target.book);
+      params.set('c',target.chapter);
+      params.set('v',target.verse);
+      if (target.end !== undefined) params.set('e',target.end);
     }
     if (PV.online.account) params.set('profile', PV.online.account.id);
     const frame = h('iframe', { title: 'Lecteur de la Bible Louis Segond 1910', src: 'assets/reader/index.html?' + params });
@@ -34,6 +41,8 @@
     const dialog = h('dialog', { class: 'pv-bible-dialog', 'aria-label': 'Lire dans la Bible' }, frame,preview,sheets);
     let recentChapter = '';
     let closing = false;
+    let ready = false;
+    let pending;
     function send(bible,data={}) {
       if(dialog.open) frame.contentWindow.postMessage({bible,...data},location.origin);
     }
@@ -41,11 +50,11 @@
       for(const entry of PV.modal.stack.slice().reverse()) if(sheets.contains(entry.element)) PV.modal.close(entry,true);
     }
     function navigate(value) {
-      const target=PV.study.address(value);
-      if(!target)return;
+      const next=destination(value);
+      if (!next) { PV.ui.toast('Cette référence biblique est indisponible.'); return; }
       clearSheets();
-      send('navigate',{book:target.book,chapter:target.chapter,verse:target.start,
-        end:value.chapterOnly?undefined:target.end});
+      if (ready) send(next.method,next);
+      else pending=next;
       frame.focus({preventScroll:true});
     }
     active={dialog,navigate};
@@ -69,6 +78,12 @@
     const message = async event => {
       if (event.origin !== location.origin || event.source !== frame.contentWindow || !event.data?.bible) return;
       const data = event.data;
+      if (data.bible === 'ready') {
+        ready=true;
+        if (pending) send(pending.method,pending);
+        pending=null;
+        return;
+      }
       if (data.bible === 'close') closeReader();
       if (data.bible === 'search' && !closing && !frame.inert) {
         PV.bibleSearch.open({onRead:navigate});
