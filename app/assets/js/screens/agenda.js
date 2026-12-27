@@ -264,7 +264,8 @@
   }
   function shortcut(from) {
     const report=from==='progression';
-    const list=from==='focus'?[...A.sessions(A.today(),addDays(A.today(),1)),...A.objectives(A.today(),addDays(A.today(),1))]:[];
+    const today=A.today(), tomorrow=addDays(today,1);
+    const list=from==='focus'||from==='avancer'?[...A.sessions(today,tomorrow),...A.objectives(today,tomorrow)]:[];
     return btn('hub-action',()=>PV.router.go('/bible/agenda?from='+from+(report?'&vue=bilan':'')),
       icon(report?'chart':'calendar'),h('strong',null,report?'Bilan de mes engagements':'Mon calendrier'+
         (list.length?' · '+count(list)+'/'+list.length+' aujourd’hui':'')),more());

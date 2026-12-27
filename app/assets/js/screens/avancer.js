@@ -15,7 +15,7 @@
     const weak = PV.mastery.weakPassages();
     const due = PV.store.dueReviews();
 
-    const wrap = h('div', { class:'hub-card-stack' });
+    const wrap = h('div', { class:'hub-card-stack', style:{gridTemplateColumns:'minmax(0, 1fr)'} });
     wrap.appendChild(PV.ui.rootChrome());
     wrap.appendChild(h('header', { class: 'study-banner study-banner-wide' },
       h('h1', null, icon('book'), 'Avancer'),
@@ -116,12 +116,11 @@
         h('span', { class: 'badge plain duo-action' }, icon('arrowRight'), 'Parcourir')
       )
     );
-    wrap.insertBefore(topDuo,engagementNode);
+    engagementNode.before(topDuo, PV.agendaView.shortcut('avancer'));
 
     const lastTest=PV.store.sessions.filter(item=>item.studyTest).sort((a,b)=>b.at-a.at)[0];
 
     wrap.appendChild(h('div', { class: 'hub-secondary' },
-      PV.agendaView.shortcut('avancer'),
       h('button', { class: 'hub-action', type: 'button', onclick: () => PV.bibleHub.enter('/avancer') },
         icon('book'), h('strong', null, 'Lire la Bible'), icon('chevron')),
       h('button', { class: 'hub-action', type: 'button', 'aria-haspopup': 'dialog', onclick: () =>
