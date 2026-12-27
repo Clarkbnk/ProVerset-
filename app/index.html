@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="assets/css/journey.css?v=2.43.0">
   <link rel="stylesheet" href="assets/css/online.css">
   <link rel="stylesheet" href="assets/css/experience.css?v=2.43.3">
-  <link rel="stylesheet" href="assets/css/branding.css">
+  <link rel="stylesheet" href="assets/css/branding.css?v=2.47.0">
   <link rel="stylesheet" href="assets/css/studio-realism.css">
   <link rel="stylesheet" href="assets/css/bible-hub.css">
   <link rel="stylesheet" href="assets/css/agenda.css?v=2.45.1">
@@ -40,8 +40,8 @@
 </head>
 <body>
   <div class="pv-splash" id="pv-splash" role="status" aria-label="Ouverture de Pro Versets+">
-    <img class="pv-brand-logo" src="assets/branding/logo.webp" alt="Pro Versets+">
-    <div class="pv-splash-progress" aria-hidden="true"></div>
+    <img src="assets/branding/ouverture.jpg" fetchpriority="high" alt="Pro Versets+">
+    <canvas aria-hidden="true" width="720" height="1280" hidden></canvas>
     <div class="pv-start-error" hidden><p>L’ouverture prend plus de temps que prévu.</p><a class="btn btn-ghost" href="./">Réessayer</a></div>
   </div>
   <div class="shell">
@@ -57,6 +57,7 @@
   <noscript><p class="noscript">PRO VERSETS+ nécessite JavaScript pour fonctionner.</p></noscript>
   <script>setTimeout(function () { const splash = document.getElementById('pv-splash'); if (splash && !splash.classList.contains('pv-ready')) splash.querySelector('.pv-start-error').hidden = false; }, 12000);</script>
 
+  <script src="assets/js/opening.js?v=2.47.1"></script>
   <script src="assets/js/core/util.js"></script>
   <script src="assets/js/core/store.js"></script>
   <script src="assets/js/core/ui.js"></script>
@@ -108,7 +109,7 @@
   <script src="assets/js/data/kids-deck.js?v=2.44.2"></script>
   <script src="assets/js/engine/kids.js?v=2.44.2"></script>
   <script src="assets/js/screens/kids.js?v=2.44.2"></script>
-  <script src="assets/js/app.js?v=2.45.1"></script>
+  <script src="assets/js/app.js?v=2.47.0"></script>
 </body>
 </html>
 

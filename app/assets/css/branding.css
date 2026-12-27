@@ -4,15 +4,11 @@
 .lockup.small .pv-lockup-image { width:clamp(66px,20vw,106px); max-height:52px; }
 .pv-start-error { position:absolute; bottom:7%; margin-inline:18px; color:#fff; text-align:center; pointer-events:auto; }
 .pv-start-error[hidden] { display:none; }
-.pv-splash { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; overflow:hidden; pointer-events:none; background:radial-gradient(ellipse at 50% 46%,#cceaff 0%,#2a8ac5 18%,#103d72 39%,#071d42 76%); }
-.pv-splash::before,.pv-splash::after { content:""; position:absolute; width:145vw; height:39vh; border-radius:50%; border-bottom:2px solid #458fe0; box-shadow:0 12px 35px #1175df6b; transform:rotate(-26deg); }
-.pv-splash::before { top:-29vh; left:-61vw; }.pv-splash::after { bottom:-24vh; right:-59vw; transform:rotate(155deg); }
-.pv-splash .pv-brand-logo { width:min(73vw,360px); animation:pv-brand-in 600ms ease-out both; }
-.pv-splash-progress { position:absolute; bottom:16%; width:min(52vw,290px); height:8px; border:1px solid #74a9dc; border-radius:99px; overflow:hidden; background:#0a274d; }
-.pv-splash-progress::after { content:""; display:block; width:34%; height:100%; border-radius:inherit; background:linear-gradient(90deg,#c3861f,#ffe99a); animation:pv-loading 1.2s ease-in-out infinite alternate; }
-@keyframes pv-loading { from{transform:translateX(-12%)} to{transform:translateX(202%)} }
-@keyframes pv-brand-in { from{opacity:.55;transform:scale(.96)} to{opacity:1;transform:scale(1)} }
-.pv-splash.pv-ready { pointer-events:none; }
+.pv-splash { position:fixed; inset:0; z-index:10000; display:grid; place-items:center; overflow:hidden; background:radial-gradient(ellipse,#063878,#001132 85%); }
+.pv-splash :is(img,canvas) { position:absolute; width:min(100%,62vh); width:min(100%,62dvh); height:100%; }
+.pv-splash img { object-fit:cover; }
+.pv-splash [hidden] { display:none; }
+.pv-splash.pv-ready { cursor:pointer; }
 .focus-home { display:grid; gap:10px; }
 .focus-brand { display:grid; grid-template-columns:40px minmax(0,1fr) auto; align-items:center; gap:7px; min-height:104px; padding:8px 6px; border-radius:18px;
   background:radial-gradient(ellipse at 48% 38%,#f5f4dfdc 0%,#9bdafaad 23%,transparent 60%),url('../img/livre/horizon.webp') center bottom / cover no-repeat; }
@@ -231,5 +227,5 @@ html[data-motion="reduced"] .pv-lobby-fill { transition:none; }
 .view :is(.study-banner,.progression-hero,.challenge-entry,.hub-action), .sheet .sheet-head { box-shadow:inset 0 1px 1px #b8deff54,0 4px 11px #0310288c; }
 .view :is(.study-banner,.challenge-entry,.hub-action) { border-color:#4f81ae; }
 .view .btn-ghost,.sheet .btn-ghost { box-shadow:inset 0 1px 2px #add9ff4a,0 2px 5px #02112f76; }
-@media (prefers-reduced-motion:reduce) { .pv-splash .pv-brand-logo,.pv-loading-ring::before,.pv-splash-progress::after { animation:none; } }
-html[data-motion="reduced"] :is(.pv-splash .pv-brand-logo,.pv-loading-ring::before,.pv-splash-progress::after) { animation:none; }
+@media (prefers-reduced-motion:reduce) { .pv-loading-ring::before { animation:none; } }
+html[data-motion="reduced"] .pv-loading-ring::before { animation:none; }

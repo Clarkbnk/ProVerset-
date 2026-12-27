@@ -2,7 +2,7 @@
    Stratégie : précache de la coque applicative, puis cache-first pour les
    ressources locales et network-first pour la navigation (mise à jour douce). */
 
-const VERSION = 'pv-v2.46.0';
+const VERSION = 'pv-v2.47.1';
 const SHELL = [
   './',
   './index.html',
@@ -21,7 +21,9 @@ const SHELL = [
   './assets/css/journey.css?v=2.43.0',
   './assets/css/online.css',
   './assets/css/experience.css?v=2.43.3',
-  './assets/css/branding.css',
+  './assets/css/branding.css?v=2.47.0',
+  './assets/branding/ouverture.jpg',
+  './assets/js/opening.js?v=2.47.1',
   './assets/css/studio-realism.css',
   './assets/css/bible-hub.css',
   './assets/css/agenda.css?v=2.45.1',
@@ -163,7 +165,7 @@ const SHELL = [
   './assets/js/data/kids-deck.js?v=2.44.2',
   './assets/js/engine/kids.js?v=2.44.2',
   './assets/js/screens/kids.js?v=2.44.2',
-  './assets/js/app.js?v=2.45.1',
+  './assets/js/app.js?v=2.47.0',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png'
 ];

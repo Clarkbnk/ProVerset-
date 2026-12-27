@@ -234,8 +234,8 @@
     const splash = document.getElementById('pv-splash');
     if (splash) {
       splash.classList.add('pv-ready');
-      if (PV.ui.motionReduced() || !splash.animate) splash.remove();
-      else splash.animate([{opacity:1}, {opacity:0}], {duration:180, fill:'forwards'}).finished.then(() => splash.remove(), () => splash.remove());
+      if (window.PVOpening?.finish) window.PVOpening.finish(PV.ui.motionReduced());
+      else splash.remove();
     }
 
     // Démonstration explicite : #/focus?demo=1 charge un jeu de données identifié comme tel.
