@@ -205,6 +205,7 @@
   }
 
   function showAuth(root, finish, formMode = 'signin') {
+    if(!isIOS())return PV.identity.login(root,finish,{embed:true,cancel:()=>root.closest('.sheet')?PV.modal.close():PV.router.go('/focus')});
     PV.util.clear(root);
     const signup = formMode === 'signup';
     const recover = formMode === 'recover';
@@ -236,6 +237,7 @@
   }
 
   function account() {
+    if(!isIOS()&&!PV.online.account)return PV.identity.login(document.getElementById('view'),account);
     const root = layout('Mon compte', '/connexion');
     const show = () => {
       if (!PV.online.account) return showAuth(root, show);
@@ -244,17 +246,20 @@
       const hasPass = Date.parse(identity.classiqueUntil) > Date.now() || PV.online.premium();
       root.append(h('section', { class: 'panel pv-online-form' }, h('h2', null, identity.pseudo),
         Date.parse(identity.classiqueUntil) > Date.now() ? h('p', null, 'Pass Classique · jusqu’au ' + dateTime(identity.classiqueUntil)) : null,
-        Date.parse(identity.premiumUntil) > Date.now() ? h('p', null, 'Pass Premium · jusqu’au ' + dateTime(identity.premiumUntil)) : null,
+        Date.parse(identity.premiumUntil) > Date.now() ? h('p', null, (PV.passes.state().tier ? (PV.passes.state().tier===2?'Pass Pro+':'Pass Pro') : 'Pass Premium')+' · jusqu’au ' + dateTime(identity.premiumUntil)) : null,
         hasPass ? button('Voir mon bilan', personal, true) : null,
         hasPass ? button('Continuer mon parcours guidé', () => PV.screens.roadmapStart()) : null,
         PV.online.premium() ? button('Mes parcours thématiques', () => PV.screens.chooseLearningCollection()) : null,
-        isIOS() ? null : button('Découvrir l’offre 18 mois', discovery),
-        button('Se déconnecter', action(root, PV.online.signout, show)), button('Accueil', () => PV.router.go('/focus')),
+        isIOS() ? null : button('Mon abonnement', () => PV.passes.open(1)),
+        isIOS() ? null : button('Offrir un abonnement',()=>PV.router.go('/cadeaux')),
+        isIOS() ? null : button('Mes cadeaux',()=>PV.router.go('/mes-cadeaux')),
+        ...(!isIOS()?['Google','Apple'].map(provider=>button('Associer '+provider,()=>PV.identity.connect(provider.toLowerCase(),true).catch(e=>PV.ui.toast(e.message)))):[]),
+        button('Se déconnecter', action(root, PV.online.signout, account)), button('Accueil', () => PV.router.go('/focus')),
         moderationReady() ? h('button', { type: 'button', class: 'btn btn-quiet pv-delete-account', onclick: () => deleteAccount(show) },
           icon('trash'), 'Supprimer mon compte') : null));
       api('access_manager').then(async result=>{
         if(!root.isConnected || PV.online.account?.id!==identity.id || !result.canIssue) return;
-        if(!isIOS()) root.firstElementChild.append(button('Préparer un lien d’accès de 18 mois',issueAccess,true));
+        if(!isIOS()) root.firstElementChild.append(button('Vérifier un règlement',issueAccess,true));
         if(!moderationReady()) return;
         const { reports } = await api('reports_list');
         if(root.isConnected) root.firstElementChild.append(button('Signalements à traiter' + (reports.length ? ' (' + reports.length + ')' : ''), moderation, reports.length > 0));
@@ -302,12 +307,14 @@
   }
 
   function create(kind, quote) {
+    if(kind==='gift'&&!isIOS())return PV.router.go('/cadeaux');
     if (!PV.online.account) {
       const root = h('div', { class: 'pv-online' });
       const entry = PV.modal.open({ title: 'Mon compte ProVersets+', body: root });
       showAuth(root, () => { PV.modal.close(entry); create(kind, quote); });
       return;
     }
+    if ((kind==='challenge'||kind==='group') && !PV.passes.allow(kind==='group'?2:1))return;
     if (kind === 'challenge') { programChallenge(); return; }
     const title = h('input', { class: 'input', required: true, maxLength: 100, value: quote?.reference || '', readonly:!!quote?.reference });
     const message = h('textarea', { class: 'input', maxLength: 240, rows: 2 });
@@ -339,29 +346,57 @@
     const body=h('div',{class:'pv-online-form'},
       h('p',null,'Lis la Bible Louis Segond 1910, reprends au dernier verset, programme tes lectures et retrouve tes passages à méditer ou mémoriser.'),
       h('a',{class:'btn btn-ghost',href:'assets/guides/c-est-quoi-pro-versets-plus.pdf',target:'_blank',rel:'noopener noreferrer'},'Découvrir toute l’application'),
-      isIOS() ? null : h('details',null,h('summary',null,'Découvrir les offres'),
-        h('p',null,'Classique · lecture, entraînement et suivi personnel.'),
-        h('p',null,'Premium · bilans avancés, parcours thématiques et synchronisation des annotations.')),
-      isIOS() ? null : h('section',{class:'panel pv-online-form'},h('h3',null,'Accès de 18 mois · 2 000 FCFA'),
-        h('p',null,'Contacte le gestionnaire sur WhatsApp au +237 699 742 342. Le paiement se fait hors de l’application et le gestionnaire t’envoie ensuite ton lien d’accès.'),
-        h('a',{class:'btn btn-primary',href:'https://wa.me/237699742342?text='+encodeURIComponent('Bonjour, je voudrais l’accès Pro Versets+ de 18 mois à 2 000 FCFA.'),
-          target:'_blank',rel:'noopener noreferrer'},'Contacter sur WhatsApp')));
+      isIOS() ? null : button('Découvrir les pass',()=>PV.passes.open(2,1),true));
     PV.modal.open({title:'Découvrir Pro Versets+',className:'bible-sheet',body});
   }
 
-  function issueAccess() {
-    const pseudo=h('input',{class:'input',required:true,minlength:3,maxlength:24,autocomplete:'off'});
-    const tier=h('select',{class:'input'},h('option',{value:'classique'},'Classique'),h('option',{value:'premium'},'Premium'));
-    const form=h('form',{class:'pv-online-form'},field('Pseudo du destinataire',pseudo),field('Type d’accès',tier),
-      h('button',{type:'submit',class:'btn btn-primary'},'Créer le lien d’accès'));
-    const entry=PV.modal.open({title:'Accès de 18 mois',body:form});
-    form.addEventListener('submit',action(form,()=>api('access_issue',{pseudo:pseudo.value.trim(),tier:tier.value}),result=>{
-      const link=PV.util.publicOrigin()+location.pathname+'#/pass/'+result.token;
-      const output=h('div',{class:'pv-online-form'},h('p',null,'Lien réservé à '+pseudo.value.trim()+'.'),
-        h('input',{class:'input',readOnly:true,value:link,'aria-label':'Lien à transmettre',onfocus:event=>event.target.select()}),
-        button('Copier le lien',()=>copy(link,'Lien copié.'),true));
-      PV.modal.replaceBody(entry,output,'Envoyer le lien d’accès');
-    }));
+
+  function issueAccess(){
+    const input=h('input',{class:'input',required:true,autocomplete:'off',placeholder:'Numéro de commande'});
+    const box=h('div',{class:'pv-online-form'},field('Commande reçue sur WhatsApp',input));
+    const entry=PV.modal.open({title:'Vérifier un règlement',body:box});
+    box.append(button('Vérifier la commande',action(box,async()=>{const id=input.value.trim();return {...await api('pass_lookup',{id}),id}},data=>{
+      const {id}=data;
+      const confirm=h('div',{class:'pv-online-form'},h('h3',null,'@'+data.pseudo+' · '+(data.tier===2?'Pro+':'Pro')),
+        h('p',null,'Montant à vérifier en dollars US'),h('strong',null,dollars(data.cost)),
+        h('small',null,id),h('p',null,data.approved?'Le nouveau lien remplacera le lien précédent.':'Confirme uniquement après réception du montant intégral.'));
+      confirm.append(button(data.approved?'Remplacer le lien privé':'Je confirme avoir reçu le paiement',action(confirm,()=>api('pass_confirm',{id}),result=>{
+        const link=PV.util.publicOrigin()+location.pathname+'#/activation/'+result.token;
+        PV.modal.replaceBody(entry,h('div',{class:'pv-online-form'},h('p',null,'À transmettre uniquement à @'+data.pseudo),
+          h('textarea',{class:'input',readonly:true,rows:4,value:link}),button('Copier le lien privé',()=>copy(link,'Lien copié.'),true)),'Lien individuel');
+      }),true));
+      PV.modal.replaceBody(entry,confirm,'Règlement de @'+data.pseudo);
+    }),true));
+  }
+
+  const dollars=n=>(n/100).toLocaleString('fr-FR',{style:'currency',currency:'USD'});
+  function activation(ctx){
+    const token=ctx.params.token.toLowerCase(),root=layout('Mon pass Pro Versets+','/focus');
+    const show=async()=>{
+      PV.util.clear(root);
+      if(!/^[a-f0-9]{64}$/.test(token)){root.textContent='Lien invalide.';return}
+      if(!PV.online.account)return showAuth(root,show);
+      const panel=h('section',{class:'panel pv-online-form'},h('p',null,'Vérification du lien…'));
+      root.append(panel);
+      try{
+        const data=await api('pass_preview',{token});
+        PV.util.clear(panel);
+        panel.append(h('h2',null,'Pass '+(data.tier===2?'Pro+':'Pro')+' · @'+PV.online.account.pseudo),
+          h('p',null,'Fin de validité le '+dateTime(data.until)));
+        if(data.activated){
+          await PV.passes.refresh();
+          panel.append(h('strong',null,Date.parse(data.until)>Date.now()?'Pass activé ✓':'Ce pass a expiré.'),
+            button('Mon profil',()=>{PV.router.go('/focus',{replace:true});setTimeout(()=>PV.passes.open(),100)},true));
+        }else{
+          if(!isIOS())panel.append(h('p',null,'Paiement confirmé · '+dollars(data.cost)));
+          panel.append(button('Activer mon pass',action(panel,async()=>{
+            await api('pass_redeem',{token});
+            await PV.online.refresh().catch(()=>{});
+          },show),true));
+        }
+      }catch(error){panel.textContent=error.message;panel.append(button('Réessayer',show),button('Changer de compte',()=>PV.router.go('/compte')))}
+    };
+    show();
   }
 
   function access(ctx) {
@@ -555,12 +590,78 @@
     show();
   }
 
+
+  function planEditor(id,books,current,refresh){
+    const choice=h('select',{class:'select'},books.map(b=>h('option',{value:b.id,selected:b.id===current?.book},b.name)));
+    const number=value=>h('input',{class:'input',type:'number',min:1,value,required:true});
+    const day=value=>h('input',{class:'input',type:'date',value,required:true});
+    const first=number(current?.first_chapter||1),last=number(current?.last_chapter||books[0].chapters);
+    const start=day(current?.first_day||PV.studyPlans.localDate(Date.now()));
+    const end=day(current?.last_day||PV.studyPlans.localDate(PV.util.addDays(Date.now(),6)));
+    const update=()=>{first.max=last.max=books.find(x=>x.id===+choice.value).chapters};
+    choice.onchange=()=>{update();first.value=1;last.value=last.max};
+    update();
+    const form=h('form',{class:'pv-online-form'},field('Livre',choice),
+      h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'12px'}},field('Du chapitre',first),field('Au chapitre',last)),
+      field('Début',start),field('Échéance',end),
+      h('p',null,current?'Le plan sera mis à jour pour tous les membres.':'Chaque membre pourra ajouter ce plan à son calendrier.'),
+      h('button',{class:'btn btn-primary',type:'submit'},'Partager avec le groupe'));
+    const sheet=PV.modal.open({title:'Plan de lecture du groupe',body:form});
+    form.onsubmit=action(form,()=>api('pass_plan_save',{id,book:+choice.value,first:+first.value,last:+last.value,start:start.value,end:end.value}),
+      async()=>{PV.modal.close(sheet);await refresh()});
+  }
+
+  function sharedPlan(board,link,books,{plan,counts},refresh){
+    const selected=books.find(b=>b.id===plan?.book);
+    if(link.mine)board.append(button(plan?'Ajuster le plan partagé':'Proposer un plan de lecture',()=>planEditor(link.id,books,plan,refresh)));
+    if(!selected)return null;
+    const total=plan.last_chapter-plan.first_chapter+1;
+    const today=Date.parse(PV.studyPlans.localDate(Date.now()));
+    const left=Math.max(0,1+(Date.parse(plan.last_day)-Math.max(today,Date.parse(plan.first_day)))/86400000);
+    const title=selected.name+' '+plan.first_chapter+'–'+plan.last_chapter;
+    const dates=[plan.first_day,plan.last_day].map(day=>day.split('-').reverse().join('/')).join(' → ');
+    const progress=id=>{
+      const n=counts[id]||0;
+      return `${n}/${total} chapitres · `+(n>=total?'Terminé':left?Math.ceil((total-n)/left)+' par jour':'Échéance passée');
+    };
+    const box=h('section',{class:'panel pv-online-form'},h('h3',null,'Lecture commune · '+title),h('p',null,dates));
+    if(!link.mine){
+      const draft={kind:'reading',title:link.title+' · '+title,coverage:true,target:total,
+        start:PV.studyPlans.dateValue(plan.first_day),end:PV.studyPlans.dateValue(plan.last_day),
+        ranges:[{book:selected.id,name:selected.name,start:plan.first_chapter,end:plan.last_chapter}]};
+      box.append(h('p',null,progress(PV.online.account.id)),button('Lire dans la Bible',()=>PV.bible.open({book:selected.id,chapter:plan.first_chapter})));
+      if(left)box.append(button('Ajouter à mon calendrier',()=>PV.biblePrograms.edit(null,draft)));
+    }else{
+      const values=Object.values(counts);
+      box.append(h('p',null,`${values.filter(n=>n>=total).length} sur ${values.length} ont terminé · ${left} jour(s) restant(s)`));
+    }
+    board.append(box);
+    return {progress,title,dates};
+  }
+
+  function printGroup(title,days,members,reading){
+    const win=window.open('','_blank');
+    if(!win){PV.ui.toast('Autorise la fenêtre d’impression.');return}
+    const doc=win.document;
+    doc.title='Bilan Pro Versets+';
+    doc.head.append(h('style',null,'body{font:15px/1.5 system-ui;color:#0a2450;margin:36px}article{break-inside:avoid;border-top:2px solid #d2a459}p{margin:4px 0 12px}'));
+    doc.body.append(h('h1',null,title),h('p',null,'Bilan des '+days+' derniers jours · '+dateTime(Date.now())));
+    if(reading)doc.body.append(h('h2',null,reading.title),h('p',null,reading.dates));
+    members.forEach(m=>doc.body.append(h('article',null,h('h3',null,m.pseudo),
+      h('p',null,`${m.sessions} séance(s) · ${m.practiced} passage(s) travaillé(s) · ${m.mastered} maîtrisé(s) · ${m.chapters} chapitre(s) lu(s)`),
+      Date.parse(m.joined_at)<=Date.now()-days*86400000?h('p',null,'Période précédente · '+m.previous_practiced+' passage(s) travaillé(s)'):null,
+      reading?h('p',null,'Plan commun · '+reading.progress(m.id)):null)));
+    win.focus();win.print();
+  }
   async function group(root, link) {
+    if(link.mine&&PV.passes?.allow(2)===false)return;
     let days = '30';
     const board = h('section', { class: 'panel pv-online-form' }); root.append(board);
     async function show() {
       const data = await api('group', { id: link.id, days });
+      const [books,shared]=await Promise.all([PV.library.books(),api('pass_plan',{id:link.id})]);
       PV.util.clear(board);
+      const reading=sharedPlan(board,link,books,shared,show);
       if (!link.mine) {
         board.append(h('h2', null, 'Mon objectif'), h('p', null, data.goal || 'Le responsable pourra vous proposer un objectif.'),
           data.goal ? reportButton(link.id, ['goal']) : null,
@@ -578,6 +679,7 @@
       } }, [7, 30].map(n => h('option', { value: String(n), selected: days === String(n) }, n + ' derniers jours')));
       board.append(h('h2', null, 'Tableau de bord du groupe'), period);
       if (!data.members.length) board.append(h('p', { class: 'dim' }, 'Partagez la carte pour inviter des membres.'));
+      if(data.members.length)board.append(button('Imprimer ou enregistrer en PDF',()=>printGroup(link.title,days,data.members,reading)));
       for (const member of data.members) {
         const goal = h('input', { class: 'input', required: true, maxLength: 200, value: member.goal || '' });
         const delta = member.practiced - member.previous_practiced;
@@ -586,6 +688,7 @@
           h('p', null, `${member.sessions} séance(s) · ${member.practiced} passage(s) travaillé(s) · ${member.mastered} maîtrisé(s) · ${member.chapters} chapitre(s) lu(s)`),
           new Date(member.joined_at).getTime() <= Date.now() - Number(days) * 86400000
             ? h('p', { class: 'small dim' }, `${delta > 0 ? '+' : ''}${delta} passage(s) travaillé(s) par rapport à la période précédente`) : null,
+          reading?h('p',null,'Lecture commune · '+reading.progress(member.id)):null,
           field('Objectif individuel', goal));
         detail.append(button('Enregistrer l’objectif', action(detail, () => api('goal', { id: link.id, target: member.id, text: goal.value }), () => PV.ui.toast('Objectif enregistré.'))),
           button('Retirer du groupe', () => {
@@ -833,6 +936,9 @@
       status.classList.add('panel','gold-edge');
       status.classList.toggle('pv-live-arena',state.phase!=='done');
       if (state.phase==='live') {
+        if(link.member && !PV.passes.take('game','remote.'+link.id)){
+          status.append(button('Voir mes accès',()=>PV.passes.open(8,'game')));return;
+        }
         const top=h('header',{class:'pv-live-studio-head'},
           h('strong',null,'Défi à distance'),
           h('button',{class:'icon-btn',type:'button','aria-label':'Réglages du jeu',
@@ -908,5 +1014,5 @@
     poll();
   }
 
-  PV.social = { hub, account, invite, create, prepareQuote, access, discovery, showAuth };
+  PV.social = { hub, account, invite, create, prepareQuote, activation, access, discovery, showAuth };
 })(window.PV);

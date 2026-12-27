@@ -50,6 +50,7 @@
   }
 
   function begin(plan, roadmap) {
+    if(plan.length && PV.passes?.take('training')===false)return;
     tracker?.stop();
     state.plan = plan;
     state.roadmap = roadmap;

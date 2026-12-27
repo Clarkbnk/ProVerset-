@@ -204,7 +204,7 @@
   window.PVOpening={make,durations:[2400,2800,3000]};
 
   const splash=document.getElementById('pv-splash');
-  if(!splash || /^#\/(lien\/|pass\/|bible(?:[/?]|$))/.test(location.hash))return;
+  if(!splash || /^#\/(lien\/|pass\/|activation\/|cadeau|mes-cadeaux|auth|accueil|compte|bible(?:[/?]|$))/.test(location.hash))return;
   const image=splash.querySelector('img'),canvas=splash.querySelector('canvas');
   const preview=Number(new URLSearchParams(location.search).get('ouverture'));
   const modes=PVOpening.durations.map((_,i)=>i+1);

@@ -4,7 +4,7 @@
   "description": "Grand jeu biblique vocal : apprentissage libre sans note, engagements, évaluations notées et suivi de maîtrise.",
   "lang": "fr",
   "dir": "ltr",
-  "start_url": "./index.html#/focus",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

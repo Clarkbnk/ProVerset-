@@ -10,7 +10,11 @@
   function setAccount(value) {
     account = value;
     try {
-      if (value) localStorage.setItem(key, JSON.stringify(value));
+      if (value) {
+        localStorage.setItem(key, JSON.stringify(value));
+        if(value.pseudo)localStorage.setItem('pv.lastPseudo',value.pseudo);
+        localStorage.removeItem('pv.guest');
+      }
       else localStorage.removeItem(key);
     } catch {}
   }
@@ -32,8 +36,12 @@
   function premium() { return account && Date.parse(account.premiumUntil) > Date.now(); }
 
   async function authenticate(action, input) {
-    const { recovery, ...identity } = await api(action, input);
+    return accept(await api(action,input));
+  }
+  async function accept({recovery,...identity}) {
+    if(!identity.token||!identity.id)throw Error('Connexion non validée.');
     setAccount(identity);
+    await PV.passes?.refresh().catch(()=>{});
     return recovery;
   }
 
@@ -45,6 +53,7 @@
   }
 
   function boot() {
+    PV.passes?.refresh().catch(()=>{});
     refresh().catch(() => {});
     PV.store.subscribe((state, reason) => {
       if (!account || PV.store.isDemo()) return;
@@ -97,13 +106,13 @@
     } catch {} finally { flushing = false; }
   }
 
-  PV.online = { api, authenticate, refresh, premium, boot, activity, flushActivity,
+  PV.online = { api, authenticate, accept, refresh, premium, boot, activity, flushActivity,
     get account() { return account; },
     async signout() { await api('signout'); setAccount(null); },
     async deleteAccount(password) {
       const id = account?.id;
       await api('delete_account', { password });
-      try { if (id) localStorage.removeItem(pendingKey(id)); } catch {}
+      try { localStorage.removeItem('pv.lastPseudo'); if (id) localStorage.removeItem(pendingKey(id)); localStorage.removeItem('pv.subscription.'+id); localStorage.removeItem('pv.daily.'+id); } catch {}
       setAccount(null);
     }
   };

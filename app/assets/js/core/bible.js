@@ -21,6 +21,7 @@
     }
     const target = destination(address);
     if (!target) { PV.ui.toast('Cette référence biblique est indisponible.'); return; }
+    if(PV.passes?.take('bible')===false)return;
     const params = new URLSearchParams();
     params.set('v-build','2.45.2');
     if (target.method === 'catalogue') params.set('open','catalogue');
@@ -39,6 +40,7 @@
       h('button',{type:'button',class:'btn btn-ghost',onclick:()=>closeReader()},'Retour')) : null;
     const sheets=h('div',{class:'bible-sheet-layer'});
     const dialog = h('dialog', { class: 'pv-bible-dialog', 'aria-label': 'Lire dans la Bible' }, frame,preview,sheets);
+    dialog.addEventListener('close',()=>PV.passes?.touchBible(),{once:true});
     let recentChapter = '';
     let closing = false;
     let ready = false;

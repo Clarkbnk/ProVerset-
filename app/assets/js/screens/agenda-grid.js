@@ -164,7 +164,7 @@
       const viewButtons=['Jour','Semaine','Mois'].map((label,i)=>{
         const view=['day','week','year'][i];
         return h('button',{type:'button','aria-pressed':String(state.view===view),onclick:()=>{
-          if(state.view===view)return;clear();state.view=view;paint();
+          if(state.view===view||view!=='day'&&PV.passes?.allow(1)===false)return;clear();state.view=view;paint();
         }},label);
       });
       dates.dataset.view=state.view;
@@ -194,7 +194,7 @@
       const period=button('diary-title',()=>{state.anchor=month(today);clear();paint();},title);
       period.setAttribute('aria-label',title+' · Revenir à aujourd’hui');
       panel.replaceChildren(heading,box('diary-filters',filter('kind','Type d’activité',kinds),filter('source','Origine',{...origins,all:'Toutes origines'})),
-        box('diary-controls',button('diary-toggle',()=>{clear();state.future=!state.future;paint();},
+        box('diary-controls',button('diary-toggle',()=>{if(!state.future&&PV.passes?.allow(1)===false)return;clear();state.future=!state.future;paint();},
           state.future?'À venir ⇄':'Historique ⇄'),...viewButtons),
         box('diary-nav',nav(-1),period,nav(1)),dates,
         box('diary-key',legend.map(s=>h('span',{class:s},signs[s]+' '+names[s])),

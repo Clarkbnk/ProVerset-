@@ -46,6 +46,7 @@
     catch{PV.ui.toast('Enregistrement indisponible sur cet appareil.');return false;}
   }
   function home(){
+    if(PV.passes?.allow(1)===false){frame('Défi Bonus Kids','/defi').append(btn('Découvrir le pass famille',()=>PV.passes.open(2,1)));return;}
     const body=frame('Défi Bonus Kids','/defi',{action:btn('',go(parentPath),{glyph:'lock','aria-label':'Espace parent'})});
     const state=read(body);
     if(!state)return;
@@ -112,12 +113,15 @@
   }
   function organize(action){parentAction=action;PV.router.go(parentPath);}
   function chooseChallenge(){
+    if(PV.passes?.allow(2)===false)return;
     PV.modal.open({title:'Défi entre enfants',placement:'bottom',body:h('div',{class:'kids-form'},
       btn('Sur cet appareil',()=>organize('local'),{style:'primary',glyph:'trophy'}),
       btn('Programmer un défi à distance',()=>organize('remote'),{glyph:'users'}))});
   }
   function parent(){
     const body=frame('Espace parent',homePath);
+    if(!pendingRoom&&PV.passes?.allow(1)===false)return;
+    if(['remote','local'].includes(parentAction)&&PV.passes?.allow(2)===false)parentAction=null;
     if(parentAction==='remote'&&!PV.online.account){PV.social.showAuth(body.appendChild(h('div',{class:'kids-form'})),parent);return;}
     const key=E.storageKey(),state=read(body,key);
     if(!state)return;
@@ -282,6 +286,7 @@
       },{style:'primary',glyph:'check'})});
   }
   function history(child){
+    if(PV.passes?.allow(2)===false)return;
     const date=at=>new Date(at).toLocaleDateString('fr-FR');
     const sessions=child.history.filter(item=>item.entries.length&&!item.limitReached);
     const week=new Date();week.setHours(0,0,0,0);week.setDate(week.getDate()-6);

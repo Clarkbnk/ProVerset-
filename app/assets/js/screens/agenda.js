@@ -235,6 +235,7 @@
   }
 
   function refresh() {
+    if(tab===2&&PV.passes?.allow(1)===false)tab=0;
     if(!root?.isConnected)return;
     const main=box('pvmain');
     const filter=btn(kind==='all'?'':'filtered',()=>select('Type d’activité',kinds,kind,id=>{kind=id;}),icon('filter'),kinds[kind],icon('chevronDown'));

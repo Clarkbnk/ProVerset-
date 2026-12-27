@@ -69,6 +69,7 @@
         : 'Cette liste ne contient aucun passage pour cet exercice.');
       return false;
     }
+    if(PV.passes?.take('training')===false)return false;
     state.queue = queue;
     state.index = 0;
     state.revealed = false;

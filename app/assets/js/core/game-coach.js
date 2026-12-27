@@ -6,7 +6,8 @@
     ['time','Temps'],['progress','Progression et régularité'],['review','Conseils de révision'],
     ['plan','Plan et feuille de route']
   ];
-  const enabled=id=>PV.store.state.prefs['coachCategory.'+id]!==false;
+  const enabled=id=>PV.store.state.prefs['coachCategory.'+id]!==false &&
+    (!['plan','progress','review'].includes(id)||!PV.passes||PV.passes.native()||PV.passes.state().tier>0);
   const number=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:1});
   const points=n=>number(n)+' point'+(n===1?'':'s');
   const stars=n=>n+' étoile'+(n===1?'':'s');

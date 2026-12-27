@@ -131,6 +131,7 @@
         amount<1||perPeriod<1||isCoverage&&!ranges.length||windowOnly.checked&&(!windowStart.value||!windowEnd.value)) {
         error.textContent='Vérifie les quantités, les dates et la sélection des chapitres ou du créneau.';return;
       }
+      if(kind.value==='reading'&&plan?.kind!=='reading'&&S.data().plans.some(p=>p.id!==plan?.id&&p.kind==='reading'&&!p.archived&&!P.progress(p).ended)&&PV.passes?.allow(1)===false)return;
       const autoTitle=(!plan || plan.autoTitle) && title.value.trim()===(plan?.title||'');
       const label=(!autoTitle && title.value.trim())||({reading:isCoverage?'Terminer les chapitres sélectionnés':'Lire '+amount+' chapitres',
         memorize:'Maîtriser '+amount+' passages',meditation:'Méditer '+amount+' fois',practice:'Faire '+amount+' entraînements',

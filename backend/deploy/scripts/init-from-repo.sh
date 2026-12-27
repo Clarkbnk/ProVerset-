@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 SQL=../sql
 psql() { docker compose exec -T db psql -v ON_ERROR_STOP=1 -q -U postgres -d proversets "$@"; }
 
-for f in schema.sql access.sql kids.sql moderation.sql; do
+for f in schema.sql access.sql subscriptions.sql gifts.sql identity.sql kids.sql moderation.sql; do
   echo "→ $f"; psql < "$SQL/$f"
 done
 for f in "$SQL"/deck.generated.*.sql "$SQL"/kids-deck.generated.sql; do

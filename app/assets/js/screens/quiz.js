@@ -682,6 +682,14 @@
     });
   }
 
+  function beginExercise(source){
+    if(['training','training-words','seance'].includes(source)||!PV.passes)return true;
+    if(PV.passes.available('training'))return PV.passes.take('training');
+    PV.router.go('/avancer',{replace:true});
+    setTimeout(()=>PV.passes.open(8,'training'),100);
+    return false;
+  }
+
   function renderWordsPractice() {
     const params = PV.util.query();
     const requested = PV.store.getPassage(params.passage);
@@ -689,7 +697,10 @@
       : PV.store.allPassages().filter((item) => item.modes?.mots).sort((a,b) => a.level-b.level || a.rank-b.rank)[0];
     if (!passage) { unavailablePractice('Mots du verset'); return; }
     const level = ['facile','moyen','maitrise','pro'][(passage.level || 2) - 1];
-    if (!wordsLesson || wordsLesson.passage.id !== passage.id || wordsLesson.done) wordsLesson = initMots(passage, level);
+    if (!wordsLesson || wordsLesson.passage.id !== passage.id || wordsLesson.done) {
+      if(!beginExercise(params.source))return;
+      wordsLesson = initMots(passage, level);
+    }
     mount('Avancer · Entraînement', leavePractice, pausePractice, null, motsBody(wordsLesson, true));
   }
 
@@ -780,7 +791,10 @@
     const passage = params.passage ? (requested?.modes?.reference ? requested : null)
       : pool.find((item) => item.ref === 'Jean 3:16') || pool[0];
     if (!passage) { unavailablePractice('Retrouver la référence'); return; }
-    if (!lesson || lesson.passage.id !== passage.id || lesson.done) lesson = initBlocs(passage);
+    if (!lesson || lesson.passage.id !== passage.id || lesson.done) {
+      if(!beginExercise(params.source))return;
+      lesson = initBlocs(passage);
+    }
     mount('Avancer · Entraînement', leavePractice, pausePractice, null, blocsBody(lesson, true));
   }
 

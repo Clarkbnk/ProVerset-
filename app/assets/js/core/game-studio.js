@@ -11,6 +11,7 @@
     return session?.parcours?'parcours':session?.studyTest||session?.learning?'training':'defi';
   }
   function theme(mode) {
+    if(PV.passes&&!PV.passes.native()&&!PV.passes.state().tier)return 'actual';
     const value=PV.store.state.prefs['studioTheme.'+mode];
     return themes.some(([id])=>id===value)?value:'actual';
   }
@@ -29,6 +30,7 @@
     const options=h('div',{class:'game-studio-options'},themes.map(([id,label,description])=>h('button',{
       type:'button', class:'game-choice game-studio-option','aria-pressed':String(theme(mode)===id),
       onclick:event=>{
+        if(id!=='actual'&&PV.passes?.allow(1)===false)return;
         PV.store.setPref('studioTheme.'+mode,id);
         [...options.children].forEach(button=>button.setAttribute('aria-pressed',String(button===event.currentTarget)));
         apply(mode);

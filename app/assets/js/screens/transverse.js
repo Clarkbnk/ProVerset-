@@ -4,10 +4,11 @@
   const { h, icon, fmtDate, fmtRelative, plural, rng, addDays, startOfDay } = PV.util;
   const { toast } = PV.ui;
 
-  const APP_VERSION = '2.44.2';
+  const APP_VERSION = '2.48.0';
 
   /* ---------- Profil ---------- */
-  function profil() {
+  function profil() { PV.passes.open(); }
+  function editProfile() {
     const st = PV.store.state;
     const level = Math.floor(PV.store.attempts.length / 20) + 1;
     const body = h('div', null,
@@ -55,6 +56,8 @@
     const weak = PV.mastery.weakPassages();
     const eng = PV.store.activeEngagement();
     const items = [];
+    const reminder=PV.passes?.notice();
+    if(reminder)items.push({icon:'bell',title:'Mon abonnement',text:reminder,action:()=>{PV.modal.closeAll();PV.passes.open(7)}});
     for (const task of PV.studyPlans.reminders()) {
       items.push({icon:'bell',title:task.title,text:'Activité programmée à traiter.',
         action:()=>{ PV.modal.closeAll(); PV.router.go('/bible/agenda?date='+PV.studyPlans.localDate(task.at)); }});
@@ -433,7 +436,7 @@
 
   PV.screens = PV.screens || {};
   PV.screens.parametres = parametres;
-  PV.screens.transverse = { profil, notifications, chargerDemo, exportData, importData, APP_VERSION };
+  PV.screens.transverse = { profil, editProfile, notifications, chargerDemo, exportData, importData, APP_VERSION };
 })(window.PV = window.PV || {});
 
 

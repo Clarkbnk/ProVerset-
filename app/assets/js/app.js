@@ -143,8 +143,14 @@
     { path: '/bible/engagements', tab: 'avancer', immersive: true, render: () => PV.util.query().vue==='objectifs' ? PV.bibleHub.render('commitments') : PV.agendaView.render() },
     { path: '/bible/agenda', tab: 'avancer', immersive: true, render: () => PV.agendaView.render() },
     { path: '/connexion', tab: 'focus', immersive: true, render: () => PV.social.hub() },
+    { path: '/accueil', immersive:true, render:()=>PV.identity.start() },
+    { path: '/auth', immersive:true, render:()=>PV.identity.complete() },
+    { path: '/cadeaux', immersive:true, render:()=>PV.identity.giftPage() },
+    { path: '/mes-cadeaux', immersive:true, render:()=>PV.identity.giftPage(null,'history') },
+    { path: '/cadeau/:token', immersive:true, render:c=>PV.identity.giftPage(c.params.token) },
     { path: '/compte', tab: 'focus', immersive: true, render: () => PV.social.account() },
     { path: '/lien/:id', tab: 'focus', immersive: true, render: (c) => PV.social.invite(c) },
+    { path: '/activation/:token', tab: 'focus', immersive: true, render: (c) => PV.social.activation(c) },
     { path: '/pass/:token', tab: 'focus', immersive: true, render: (c) => PV.social.access(c) },
     { path: '/parametres', tab: 'focus', sub: true, render: (c) => PV.screens.parametres(c) },
     { path: '/admin', tab: 'focus', sub: true, render: (c) => PV.screens.admin(c) }
@@ -225,12 +231,13 @@
     buildTabbar();
     buildHeader();
     PV.router.define(ROUTES);
+    PV.identity.prepare();
     PV.router.start();
     PV.store.subscribe(() => applyPrefs());
     PV.online.boot();
     PV.experience.boot();
 
-    if (!/^#\/(lien\/|pass\/|bible(?:[/?]|$))/.test(location.hash)) PV.screens.openingVerse();
+    if (!/^#\/(lien\/|pass\/|activation\/|cadeau|mes-cadeaux|auth|accueil|compte|bible(?:[/?]|$))/.test(location.hash)) PV.screens.openingVerse();
     const splash = document.getElementById('pv-splash');
     if (splash) {
       splash.classList.add('pv-ready');

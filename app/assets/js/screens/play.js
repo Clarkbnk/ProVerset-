@@ -30,7 +30,14 @@
 
   function start(session, { immediate = false, replace = false } = {}) {
     const direct=!!session.parcours;
+    const training=session.studyTest||session.learning;
+    const guided=session.learning&&['/avancer/entrainement','/avancer/seance'].includes(session.learning.returnTo);
+    if(!training&&!direct&&session.gameMode==='voice'&&PV.passes?.allow(1)===false)return false;
+    const activity=training?'training':'game';
+    if(!guided&&!session.quotaTaken&&PV.passes?.available(activity)===false){PV.passes.open(8,activity);return false}
     if (!PV.router.go(direct?'/defi/quiz':'/defi/studio', { replace })) return false;
+    if(direct&&!session.quotaTaken){PV.passes?.take(activity);session.quotaTaken=true}
+    if(!direct&&!session.quotaTaken&&!guided)session.quotaPending=activity;
     play.session = session;
     session.autoLaunch = immediate && session.mode!=='amis';
     const objective = session.engagementId && PV.store.activeEngagement();
@@ -632,6 +639,11 @@
 
   function lancer(btn) {
     if (btn.disabled) return;              // pas de double clic
+    if(play.session.quotaPending){
+      if(PV.passes?.take(play.session.quotaPending)===false)return;
+      play.session.quotaPending=null;
+      play.session.quotaTaken=true;
+    }
     play.preparing = true;
     play.fallback = false;
     if (play.session.gameMode !== 'text') armTimer();
@@ -751,7 +763,8 @@
           h('summary',{class:'game-advanced'},h('span',{class:'game-advanced-plus','aria-hidden':'true'}),h('strong',null,'Commentaires du coach')),
           flag('gameCaptions','Sous-titres du coach',true),
           select('Fréquence du coach','coachFrequency',[['rare','Rare'],['normal','Normale'],['often','Fréquente']],'normal'),
-          PV.gameCoach.categories.map(([id,label])=>flag('coachCategory.'+id,label,true)),
+          PV.gameCoach.categories.filter(([id])=>!['plan','progress','review'].includes(id)||!PV.passes||PV.passes.native()||PV.passes.state().tier).map(([id,label])=>flag('coachCategory.'+id,label,true)),
+          PV.passes&&!PV.passes.native()&&!PV.passes.state().tier?h('button',{class:'btn btn-ghost',type:'button',onclick:()=>PV.passes.open(2,1)},'Conseils personnalisés · Pro'):null,
           select('Style de voix','gameVoice',[['calm','Coach calme'],['dynamic','Présentateur dynamique'],['guide','Guide pédagogique']],'guide'),
           volume('Volume du commentateur','coachVolume',.75)),
         h('details', { class: 'game-more' },

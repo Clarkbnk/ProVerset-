@@ -284,6 +284,7 @@
   }
 
   function importRefs(photo=false,destination='memorize') {
+    if(photo&&PV.passes?.allow(1)===false)return;
     const input=h('textarea',{class:'input',rows:5,maxlength:12000,'aria-label':'Références à importer',
       placeholder:'Jean 3:16\nPsaumes 23:1\nRomains 8:28'});
     const results=h('div',{class:'bible-list'});
