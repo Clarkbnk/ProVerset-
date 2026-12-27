@@ -251,7 +251,11 @@
     if (same) {
       if (source !== 'initial') return false;
       same.repeats = repeats;
-    } else entries.push({ id:PV.util.uid('read'), book, chapter, source, at, cycle, repeats });
+    } else {
+      const entry={ id:PV.util.uid('read'), book, chapter, source, at, cycle, repeats };
+      entries.push(entry);
+      if(source!=='initial') PV.agenda?.credit({...entry,kinds:['reading']});
+    }
     return true;
   }
 

@@ -15,7 +15,7 @@ export default {
       if (file.endsWith('/module/app/reader-selection.tsx')) {
         const targets="closest('button,a,input,select,textarea')";
         if (!code.includes(targets)) throw Error('Vérifier les cibles ignorées par la sélection de texte JYO.');
-        return code.replace(targets,"closest('button,a,input,select,textarea,[data-verse-number]')");
+        return code.replace(targets,"closest('button,a,input,select,textarea,[data-verse-number],[data-bible-range=selected]')");
       }
       if (!file.endsWith('/module/app/book-reader.tsx')) return;
       const changes = [

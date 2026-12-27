@@ -288,6 +288,7 @@
     ));
 
     wrap.appendChild(nextStepCard(rec, eng));
+    wrap.appendChild(PV.agendaView.shortcut('focus'));
     wrap.appendChild(h('button', { class: 'hub-action', type: 'button', onclick: () => PV.router.go('/parcours') },
       icon('crown'), h('strong', null, 'Parcours des douze tribus'), icon('chevron')));
     wrap.appendChild(masteryCard(kpi, range));

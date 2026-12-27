@@ -57,7 +57,7 @@
     const items = [];
     for (const task of PV.studyPlans.reminders()) {
       items.push({icon:'bell',title:task.title,text:'Activité programmée à traiter.',
-        action:()=>{ PV.modal.closeAll(); PV.router.go('/bible/agenda'); }});
+        action:()=>{ PV.modal.closeAll(); PV.router.go('/bible/agenda?date='+PV.studyPlans.localDate(task.at)); }});
     }
     if (eng) {
       const p = PV.analytics.engagementProgress(eng);

@@ -35,7 +35,7 @@
       const state=currentPlan&&PV.studyPlans.progress(currentPlan);
       const prog=state ? {mastered:state.done,target:state.target,remainingDays:state.remainingDays,
         pct:Math.round(100*state.done/Math.max(1,state.target))} : PV.analytics.engagementProgress(eng);
-      const detail=()=>currentPlan ? PV.router.go('/bible/engagements') : PV.router.go('/avancer/engagement/'+eng.id);
+      const detail=()=>currentPlan ? PV.router.go('/bible/engagements?from=avancer&type=memorize') : PV.router.go('/avancer/engagement/'+eng.id);
       const expired = follow.end < PV.util.startOfDay(Date.now());
       const deadline = expired ? 'Échéance dépassée' : prog.remainingDays
         ? prog.remainingDays + ' ' + plural(prog.remainingDays, 'jour restant', 'jours restants')
@@ -121,6 +121,7 @@
     const lastTest=PV.store.sessions.filter(item=>item.studyTest).sort((a,b)=>b.at-a.at)[0];
 
     wrap.appendChild(h('div', { class: 'hub-secondary' },
+      PV.agendaView.shortcut('avancer'),
       h('button', { class: 'hub-action', type: 'button', onclick: () => PV.bibleHub.enter('/avancer') },
         icon('book'), h('strong', null, 'Lire la Bible'), icon('chevron')),
       h('button', { class: 'hub-action', type: 'button', 'aria-haspopup': 'dialog', onclick: () =>
@@ -128,8 +129,7 @@
           ['book','Mes passages' ,()=>PV.bibleHub.showPassages('pending')],
           ['target','À renforcer · '+inStudy,()=>PV.bibleHub.showPassages('weak')],
           ['mic','Tester ma maîtrise',PV.biblePrograms.test,Math.min(inStudy,10)+'/10 passages éligibles'],
-          ['calendar','Mes engagements',()=>PV.router.go('/bible/engagements')],
-          ['bell','Plans et rappels',()=>PV.router.go('/bible/agenda')]
+          ['calendar','Mes engagements',()=>PV.router.go('/bible/agenda?vue=engagements&from=avancer')]
         ]) },icon('book'),h('strong',null,'Mes passages et engagements'),icon('chevron')),
       toVerify.length ? h('button',{class:'hub-action',type:'button',onclick:()=>showReviews(toVerify)},
         icon('refresh'),h('strong',null,toVerify.length+' à vérifier'),icon('chevron')) : null,

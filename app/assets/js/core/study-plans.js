@@ -73,7 +73,12 @@
   }
 
   function nextOccurrence(task, from = task.at) {
-    if (task.cadence === 'once') return null;
+    const next=followingDate(task,from);
+    return task.until && next>task.until ? null : next;
+  }
+
+  function followingDate(task,from) {
+    if (!task.cadence || task.cadence === 'once') return null;
     if (periods[task.cadence]) return addDays(from,Math.max(1,Math.round(periods[task.cadence] / (task.slots || 1))));
     const d = new Date(from);
     if (task.cadence === 'month' && task.slots > 1) return addDays(from,Math.max(1,Math.round(30/task.slots)));
@@ -94,14 +99,41 @@
     return old || rows.at(-1);
   }
 
-  function finishTask(task, at = Date.now()) {
+  // Le premier créneau non traité reste l’ancre des rappels, même si un jour
+  // plus récent a déjà été validé ou retiré dans le calendrier.
+  function advance(task) {
+    const settled = new Set([...(task.skipped || []), ...(task.history || []).map(e => localDate(e.dueAt))]);
+    while (!task.done && settled.has(localDate(task.at))) {
+      const next = nextOccurrence(task);
+      delete task.snoozeTo;
+      if (next == null || next <= task.at) task.done = true;
+      else task.at = next;
+    }
+  }
+
+  function finishTask(task, at = Date.now(), scheduled = task.at, proof = null) {
+    const day = localDate(scheduled);
+    if (task.done || scheduled < startOfDay(task.at) || day > localDate(at) ||
+        task.skipped?.includes(day) || task.history?.some(e => localDate(e.dueAt) === day)) return false;
     task.history ||= [];
-    task.history.push({ dueAt:task.at, completedAt:at });
-    const next = nextOccurrence(task);
-    task.done = next == null;
-    if (next != null) task.at = next;
-    delete task.snoozeTo;
+    task.history.push({ dueAt:scheduled, completedAt:at, time:task.time, title:task.title,
+      kind:task.kind, source:task.source || 'personal', proof });
+    advance(task);
     PV.study.save();
+    return true;
+  }
+
+  function skipDates(rows, now = Date.now()) {
+    if (!rows.length || rows.some(({task,day}) => !task || task.done || day < startOfDay(now) ||
+        day < startOfDay(task.at) || task.skipped?.includes(localDate(day)) ||
+        task.history?.some(e => localDate(e.dueAt) === localDate(day)))) return false;
+    for (const {task,day} of rows) {
+      task.skipped ||= [];
+      task.skipped.push(localDate(day));
+    }
+    for (const task of new Set(rows.map(row => row.task))) advance(task);
+    PV.study.save();
+    return true;
   }
 
   function dueAt(task) {
@@ -114,7 +146,7 @@
       .sort((a,b) => dueAt(a) - dueAt(b));
   }
 
-  function eventsFor(plan) {
+  function eventsFor(plan,until) {
     const study = PV.study.data();
     if (plan.kind === 'reading') return study.readings.filter(event => event.at != null && event.source !== 'initial' &&
       (!plan.ranges?.length || plan.ranges.some(range => event.book === range.book && event.chapter >= range.start && event.chapter <= range.end)));
@@ -123,7 +155,8 @@
     if (plan.kind === 'memorize') {
       const gains = study.events.filter(event => event.type === 'mastery_gain' && passages.some(row => row.key === event.key));
       const latest = new Map();
-      for (const event of study.events) latest.set(event.key,event.type);
+      for (const event of study.events) if(event.at<=until && ['mastery_gain','mastery_loss'].includes(event.type))
+        latest.set(event.key,event.type);
       return gains.filter(event => latest.get(event.key) === 'mastery_gain');
     }
     if (plan.kind === 'test') return passages.flatMap(row => row.attempts);
@@ -138,7 +171,7 @@
     const totalDays = Math.max(1,Math.round((horizon-plan.start) / PV.study.DAY));
     const remainingDays = Math.max(0,totalDays-elapsedDays);
     const target = plan.coverage ? plan.ranges.reduce((sum,range) => sum + range.end - range.start + 1,0) : plan.target;
-    const events = eventsFor(plan).filter(ev => ev.at >= plan.start && ev.at < horizon && ev.at <= now);
+    const events = eventsFor(plan,Math.min(now,horizon-1)).filter(ev => ev.at >= plan.start && ev.at < horizon && ev.at <= now);
     const isInWindow = ev => {
       if (!plan.windowStart || !plan.windowEnd) return true;
       const d = new Date(ev.at);
@@ -203,11 +236,13 @@
       ? 'DAILY;INTERVAL=' + Math.max(1,Math.round((periods[task.cadence] || 30) / task.slots)) : rules[task.cadence];
     const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ProVersets+//Agenda//FR','BEGIN:VEVENT',
       'UID:' + safe(task.id) + '@proversets','DTSTAMP:' + encodeDate(Date.now()),'DTSTART:' + encodeDate(dueAt(task)),
-      'SUMMARY:' + safe(task.title),...(recur ? ['RRULE:' + recur] : []),
+      'SUMMARY:' + safe(task.title),...(recur ? ['RRULE:' + recur + (task.until?';UNTIL='+encodeDate(addDays(task.until,1)-1000):'')] : []),
+      ...(recur ? [...new Set([...(task.skipped || []), ...(task.history || []).map(e=>localDate(e.dueAt))])]
+        .filter(day=>day>localDate(task.at)).map(day=>'EXDATE:'+encodeDate(dueAt({...task,at:dateValue(day),snoozeTo:null}))) : []),
       ...(task.remind ? ['BEGIN:VALARM','TRIGGER:-PT0M','ACTION:DISPLAY','DESCRIPTION:' + safe(task.title),'END:VALARM'] : []),
       'END:VEVENT','END:VCALENDAR',''].join('\r\n');
     return new Blob([ics],{ type:'text/calendar;charset=utf-8' });
   }
 
-  PV.studyPlans = { RHYTHMS, KINDS, localDate, dateValue, scheduleText, firstOccurrence, put, finishTask, reminders, dueAt, progress, calendar };
+  PV.studyPlans = { RHYTHMS, KINDS, localDate, dateValue, scheduleText, firstOccurrence, nextOccurrence, put, skipDates, finishTask, reminders, dueAt, progress, calendar };
 })(window.PV);

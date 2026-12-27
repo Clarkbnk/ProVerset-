@@ -131,7 +131,8 @@
         amount<1||perPeriod<1||isCoverage&&!ranges.length||windowOnly.checked&&(!windowStart.value||!windowEnd.value)) {
         error.textContent='Vérifie les quantités, les dates et la sélection des chapitres ou du créneau.';return;
       }
-      const label=title.value.trim()||({reading:isCoverage?'Terminer les chapitres sélectionnés':'Lire '+amount+' chapitres',
+      const autoTitle=(!plan || plan.autoTitle) && title.value.trim()===(plan?.title||'');
+      const label=(!autoTitle && title.value.trim())||({reading:isCoverage?'Terminer les chapitres sélectionnés':'Lire '+amount+' chapitres',
         memorize:'Maîtriser '+amount+' passages',meditation:'Méditer '+amount+' fois',practice:'Faire '+amount+' entraînements',
         test:'Faire '+amount+' évaluations',review:'Faire '+amount+' révisions'})[kind.value];
       const merged=mergeRanges(ranges);
@@ -139,7 +140,7 @@
         const value=selectedPassages.get(key);
         if(value) S.add(value,kind.value==='memorize'?'memorize':undefined);
       }
-      const saved=P.put('plans',{id:plan?.id,kind:kind.value,title:label,start:from,end:until,target:amount,
+      const saved=P.put('plans',{id:plan?.id,kind:kind.value,title:label,autoTitle,start:from,end:until,target:amount,
         rhythm:rhythm.value,period:period.value,periodTarget:perPeriod,periodRhythm:periodRhythm.value,
         coverage:isCoverage,ranges:kind.value==='reading'?merged:[],keys:kind.value!=='reading'?keys:[],
         weekdays:weekdays.flatMap((item,i)=>item.check.checked?[i]:[]),windowStart:windowStart.value,
@@ -216,7 +217,7 @@
       plan.windowStart&&plan.windowEnd?h('p',null,'Créneau · '+inside+' dedans et '+outside+' en dehors.'):null,
       plan.ranges.map(range=>h('p',null,(range.name||H().bookName(range.book))+' '+range.start+'–'+range.end)),
       plan.keys.map(key=>h('p',null,S.stored(key)?.ref || '')),
-      action('Programmer un rappel',()=>schedule({kind:plan.kind,title:plan.title,planId:plan.id}),'bell'),
+      !plan.archived&&plan.end>=startOfDay(Date.now()) ? action('Programmer une séance',()=>schedule({kind:plan.kind,title:plan.title,planId:plan.id,at:Math.max(plan.start,Date.now())}),'calendar') : null,
       ...(!plan.archived?[action('Clore cet engagement',async()=>{
         const yes=await PV.modal.confirm({title:'Clore l’engagement',text:'Son historique sera conservé.',confirmLabel:'Clore'});
         if(yes){P.put('plans',{...plan,archived:true});PV.modal.close(entry);H().refresh();}
@@ -224,7 +225,7 @@
     const entry=PV.modal.open({title:plan.title,className:'bible-sheet',body,footer:action('Ajuster',()=>{PV.modal.close(entry);edit(plan);},'edit',true)});
   }
 
-  function continuePlan(plan) {
+  function continuePlan(plan,appointment,back='/bible/engagements') {
     PV.modal.closeAll();
     if (plan.kind==='reading') {
       for(const range of plan.ranges) {
@@ -238,7 +239,7 @@
     if(plan.kind==='meditation'){ if(rows.length)H().meditation(rows[0]);else PV.bibleSearch.open({onSelect:H().meditation});return;}
     if(plan.kind==='test'){test({plan});return;}
     const ids=rows.map(row=>row.passageId).filter(Boolean);
-    if(ids.length) PV.screens.trainingStart(ids,'/bible/engagements');
+    if(ids.length || appointment) PV.screens.trainingStart(ids,back,{appointment,source:plan.kind==='review'?'weak':plan.kind==='memorize'?'personal':'tous'});
     else PV.router.go('/avancer');
   }
 
@@ -305,26 +306,54 @@
       ambiguous:!schedule.at&&!duration||!ranges.length&&kind==='reading',windowStart:schedule.windowEnd?schedule.time:'',windowEnd:schedule.windowEnd};
   }
 
-  function schedule({ passage,kind='reading',title='',planId }={},existing) {
-    const item=existing || { title:title || (passage?.ref ? P.KINDS[kind]+' · '+passage.ref : ''),kind,
-      time:'18:00',cadence:'once',slots:1,at:Date.now(),remind:true,planId,passage };
+  function schedule({ passage,kind='reading',title='',planId,at:initial=Date.now(),source='personal',move,onSaved }={}) {
+    const item={ title,kind,
+      time:move?.task.time||'18:00',cadence:'once',slots:1,at:initial,remind:move?.task.remind??true,planId,passage,source };
     const name=input('text',{value:item.title,maxlength:100,placeholder:'Ex. Méditer Jean 3:16'});
     const type=choices(P.KINDS,item.kind);
-    const date=input('date',{value:P.localDate(item.at)});
+    type.disabled=!!(item.planId || item.source==='coach' || move);
+    let selected=item.passage;
+    const choose=action(selected?.ref||'Choisir un passage',()=>PV.bibleSearch.open({onSelect:value=>{
+      selected=value;
+      choose.textContent=value.ref;
+    }}),'book');
+    const goalChoice=h('select',{class:'input'});
+    const goalField=field('Objectif associé',goalChoice);
+    function updateGoals() {
+      // Ne proposer que les objectifs sur lesquels cette activité peut compter.
+      const eligible=S.data().plans.filter(g=>g.kind===type.value && !g.archived && g.end>=startOfDay(Date.now()));
+      goalField.hidden=!!(move || item.planId || item.source==='coach' || item.passage || !eligible.length);
+      goalChoice.replaceChildren(h('option',{value:''},'Séance indépendante'),
+        ...eligible.map(g=>h('option',{value:g.id},document.createTextNode(g.title))));
+      updatePassage();
+    }
+    function selectedGoal() {return item.planId || goalChoice.value || undefined;}
+    function updatePassage() {
+      choose.hidden=!!selectedGoal() || !['memorize','practice','reading','meditation','review'].includes(type.value);
+      choose.disabled=!!move || item.source==='coach';
+      if(choose.disabled && !selected) choose.hidden=true;
+    }
+    type.onchange=updateGoals;
+    goalChoice.onchange=updatePassage;
+    updateGoals();
+    const date=input('date',{value:P.localDate(item.at),min:P.localDate()});
     const time=input('time',{value:item.time});
     const cadence=choices({...periodNames,once:'Une fois',monthEnd:'Chaque fin de mois',monthFirstWeekday:'Le premier jour choisi du mois'},item.cadence);
     const slots=input('number',{value:item.slots||1,min:1,max:30});
     const remind=input('checkbox',{checked:item.remind});
     const natural=input('text',{placeholder:'Chaque mercredi, tous les matins…'});
-    const weekday=choices({0:'Dimanche',1:'Lundi',2:'Mardi',3:'Mercredi',4:'Jeudi',5:'Vendredi',6:'Samedi'},String(item.weekday??1));
+    const weekday=choices({0:'Dimanche',1:'Lundi',2:'Mardi',3:'Mercredi',4:'Jeudi',5:'Vendredi',6:'Samedi'},String(item.weekday??new Date(item.at).getDay()));
     const feedback=h('p',{role:'status'});
     const weekdayField=field('Jour de la semaine',weekday), slotsField=field('Occurrences par période',slots);
+    date.onchange=()=>{if(date.value)weekday.value=String(new Date(P.dateValue(date.value)).getDay());};
     function repeatFields(){weekdayField.hidden=!['week','monthFirstWeekday'].includes(cadence.value);slotsField.hidden=cadence.value==='once';}
     cadence.onchange=repeatFields;repeatFields();
-    const entry=PV.modal.open({title:'Programmer une activité',className:'bible-sheet pv-premium-form',body:h('div',{class:'bible-form'},
-      field('Activité',type),h('div',{class:'bible-split'},field('Date',date),field('Heure',time)),
+    const entry=PV.modal.open({title:move?'Déplacer la séance':'Programmer une activité',className:'bible-sheet pv-premium-form',body:h('div',{class:'bible-form'},
+      field('Activité',type),goalField,choose,
+      item.source==='coach'?h('p',null,'Suggestion du coach · Elle comptera dans ton bilan une fois programmée.'):null,
+      h('div',{class:'bible-split'},field('Date',date),field('Heure',time)),
       h('label',{class:'bible-inline'},remind,'Activer le rappel'),
-      h('details',null,h('summary',null,'Répéter l’activité ou personnaliser'),h('div',{class:'bible-form'},field('Intitulé',name),field('Expliquer mon horaire',natural),
+      move?null:h('details',null,h('summary',null,'Répéter l’activité ou personnaliser'),h('div',{class:'bible-form'},field('Intitulé',name),field('Expliquer mon horaire',natural),
         action('Interpréter',()=>{
           const S=P.scheduleText(natural.value);
           cadence.value=S.cadence; if(S.at!==null)date.value=P.localDate(S.at);slots.value=S.slots;
@@ -334,50 +363,64 @@
         h('p',null,'Le rappel s’affiche dans l’application. Tu peux aussi l’ajouter à ton calendrier.'))),
       feedback),footer:action('Enregistrer l’activité',()=>{
       const at=P.dateValue(date.value);
-      if(at===null||!time.value||!slots.checkValidity()){feedback.textContent='Vérifie la date, l’heure et la fréquence.';return;}
+      if(at===null||at<startOfDay(Date.now())||!time.value||!slots.checkValidity()){feedback.textContent='Vérifie la date, l’heure et la fréquence.';return;}
       let first=P.firstOccurrence(at,cadence.value,Number(weekday.value));
-      if(cadence.value==='week'&&natural.value&&P.scheduleText(natural.value).weekday!==null)
+      if(cadence.value==='week' && Number(slots.value)===1)
         first=addDays(first,(Number(weekday.value)-new Date(first).getDay()+7)%7);
-      const title=name.value.trim()||P.KINDS[type.value];
-      const duplicate=S.data().tasks.some(task=>task.id!==item.id&&!task.done&&task.kind===type.value&&
-        task.planId===item.planId&&task.passage?.key===item.passage?.key&&S.compact(task.title)===S.compact(title)&&
-        task.time===time.value&&task.cadence===cadence.value&&P.localDate(task.at)===P.localDate(first));
+      const target=choose.hidden?null:selected;
+      const address=S.address(target);
+      const linked=address && { ...address,key:target.key||S.gameKey(target),ref:target.ref,
+        passageId:target.passageId||target.id,text:target.excerpt||target.text };
+      const planId=selectedGoal();
+      const goal=S.data().plans.find(g=>g.id===planId);
+      const title=name.value.trim()||goal?.title||P.KINDS[type.value]+(linked?' · '+linked.ref:'');
+      if(goal && (first<goal.start || first>goal.end || goal.archived || goal.kind!==type.value)){
+        feedback.textContent='Choisis une date dans la période de ton engagement.';return;
+      }
+      const duplicate=PV.agenda.sessions(first,addDays(first,1)).some(r=>
+        !(move && move.task===r.task && move.day===r.day) && r.kind===type.value &&
+        r.task.planId===planId && r.task.passage?.key===linked?.key &&
+        S.compact(r.title)===S.compact(title) && r.time===time.value);
       if(duplicate){feedback.textContent='Cette activité est déjà programmée à la même heure.';return;}
-      P.put('tasks',{...item,title,kind:type.value,
+      if(move && first===move.day && time.value===move.time && remind.checked===move.task.remind){
+        PV.modal.close(entry);return;
+      }
+      if(move && !P.skipDates([move])) {feedback.textContent='Cette séance ne peut plus être déplacée.';return;}
+      const saved=P.put('tasks',{...item,title,kind:type.value,planId,passage:linked,until:goal?.end,
         at:first,time:time.value,cadence:cadence.value,weekday:Number(weekday.value),monthDay:new Date(at).getDate(),slots:Number(slots.value)||1,
         remind:remind.checked,done:false,snoozeTo:null});
-      PV.modal.close(entry);H().refresh();PV.ui.toast('Activité programmée.');
+      PV.modal.close(entry);onSaved?.(saved);H().refresh();if(!onSaved) PV.ui.toast('Activité programmée.');
     },'check',true)});
   }
 
-  function openTask(task) {
+  function openTask(task,day=startOfDay(task.at)) {
+    const appointment={taskId:task.id,kind:task.kind,day};
+    const back=document.getElementById('pvjours')?PV.router.path+'?'+PV.agendaView.params():'/bible/agenda';
     const plan=S.data().plans.find(item=>item.id===task.planId);
-    if(plan){continuePlan(plan);return;}
+    if(plan){continuePlan(plan,appointment,back);return;}
     if(task.kind==='meditation'){if(task.passage)H().meditation(task.passage);else PV.bibleSearch.open({onSelect:H().meditation});return;}
     if(task.kind==='reading'){PV.modal.closeAll();PV.bible.open(task.passage||{resume:true});return;}
     if(task.kind==='test'){test();return;}
     if(task.kind==='challenge'||task.kind==='journey'){
       PV.modal.closeAll();PV.router.go(task.kind==='challenge'?'/defi':'/parcours');return;
     }
-    if(task.passage){H().passageSheet(task.passage);return;}
-    PV.modal.closeAll();PV.router.go('/avancer/entrainement');
+    if(task.passage){
+      let id=task.passage.passageId||S.stored(task.passage.key)?.passageId;
+      if(!id && task.kind==='memorize') id=S.add(task.passage,'memorize')?.passageId;
+      if(!id && task.passage.text) {
+        const row=S.add(task.passage);
+        if(row) id='bible:'+row.key;
+      }
+      if(id && PV.store.getPassage(id)){
+        PV.screens.trainingOptions([id],back,{appointment});return;
+      }
+      H().passageSheet(task.passage);return;
+    }
+    PV.screens.trainingOptions(null,back,{appointment,source:task.kind==='review'?'weak':task.kind==='memorize'?'personal':'tous'});
   }
 
   function taskDetail(task) {
-    const entry=PV.modal.open({title:task.title,className:'bible-sheet',body:h('div',{class:'bible-list'},
-      h('p',null,fmtDate(task.at)+' · '+task.time),
-      action('Modifier',()=>{PV.modal.close(entry);schedule({},task);},'edit'),
-      action(task.remind?'Désactiver le rappel':'Activer le rappel',()=>{
-        P.put('tasks',{...task,remind:!task.remind});PV.modal.close(entry);H().refresh();
-      },'bell'),
-      action('Reporter le rappel d’une heure',()=>{
-        P.put('tasks',{...task,snoozeTo:Math.max(P.dueAt(task),Date.now())+3600000});PV.modal.close(entry);H().refresh();
-      },'calendar'),
-      action('Ajouter au calendrier',()=>{
-        const url=URL.createObjectURL(P.calendar(task)), link=h('a',{href:url,download:'proversets-rappel.ics'});
-        document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
-      },'calendar')),
-      footer:action('Marquer comme réalisé',()=>{P.finishTask(task);PV.modal.close(entry);H().refresh();},'check',true)});
+    PV.agendaView.taskDetail(task);
   }
 
   function test({plan}={}) {

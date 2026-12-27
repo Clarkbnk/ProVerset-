@@ -78,6 +78,7 @@
       h('h1', null, 'Progression'),
       h('div', { class: 'sub' }, 'Acquis, régressions et temps actif — sur données datées.')
     ));
+    wrap.appendChild(PV.agendaView.shortcut('progression'));
     wrap.appendChild(periodSelector());
     wrap.appendChild(h('p', { class: 'tiny dim', style: { margin: '8px 2px 0' } }, `${r.label} · ${r.tz}`));
 

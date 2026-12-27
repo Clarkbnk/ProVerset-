@@ -280,7 +280,7 @@
         ...(!offerAttachment?[[m.linked.length?'Voir le programme':'Ajouter à un engagement',
           ()=>m.linked.length ? show('plans') : PV.biblePrograms.attach(S.add(m.passage)),'target']]:[]),
         [m.agenda.some(task=>!task.done)?'Voir la programmation':'Programmer une activité',
-          ()=>m.agenda.some(task=>!task.done)?show('plans'):PV.biblePrograms.schedule({passage:m.passage}),'calendar'],
+          ()=>m.agenda.some(task=>!task.done)?show('plans'):PV.biblePrograms.schedule({passage:m.passage,kind:m.row?.uses?.memorize?'memorize':'reading'}),'calendar'],
         ['Partager',()=>PV.social.prepareQuote({...m.passage,reference:m.passage.ref,verse:m.passage.start}),'share']
       ];
       if (state==='mastered'&&!Object.keys(m.row?.alerts||{}).length) list.shift();
@@ -329,6 +329,7 @@
           memorized ? btn(memorizedLabel,()=>openDetails(m),'check',true) : btn('Mémoriser',()=>memorize(m),'target',true),
           btn('Méditer',meditate,'edit'),
           btn('Partager',()=>PV.social.prepareQuote({...passage,reference:passage.ref,verse:passage.start}),'share')),
+        justAdded ? btn('Planifier la mémorisation',()=>PV.biblePrograms.schedule({passage,kind:'memorize'}),'calendar') : null,
         justAdded&&!m.linked.length ? btn('Ajouter à un engagement',()=>PV.biblePrograms.attach(S.add(passage)),'target') : null,
         h('button',{type:'button',class:'passage-row passage-open-detail',onclick:()=>openDetails(m)},
           icon('chart'),h('strong',null,'Voir la fiche du passage'),icon('chevron')));

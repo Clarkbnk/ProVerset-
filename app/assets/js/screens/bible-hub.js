@@ -5,9 +5,9 @@
   const S = PV.study;
   const P = PV.studyPlans;
   const paths = { home:'/bible', passages:'/bible/passages', progress:'/bible/progression',
-    commitments:'/bible/engagements', agenda:'/bible/engagements?vue=aujourdhui' };
+    commitments:'/bible/engagements', agenda:'/bible/agenda' };
   let books = [], testament = 'NT', openedBook = null, passFilter = 'all', goalsFilter = 'active';
-  let currentRoute = '', backRoute = '/focus', agendaFilter='';
+  let currentRoute = '', backRoute = '/focus';
 
   const go = key => PV.router.go(paths[key] || key);
   const action = (label, run, glyph, primary = false) => h('button',
@@ -35,6 +35,7 @@
 
   function refresh() {
     const view = document.getElementById('view');
+    if (view.querySelector('#pvjours')) return PV.agendaView.refresh();
     if (!view.querySelector('.bible-hub')) return;
     const top = view.scrollTop;
     render(currentRoute,true);
@@ -45,7 +46,11 @@
     const secondary = key !== 'home';
     return h('header',{class:'bible-chrome'},
       h('button',{type:'button',class:'bible-round','aria-label':'Retour',
-        onclick:() => secondary ? go('home') : go(backRoute)},icon('arrowRight','flip')),
+        onclick:() => {
+          if(key==='commitments') go('/bible/engagements?'+PV.agendaView.params('engagements'));
+          else if(secondary) go('home');
+          else go(backRoute);
+        }},icon('arrowRight','flip')),
       h('button',{type:'button',class:'bible-brand','aria-label':'Accueil Bible',onclick:() => go('home')},
         h('img',{src:'assets/branding/logo.webp',alt:'Pro Versets+'})),
       key === 'home'
@@ -101,7 +106,7 @@
       h('div',{class:'bible-tiles'},tile('Livres de la Bible','book',() => PV.bible.open({catalogue:true})),
         tile('Suivi et statistiques','chart',() => go('progress')),
         tile('Passages à mémoriser','target',() => showPassages('pending')),
-        tile('Plans et rappels','bell',() => go('agenda')))
+        tile('Mon calendrier','calendar',() => go('agenda')))
     ];
   }
 
@@ -226,52 +231,29 @@
     const plans = S.data().plans;
     const isActive = plan => { const current=P.progress(plan); return !plan.archived && !current.ended && !!current.left; };
     const active = plans.filter(isActive), finished = plans.filter(plan => !isActive(plan));
-    const filtered = goalsFilter === 'active' ? active : goalsFilter === 'finished' ? finished : goalsFilter==='today' ? [] : plans;
+    const filtered = goalsFilter === 'active' ? active : goalsFilter === 'finished' ? finished : plans;
     const next = active.slice().sort((a,b) => a.end-b.end)[0];
     const former = PV.store.engagements || [];
     const formerActive = former.filter(item=>item.status==='actif'&&item.end>=PV.util.startOfDay(Date.now()));
     const legacy = goalsFilter==='active'?formerActive : goalsFilter==='finished'?former.filter(item=>!formerActive.includes(item)) : former;
-    return [subtitle('Mes engagements','Lecture · Mémorisation · Méditation · Programmes'),
+    return [subtitle('Mes objectifs','Création · Ajustements · Historique'),
       card(h('div',{class:'bible-numbers'},info('En cours',active.length+formerActive.length,'target'),
         info('Terminés',finished.length+former.length-formerActive.length,'check'),
         info('Prochaine échéance',next ? P.progress(next).remainingDays + ' j' : '—','calendar'))),
       h('div',{class:'bible-segments'},
-        ...[['today','Aujourd’hui'],['active','En cours'],['finished','Terminés'],['all','Tous']].map(([key,label]) =>
+        ...[['active','En cours'],['finished','Terminés'],['all','Tous']].map(([key,label]) =>
           h('button',{type:'button','aria-pressed':String(goalsFilter===key),onclick:() => { goalsFilter=key; refresh(); }},label))),
-      ...(goalsFilter==='today' ? agenda() : filtered.length||legacy.length
+      ...(filtered.length||legacy.length
         ? [...filtered.map(plan=>progressCard(plan)),...legacy.map(plan=>{
           const progress=PV.analytics.engagementProgress(plan);
           return card(h('h2',null,plan.title||'Engagement de mémorisation'),bar(progress.mastered,progress.target,'Avancement'),
             h('p',null,progress.mastered+' / '+progress.target+' maîtrisés'),
             action('Voir le suivi',()=>go('/avancer/engagement/'+plan.id),'target'));
         })] : [card(h('p',null,'Aucun engagement dans cette vue.'))]),
-      goalsFilter!=='today' ? action('Nouvel engagement',() => PV.biblePrograms.edit(),'plus',true) : null,
+      action('Nouvel engagement',() => PV.biblePrograms.edit(),'plus',true),
       h('div',{class:'bible-tiles'},tile('Saisie intelligente','sparkle',PV.biblePrograms.natural),
-        tile('Mes préférences','settings',preferences),tile('Mes rappels','bell',() => {goalsFilter='today';refresh();}),
+        tile('Mes préférences','settings',preferences),tile('Mon calendrier','calendar',() => go('agenda')),
         tile('Historique','calendar',() => { goalsFilter='finished'; refresh(); }))];
-  }
-
-  function agenda() {
-    const tasks = S.data().tasks.slice().sort((a,b) => P.dueAt(a)-P.dueAt(b));
-    const kinds={reading:'Lecture',meditation:'Méditation',practice:'Entraînement',game:'Jeu'};
-    const filter=h('select',{class:'input','aria-label':'Type d’activité',
-      onchange:event=>{agendaFilter=event.target.value;refresh();}},
-      h('option',{value:'',selected:!agendaFilter},'Toutes les activités'),
-      Object.entries(kinds).map(([id,name])=>h('option',{value:id,selected:id===agendaFilter},name)));
-    const pending = tasks.filter(task => !task.done&&(!agendaFilter||task.kind===agendaFilter||
-      agendaFilter==='game'&&['challenge','journey','test'].includes(task.kind)));
-    return [h('h2',null,'Mes plans et rappels'),filter,
-      ...(!pending.length ? [card(h('p',null,'Aucune activité programmée.'))] : pending.map(task => {
-        const due = P.dueAt(task)<=Date.now();
-        return card(h('h2',null,task.title),h('p',null,fmtDate(task.at)+' · '+task.time),
-          task.remind && due ? tag('Rappel à traiter','weak') : null,
-          h('div',{class:'bible-actions'},action('Ouvrir',() => PV.biblePrograms.openTask(task),'play',true),
-            action('Détails',() => PV.biblePrograms.taskDetail(task),'calendar')));
-      })),
-      action('Programmer une activité',() => PV.biblePrograms.schedule(),'plus',true),
-      tasks.some(task => task.done || task.history?.length) ? card(h('h2',null,'Historique'),
-        tasks.flatMap(task => (task.history || []).map(event =>
-          h('p',null,task.title + ' · terminée le ' + fmtDate(event.completedAt)))).slice(-20)) : null];
   }
 
   const screens = { home, passages, progress, commitments };
@@ -282,7 +264,7 @@
     const root = h('div',{class:'bible-hub bible-hub-' + key},chrome(key));
     PV.util.clear(view).append(root);
     const q = query();
-    if(!refreshOnly&&key==='commitments')goalsFilter=q.vue==='aujourdhui'?'today':'active';
+    if(!refreshOnly&&key==='commitments')goalsFilter='active';
     if (!refreshOnly && key === 'home' && q.b) {
       PV.bible.open({book:q.b,chapter:q.c,verse:q.v,end:q.e});
     }
@@ -423,7 +405,11 @@
         if (!understanding && !application && !prayer) { alert.textContent='Écris une réflexion, une action ou une prière.'; return; }
         const previous=row.meditations.find(ev=>ev.id===mode.value);
         if (previous) Object.assign(previous,{understanding,application,prayer,updatedAt:Date.now()});
-        else row.meditations.push({id:uid('med'),at:Date.now(),understanding,application,prayer});
+        else {
+          const event={id:uid('med'),at:Date.now(),understanding,application,prayer};
+          row.meditations.push(event);
+          PV.agenda.credit({...event,kinds:['meditation'],keys:[row.key]});
+        }
         S.save(); PV.modal.close(entry); refresh(); PV.ui.toast('Méditation enregistrée.');
       },'check',true)});
   }

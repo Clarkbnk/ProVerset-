@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { listenToVerses, type VerseRange } from './verse-gestures';
 import BookReader from '@jyo/app/book-reader';
 import type { BookDocument } from '@jyo/lib/book-model';
 import '@jyo/app/design.css';
@@ -13,7 +14,6 @@ import './panel.css';
 
 type Book = { id: number; name: string; chapters: number };
 type Address = { book: number; chapter: number; verse?: number; end?: number; edge?: string };
-type VerseRange = { start: number; end?: number };
 type Segment = { block_id: string };
 const query = new URLSearchParams(location.search);
 const profile = query.get('profile');
@@ -112,7 +112,12 @@ function BibleChapter({ id, title, doc, address, count, chapters, previous, next
   const [marks, setMarks] = useState<Record<number,string>>({});
   const [completed, setCompleted] = useState(false);
   const [range, setRange] = useState<VerseRange | null>(null);
-  const suppressVerseClick = useRef(false);
+  const activeRange = useRef<VerseRange|null>(null);
+  const selectRange = (value:VerseRange|null) => {
+    activeRange.current=value;
+    setRange(value);
+  };
+  const openVerses = (start:number,end:number) => send('select',{book:address.book,chapter:address.chapter,start,end});
   useEffect(() => {
     let locallyChanged = false;
     const receive = (event: MessageEvent) => {
@@ -151,10 +156,11 @@ function BibleChapter({ id, title, doc, address, count, chapters, previous, next
         number.dataset.verseNumber=String(verse);
         number.tabIndex=0;
         number.setAttribute('role','button');
-        const label='Voir la fiche du verset '+verse+(statusLabel[status]?' · '+statusLabel[status]:'');
-        number.title=label;
+        const selected=!!range?.end && verse>=range.start && verse<=range.end;
+        const label=selected?'Voir la fiche des versets '+range.start+' à '+range.end:'Voir la fiche du verset '+verse+(statusLabel[status]?' · '+statusLabel[status]:'');
+        number.removeAttribute('title');
         number.setAttribute('aria-label',label);
-        number.setAttribute('aria-pressed',String(range?.start===verse && !range.end));
+        number.setAttribute('aria-pressed',String(selected || range?.start===verse));
       }
     };
     const observer=new MutationObserver(decorate);
@@ -165,73 +171,8 @@ function BibleChapter({ id, title, doc, address, count, chapters, previous, next
   useEffect(()=>{
     const root=document.getElementById('root');
     if(!root)return;
-    let press: {id:number;verse:number;x:number;y:number;at:number} | null=null;
-    const numberAt=(target:EventTarget|null)=>{
-      const verse=Number(target instanceof Element && target.closest<HTMLElement>('[data-verse-number]')?.dataset.verseNumber);
-      return Number.isInteger(verse) && verse>=1 && verse<=count ? verse : 0;
-    };
-    const openVerses=(start:number,end=start)=>send('select',{book:address.book,chapter:address.chapter,start,end});
-    const holdVerse=(verse:number)=>{
-      if (!range || range.end) { setRange({ start:verse }); return; }
-      const start=Math.min(range.start,verse), end=Math.max(range.start,verse);
-      setRange({start,end});
-      openVerses(start,end);
-    };
-    const down=(event:PointerEvent)=>{
-      const verse=numberAt(event.target);
-      if (!event.isPrimary) { press=null; return; }
-      suppressVerseClick.current=false;
-      press=verse && event.button===0 ? {id:event.pointerId,verse,x:event.clientX,y:event.clientY,at:event.timeStamp} : null;
-    };
-    const move=(event:PointerEvent)=>{
-      if (press?.id!==event.pointerId || Math.hypot(event.clientX-press.x,event.clientY-press.y)<12) return;
-      press=null;
-      suppressVerseClick.current=true;
-    };
-    const cancel=()=>{ press=null; };
-    const up=(event:PointerEvent)=>{
-      const held=press;
-      press=null;
-      if (!held || event.pointerId!==held.id || held.verse!==numberAt(event.target) || event.timeStamp-held.at<500) return;
-      suppressVerseClick.current=true;
-      event.preventDefault();
-      holdVerse(held.verse);
-    };
-    const click=(event:MouseEvent)=>{
-      const verse=numberAt(event.target);
-      if(!verse)return;
-      event.preventDefault();
-      if (suppressVerseClick.current) { suppressVerseClick.current=false; return; }
-      if(window.getSelection()?.toString())return;
-      setRange(null);
-      openVerses(verse);
-    };
-    const keydown=(event:KeyboardEvent)=>{
-      if (event.key==='Escape' && range && !range.end) { setRange(null);return; }
-      const verse=numberAt(event.target);
-      if(!verse || !['Enter',' '].includes(event.key) || event.repeat)return;
-      event.preventDefault();
-      if(event.shiftKey)holdVerse(verse);
-      else { setRange(null);openVerses(verse); }
-    };
-    const menu=(event:MouseEvent)=>{ if(numberAt(event.target))event.preventDefault(); };
-    root.addEventListener('pointerdown',down,true);
-    root.addEventListener('pointermove',move,true);
-    root.addEventListener('pointercancel',cancel,true);
-    root.addEventListener('pointerup',up,true);
-    root.addEventListener('click',click,true);
-    root.addEventListener('keydown',keydown,true);
-    root.addEventListener('contextmenu',menu,true);
-    return ()=>{
-      root.removeEventListener('pointerdown',down,true);
-      root.removeEventListener('pointermove',move,true);
-      root.removeEventListener('pointercancel',cancel,true);
-      root.removeEventListener('pointerup',up,true);
-      root.removeEventListener('click',click,true);
-      root.removeEventListener('keydown',keydown,true);
-      root.removeEventListener('contextmenu',menu,true);
-    };
-  },[address.book,address.chapter,count,range]);
+    return listenToVerses(root,count,()=>activeRange.current,selectRange,openVerses);
+  },[address.book,address.chapter,count]);
   const initial = useState(() => address.verse || address.edge ? { block_id: `v-${id}-${Math.min(count, address.verse || (address.edge === 'end' ? count : 1))}`, offset: 0, exact: true } : read(key + '.position', {}))[0];
   const progress = (value: any) => {
     save(key + '.position', value);
@@ -253,9 +194,12 @@ function BibleChapter({ id, title, doc, address, count, chapters, previous, next
       <button onClick={onCatalogue}>Livres de la Bible</button>
       <button onClick={()=>send('select',{book:address.book,chapter:address.chapter,start:1,end:count})}>Actions sur le chapitre</button>
       <button onClick={complete} disabled={completed}>{completed?'Chapitre terminé':'Marquer le chapitre comme terminé'}</button>
-    </>}/>{range && !range.end && <div className="bible-verse-range">
-      <span role="status">Départ au verset {range.start}. Maintiens un autre numéro.</span>
-      <button type="button" onClick={()=>setRange(null)}>Annuler</button>
+    </>}/>{range && <div className="bible-verse-range">
+      {range.end ? <>
+        <span role="status">Verset{range.start!==range.end?'s':''} {range.start}{range.start!==range.end?'–'+range.end:''}</span>
+        <button className="bible-range-open" type="button" onClick={()=>openVerses(range.start,range.end!)}>Voir la fiche</button>
+      </> : <span role="status">Départ au verset {range.start}. Maintiens un autre numéro.</span>}
+      <button type="button" onClick={()=>selectRange(null)}>Annuler</button>
     </div>}</>;
 }
 

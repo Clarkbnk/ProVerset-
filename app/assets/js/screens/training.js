@@ -61,7 +61,7 @@
     return arr.slice(0,limit);
   }
 
-  function startSession(source, ids, format = 'mixed', back = '/avancer',limit=5) {
+  function startSession(source, ids, format = 'mixed', back = '/avancer',limit=5,appointment=null) {
     const queue=buildQueue(source,ids,format,limit);
     if (!queue.length) {
       toast(source === 'tous' && PV.study.data().preferReadBooks
@@ -76,6 +76,8 @@
     state.idsKey = ids ? ids.join(',') : null;
     state.format = format;
     state.back = back;
+    state.appointment = appointment;
+    state.credited = false;
     state.limit = limit;
     state.ratings = {};
     state.lastAudioIndex=null;
@@ -101,7 +103,7 @@
     if (!saved?.queue.length) return false;
     const queue = saved.queue.map(id => PV.store.getPassage(id));
     if (queue.some(passage => !passage) || !queue[saved.index]) return false;
-    Object.assign(state,{ratings:{},limit:5},saved,{queue});
+    Object.assign(state,{ratings:{},limit:5,appointment:null,credited:false},saved,{queue});
     if(!state.revealed)state.lastAudioIndex=null;
     tracker?.stop();
     tracker = PV.store.startActivity('entrainement');
@@ -135,7 +137,7 @@
       notice.textContent=list.length ? 'Séance sans note · '+list.length+' passage(s)' : 'Aucun passage compatible. Essaie une autre liste ou un autre exercice.';
     }
     function start() {
-      if(!startSession(ids?.length?'ids':source.value,ids,format.value,back,Number(length.value)))return;
+      if(!startSession(ids?.length?'ids':source.value,ids,format.value,back,Number(length.value),initial.appointment))return;
       PV.modal.close(entry,true);
       if(state.format==='words')openWord();else PV.router.go('/avancer/entrainement');
     }
@@ -321,13 +323,20 @@
     state.queue = [];
     const back = query().back || state.back;
     remember();
-    PV.router.go(['/bible/passages','/bible/engagements'].includes(back) ? back : '/avancer');
+    PV.router.go(['/bible/passages','/bible/engagements','/bible/agenda'].includes(back.split('?')[0]) ? back : '/avancer');
   }
 
   function saveSummary() {
     const ids=state.queue.slice(0,state.index+Number(state.revealed)).map(passage=>passage.id);
-    if(ids.length&&!PV.store.isDemo()&&!PV.sim) PV.study.data().lastTraining={at:Date.now(),ids,
-      review:ids.filter(id=>state.ratings?.[id]==='review'),known:ids.filter(id=>state.ratings?.[id]==='known')};
+    if(ids.length&&!PV.store.isDemo()&&!PV.sim) {
+      const at=Date.now();
+      PV.study.data().lastTraining={at,ids,review:ids.filter(id=>state.ratings?.[id]==='review'),
+        known:ids.filter(id=>state.ratings?.[id]==='known')};
+      if(!state.finished) return;
+      state.credited=PV.agenda.credit({id:'training-'+state.startedAt,at,appointment:state.appointment,
+        kinds:state.appointment?[state.appointment.kind]:['practice'],
+        keys:ids.map(id=>PV.study.gameKey(PV.store.getPassage(id))).filter(Boolean)});
+    }
   }
 
   function showSummary() {
@@ -345,6 +354,7 @@
       h('div', { class: 'empty' },
         h('div', { class: 'glyph', html: icon('check') }),
         h('h3', null, 'Série terminée'),
+        state.credited?h('p',null,'Séance ajoutée au bilan de tes engagements.'):null,
         h('p', null, `${state.queue.length} ${plural(state.queue.length, 'passage passé', 'passages passés')} en revue, sans note ni microphone.`),
         h('p',null,Object.values(state.ratings||{}).filter(value=>value==='review').length+' à revoir'),
         h('div', { class: 'action-row', style: { marginTop: '18px', justifyContent: 'center' } },

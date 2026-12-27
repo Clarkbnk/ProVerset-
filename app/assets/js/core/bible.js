@@ -22,7 +22,7 @@
     const target = destination(address);
     if (!target) { PV.ui.toast('Cette référence biblique est indisponible.'); return; }
     const params = new URLSearchParams();
-    params.set('v-build','2.44.4');
+    params.set('v-build','2.45.2');
     if (target.method === 'catalogue') params.set('open','catalogue');
     if (target.method === 'navigate') {
       params.set('b',target.book);
