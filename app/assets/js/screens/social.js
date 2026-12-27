@@ -228,7 +228,8 @@
     }));
     root.append(form, h('div', { class: 'pv-online-actions' },
       button(signup || recover ? 'Se connecter' : 'Créer un compte', () => showAuth(root, finish, signup || recover ? 'signin' : 'signup')),
-      !recover ? button('Mot de passe oublié', () => showAuth(root, finish, 'recover')) : null));
+      !recover ? button('Mot de passe oublié', () => showAuth(root, finish, 'recover')) : null,
+      PV.online.dual && location.hash==='#/compte' ? button(PV.online.legacy?'Ouvrir mon compte en ligne':'Retrouver mon compte mobile d’origine',()=>PV.online.switchSpace(PV.online.legacy?'web':'mobile')) : null));
   }
 
   async function copy(value, success) {
@@ -254,6 +255,7 @@
         isIOS() ? null : button('Offrir un abonnement',()=>PV.router.go('/cadeaux')),
         isIOS() ? null : button('Mes cadeaux',()=>PV.router.go('/mes-cadeaux')),
         ...(!isIOS()?['Google','Apple'].map(provider=>button('Associer '+provider,()=>PV.identity.connect(provider.toLowerCase(),true).catch(e=>PV.ui.toast(e.message)))):[]),
+        PV.online.dual ? button(PV.online.legacy?'Ouvrir mon compte en ligne':'Retrouver mon compte mobile d’origine',()=>PV.online.switchSpace(PV.online.legacy?'web':'mobile')) : null,
         button('Se déconnecter', action(root, PV.online.signout, account)), button('Accueil', () => PV.router.go('/focus')),
         moderationReady() ? h('button', { type: 'button', class: 'btn btn-quiet pv-delete-account', onclick: () => deleteAccount(show) },
           icon('trash'), 'Supprimer mon compte') : null));
@@ -361,7 +363,7 @@
         h('p',null,'Montant à vérifier en dollars US'),h('strong',null,dollars(data.cost)),
         h('small',null,id),h('p',null,data.approved?'Le nouveau lien remplacera le lien précédent.':'Confirme uniquement après réception du montant intégral.'));
       confirm.append(button(data.approved?'Remplacer le lien privé':'Je confirme avoir reçu le paiement',action(confirm,()=>api('pass_confirm',{id}),result=>{
-        const link=PV.util.publicOrigin()+location.pathname+'#/activation/'+result.token;
+        const link=PV.identity.giftLink('activation',result.token);
         PV.modal.replaceBody(entry,h('div',{class:'pv-online-form'},h('p',null,'À transmettre uniquement à @'+data.pseudo),
           h('textarea',{class:'input',readonly:true,rows:4,value:link}),button('Copier le lien privé',()=>copy(link,'Lien copié.'),true)),'Lien individuel');
       }),true));
@@ -370,65 +372,6 @@
   }
 
   const dollars=n=>(n/100).toLocaleString('fr-FR',{style:'currency',currency:'USD'});
-  function activation(ctx){
-    const token=ctx.params.token.toLowerCase(),root=layout('Mon pass Pro Versets+','/focus');
-    const show=async()=>{
-      PV.util.clear(root);
-      if(!/^[a-f0-9]{64}$/.test(token)){root.textContent='Lien invalide.';return}
-      if(!PV.online.account)return showAuth(root,show);
-      const panel=h('section',{class:'panel pv-online-form'},h('p',null,'Vérification du lien…'));
-      root.append(panel);
-      try{
-        const data=await api('pass_preview',{token});
-        PV.util.clear(panel);
-        panel.append(h('h2',null,'Pass '+(data.tier===2?'Pro+':'Pro')+' · @'+PV.online.account.pseudo),
-          h('p',null,'Fin de validité le '+dateTime(data.until)));
-        if(data.activated){
-          await PV.passes.refresh();
-          panel.append(h('strong',null,Date.parse(data.until)>Date.now()?'Pass activé ✓':'Ce pass a expiré.'),
-            button('Mon profil',()=>{PV.router.go('/focus',{replace:true});setTimeout(()=>PV.passes.open(),100)},true));
-        }else{
-          if(!isIOS())panel.append(h('p',null,'Paiement confirmé · '+dollars(data.cost)));
-          panel.append(button('Activer mon pass',action(panel,async()=>{
-            await api('pass_redeem',{token});
-            await PV.online.refresh().catch(()=>{});
-          },show),true));
-        }
-      }catch(error){panel.textContent=error.message;panel.append(button('Réessayer',show),button('Changer de compte',()=>PV.router.go('/compte')))}
-    };
-    show();
-  }
-
-  function access(ctx) {
-    const root=layout('Mon accès Pro Versets+','/focus');
-    const token=ctx.params.token.toLowerCase();
-    root.append(h('p',{role:'status'},'Chargement du lien…'));
-    if(!/^[a-f0-9]{64}$/.test(token)) {root.textContent='Lien d’accès invalide.';return;}
-    const show=async()=>{
-      try {
-        const pass=await api('access_preview',{token});
-        if(!root.isConnected)return;
-        PV.util.clear(root);
-        const panel=h('section',{class:'panel pv-online-form'},h('h2',null,'Pass '+offerNames[pass.tier]+' · 18 mois'));
-        root.append(panel);
-        const activate=action(panel,()=>api('access_redeem',{token}),async result=>{
-          await PV.online.refresh().catch(()=>{});
-          if(panel.isConnected) PV.util.clear(panel).append(h('h2',null,'Accès activé'),
-            h('p',{role:'status'},'Ton accès expire le '+dateTime(result.until)+'.'),button('Ouvrir mon compte',()=>PV.router.go('/compte'),true));
-        });
-        if(pass.activated) panel.append(h('p',null,pass.until?'Accès activé jusqu’au '+dateTime(pass.until)+'.':'Ce lien a déjà été utilisé.'));
-        else panel.append(h('p',null,'Connecte-toi avec le pseudo prévu par le gestionnaire pour activer l’accès.'),
-          button('Activer mon accès',()=>{
-            if(PV.online.account){activate();return;}
-            const host=h('div',{class:'pv-online'});
-            const auth=PV.modal.open({title:'Mon compte Pro Versets+',body:host});
-            showAuth(host,()=>{PV.modal.close(auth);activate();});
-          },true));
-      } catch(error){if(root.isConnected)root.textContent=error.message;}
-    };
-    show();
-  }
-
   function card(link) {
     const url = linkFor(link.id);
     const host = link.kind === 'challenge' ? challengeHost(link) : null;
@@ -1014,5 +957,5 @@
     poll();
   }
 
-  PV.social = { hub, account, invite, create, prepareQuote, activation, access, discovery, showAuth };
+  PV.social = { hub, account, invite, create, prepareQuote, discovery, showAuth };
 })(window.PV);

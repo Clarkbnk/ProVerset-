@@ -16,6 +16,13 @@ Pour garder un compte existant, se connecter par pseudo, puis ouvrir **Mon compt
 - **Bénéficiaire** ouvre la carte, vérifie son compte et les dates, puis confirme. Le lien sans réservation appartient au premier compte admissible qui confirme. Un cadeau ne peut être activé par son auteur. Après activation, le destinataire peut laisser un merci privé. Le prix et le motif interne restent absents de sa carte.
 - Pro et Pro+ déjà activés gardent leurs dates. Le cadeau commence après la dernière période réservée. Une période offerte ne crée pas de crédit monétaire pour un changement d’offre. Dans le profil, les périodes futures sont indiquées dans « Gérer mon abonnement ».
 
+## Recevoir un lien depuis la version 2.50
+
+- Le pass personnel s’active dès l’ouverture du lien par son destinataire connecté. La carte cadeau attend « Accepter mon cadeau ». Un second clic retrouve les dates de la même activation. Le partage et l’aperçu du lien ne consomment aucun cadeau.
+- Les nouveaux liens utilisent `/recevoir#/activation/…` et `/recevoir#/cadeau/…`. Garder le fragment privé et ne jamais le demander au destinataire dans une capture d’écran. Les anciens liens restent valides.
+- À la première visite sans compte reconnu, la page propose la boutique adaptée et l’accès par navigateur. Après installation, rouvrir le message et toucher le même lien. Si nécessaire, se connecter au compte bénéficiaire. L’application mobile distingue l’ancien compte mobile du compte en ligne. Le changement se fait depuis « Mon compte ».
+- Une nouvelle version signée de l’application est nécessaire pour recevoir les liens HTTPS directement. Avant sa diffusion, vérifier le fichier Apple sur les quatre domaines, publier le fichier Android `/.well-known/assetlinks.json` issu de Play Console avec le certificat de signature de la version distribuée, puis tester sur appareils physiques depuis un message reçu.
+
 ## Mise en service après validation
 
 1. Sur le projet Supabase ProVersets Plus, appliquer `backend/subscriptions.sql` après les migrations de base et d’accès, puis `backend/identity.sql` et `backend/gifts.sql`. Déployer ensuite `backend/index.ts` pour la fonction existante `proversets` et publier le dossier web `app`. Le client utilise la clé publiable du projet. Les secrets restent côté serveur.

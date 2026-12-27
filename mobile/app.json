@@ -17,7 +17,13 @@
         "NSSpeechRecognitionUsageDescription": "PRO VERSETS+ transcrit votre récitation pour vérifier les versets.",
         "NSMicrophoneUsageDescription": "PRO VERSETS+ utilise le micro pour écouter les versets que vous récitez.",
         "NSPhotoLibraryUsageDescription": "PRO VERSETS+ accède à vos photos uniquement si vous choisissez vous-même une image à joindre."
-      }
+      },
+      "associatedDomains": [
+        "applinks:pro-versets-plus-chi.vercel.app",
+        "applinks:pro-versets-plus.vercel.app",
+        "applinks:pro-versets-plus-bnk.vercel.app",
+        "applinks:bnk-five.vercel.app"
+      ]
     },
     "android": {
       "package": "com.proversetsplus.app",
@@ -33,6 +39,38 @@
       ],
       "permissions": [
         "android.permission.RECORD_AUDIO"
+      ],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "pro-versets-plus-chi.vercel.app",
+              "path": "/recevoir"
+            },
+            {
+              "scheme": "https",
+              "host": "pro-versets-plus.vercel.app",
+              "path": "/recevoir"
+            },
+            {
+              "scheme": "https",
+              "host": "pro-versets-plus-bnk.vercel.app",
+              "path": "/recevoir"
+            },
+            {
+              "scheme": "https",
+              "host": "bnk-five.vercel.app",
+              "path": "/recevoir"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
       ]
     },
     "plugins": [

@@ -2,7 +2,7 @@
    Stratégie : précache de la coque applicative, puis cache-first pour les
    ressources locales et network-first pour la navigation (mise à jour douce). */
 
-const VERSION = 'pv-v2.49.0';
+const VERSION = 'pv-v2.50.0';
 const SHELL = [
   './',
   './index.html',
@@ -23,7 +23,7 @@ const SHELL = [
   './assets/css/experience.css?v=2.43.3',
   './assets/css/branding.css?v=2.47.0',
   './assets/branding/ouverture.jpg',
-  './assets/js/opening.js?v=2.49.0',
+  './assets/js/opening.js?v=2.50.0',
   './assets/css/studio-realism.css',
   './assets/css/bible-hub.css',
   './assets/css/agenda.css?v=2.45.1',
@@ -115,9 +115,9 @@ const SHELL = [
   './assets/img/parcours/emblem_lion.svg',
   './assets/js/core/util.js',
   './assets/js/core/store.js',
-  './assets/js/core/online.js?v=2.49.0',
-  './assets/js/core/subscriptions.js?v=2.49.0',
-  './assets/js/screens/subscriptions.js?v=2.49.0',
+  './assets/js/core/online.js?v=2.50.0',
+  './assets/js/core/subscriptions.js?v=2.50.0',
+  './assets/js/screens/subscriptions.js?v=2.50.0',
   './assets/css/subscription.css?v=2.48.0',
   './assets/js/core/experience.js?v=2.43.2',
   './assets/js/core/game-studio.js?v=2.48.0',
@@ -142,9 +142,9 @@ const SHELL = [
   './assets/js/engine/session.js?v=2.43.2',
   './assets/js/screens/opening-scene.js',
   './assets/js/screens/focus.js?v=2.45.1',
-  './assets/js/screens/identity.js?v=2.49.0',
-  './assets/css/identity.css?v=2.49.0',
-  './assets/js/screens/social.js?v=2.49.0',
+  './assets/js/screens/identity.js?v=2.50.0',
+  './assets/css/identity.css?v=2.50.0',
+  './assets/js/screens/social.js?v=2.50.0',
   './assets/js/screens/bible-hub.js?v=2.45.1',
   './assets/js/screens/bible-search.js?v=2.48.0',
   './assets/js/screens/bible-programs.js?v=2.48.0',
@@ -170,7 +170,7 @@ const SHELL = [
   './assets/js/data/kids-deck.js?v=2.44.2',
   './assets/js/engine/kids.js?v=2.44.2',
   './assets/js/screens/kids.js?v=2.48.0',
-  './assets/js/app.js?v=2.49.0',
+  './assets/js/app.js?v=2.50.0',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png'
 ];

@@ -158,7 +158,7 @@ begin
   token_hash_value:=extensions.digest(input->>'token','sha256');
   select o.* into req from proversets.pass_orders o where o.account_id=actor and o.link_hash=token_hash_value and o.approved_at is not null for update;
   if not found then return jsonb_build_object('error','Lien invalide ou réservé à un autre compte.');end if;
-  if req.activated_at is not null then return jsonb_build_object('until',req.ends,'tier',req.tier,'activated',true);end if;
+  if req.activated_at is not null then return jsonb_build_object('until',req.ends,'start',req.begins,'tier',req.tier,'activated',true,'already',true);end if;
   if prev.id is distinct from req.prior then return jsonb_build_object('error','Abonnement modifié. Contacte le gestionnaire.');end if;
   req.begins:=case when req.operation='renew' then greatest(tm,prev.ends) else tm end;
   req.ends:=case when req.operation='keep' then req.prior_end else req.begins+interval '15 months' end;
@@ -168,7 +168,7 @@ begin
     -- Compatibilité avec la synchronisation du lecteur et les anciens bilans.
     update proversets.accounts set premium_until=greatest(premium_until,req.ends) where id=actor;
   end if;
-  return jsonb_build_object('until',req.ends,'tier',req.tier,'cost',req.amount,'activated',action='pass_redeem');
+  return jsonb_build_object('until',req.ends,'start',req.begins,'tier',req.tier,'cost',req.amount,'activated',action='pass_redeem');
 end $$;
 revoke all on function public.pv_subscription(text,jsonb,text) from public,anon,authenticated;
 grant execute on function public.pv_subscription(text,jsonb,text) to service_role;

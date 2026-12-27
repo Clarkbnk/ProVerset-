@@ -22,6 +22,7 @@ import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import Constants from 'expo-constants';
 import WebHost from './modules/web-host';
+import { hashFromLink } from './src/pass-links';
 import { buildBridgeScript } from './src/bridge';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -54,17 +55,7 @@ async function readStorageBackup(): Promise<Record<string, string> | null> {
   }
 }
 
-/** proversets://lien/abc ou https://…/#/lien/abc → #/lien/abc */
-function hashFromLink(url: string | null | undefined): string | null {
-  if (!url) return null;
-  const scheme = url.match(/^proversets:\/\/\/?(.*)$/i);
-  if (scheme) return scheme[1] ? '#/' + scheme[1].replace(/^#?\/?/, '') : null;
-  if (url.startsWith(PUBLIC_ORIGIN)) {
-    const hash = url.indexOf('#');
-    return hash >= 0 ? url.slice(hash) : null;
-  }
-  return null;
-}
+
 
 export default function App() {
   return (
@@ -292,7 +283,7 @@ function AppWebView({ port, storageBackup, initialHash }: Boot) {
   useEffect(() => {
     const subscription = Linking.addEventListener('url', ({ url }) => {
       const hash = hashFromLink(url);
-      if (hash) inject(`location.hash=${JSON.stringify(hash)};`);
+      if (hash) inject(`if(location.hash===${JSON.stringify(hash)}){window.PV?.router?.render()}else{location.hash=${JSON.stringify(hash)}}`);
     });
     return () => subscription.remove();
   }, [inject]);

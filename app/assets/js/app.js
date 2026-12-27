@@ -146,12 +146,12 @@
     { path: '/accueil', immersive:true, render:()=>PV.identity.start() },
     { path: '/auth', immersive:true, render:()=>PV.identity.complete() },
     { path: '/cadeaux', immersive:true, render:()=>PV.identity.giftPage() },
-    { path: '/mes-cadeaux', immersive:true, render:()=>PV.identity.giftPage(null,'history') },
-    { path: '/cadeau/:token', immersive:true, render:c=>PV.identity.giftPage(c.params.token) },
+    { path: '/mes-cadeaux', immersive:true, render:()=>PV.identity.giftPage('history') },
+    { path: '/cadeau/:token', immersive:true, render:c=>PV.identity.delivery('cadeau',c.params.token) },
     { path: '/compte', tab: 'focus', immersive: true, render: () => PV.social.account() },
     { path: '/lien/:id', tab: 'focus', immersive: true, render: (c) => PV.social.invite(c) },
-    { path: '/activation/:token', tab: 'focus', immersive: true, render: (c) => PV.social.activation(c) },
-    { path: '/pass/:token', tab: 'focus', immersive: true, render: (c) => PV.social.access(c) },
+    { path: '/activation/:token', tab: 'focus', immersive: true, render: (c) => PV.identity.delivery('activation',c.params.token) },
+    { path: '/pass/:token', tab: 'focus', immersive: true, render: (c) => PV.identity.delivery('pass',c.params.token) },
     { path: '/parametres', tab: 'focus', sub: true, render: (c) => PV.screens.parametres(c) },
     { path: '/admin', tab: 'focus', sub: true, render: (c) => PV.screens.admin(c) }
   ];

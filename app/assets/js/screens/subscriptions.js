@@ -148,7 +148,7 @@ function pass(){
    const extra=t===1?`<div class="banner"><div class="row gold">${icon('group')}<b>Avec Pro+</b></div><p>Invite ton groupe et suis les progrès de chacun.</p></div>`:'';
    view(labels[0],button('edit',who,'profile')+button('sub',pass(),'block')+
      (alert?list(item('expiry','bell',alert)): '')+
-     list(item('sub','card','Gérer mon abonnement'),item('gifts','box','Offrir un abonnement'),item('sent','history','Mes cadeaux'),item('benefits','book','Mes '+count(t)+' accès'),item('history','history','Historique des paiements'),item('receive','link','Activer un pass reçu'),item('account','menu',owner?'Compte et connexion':'Créer un compte ou se connecter'))+extra,
+     list(item('sub','card','Gérer mon abonnement'),item('gifts','box','Offrir un abonnement'),item('sent','history','Mes cadeaux'),item('benefits','book','Mes '+count(t)+' accès'),item('history','history','Historique des paiements'),item('account','menu',owner?'Compte et connexion':'Créer un compte ou se connecter'))+extra,
      isGift?button('sub','Gérer mon pass offert'):t===1?button('upgrade','Passer à Pro+ · '+money(pricing(0).cost)+' '+icon('arrow'))+dim('Ton échéance du '+date(end)+' reste la même.'):t===2?button('renew','Prolonger mon pass'):button('offers','Découvrir les pass'));
  }
 function sub(){
@@ -156,7 +156,7 @@ function sub(){
  const panel=t?`<div class="panel">${pair('Activation',date(from))}${pair('Fin de validité',date(end))}
  ${t===1&&!isGift?pair('Valeur restante',`<span class="credit">${money(pricing(0).credit)}</span>`):''}
  ${pair('Renouvellement','Manuel')}</div>`:help('Le pass gratuit est sans limite de durée. Les compteurs sont remis à zéro à minuit.');
- view(labels[1],pass()+panel+(isGift?dim('Pass offert · 15 mois'): '')+scheduled.map(x=>dim((x.op==='gift'?'Cadeau ':'Prolongation ')+tiers[x.tier]+' · du '+date(utc(x.from))+' au '+date(utc(x.end)))).join('')+list(item('gifts','box','Offrir un abonnement'),item('benefits','book','Mes '+count(t)+' accès'),item('offers','compare','Voir les offres'),...(t?[item('renew','calendar','Prolonger de 15 mois','À partir du '+date(scheduled.length?utc(scheduled.at(-1).end):end))]:[item('quota','clock','Mes limites du jour')]),item('receive','link','Activer un pass reçu'),item('history','history','Mon historique')),
+ view(labels[1],pass()+panel+(isGift?dim('Pass offert · 15 mois'): '')+scheduled.map(x=>dim((x.op==='gift'?'Cadeau ':'Prolongation ')+tiers[x.tier]+' · du '+date(utc(x.from))+' au '+date(utc(x.end)))).join('')+list(item('gifts','box','Offrir un abonnement'),item('benefits','book','Mes '+count(t)+' accès'),item('offers','compare','Voir les offres'),...(t?[item('renew','calendar','Prolonger de 15 mois','À partir du '+date(scheduled.length?utc(scheduled.at(-1).end):end))]:[item('quota','clock','Mes limites du jour')]),item('history','history','Mon historique')),
  isGift?button('offers','Voir les offres'):t===1?button('upgrade','Passer à Pro+ · '+money(pricing(0).cost)):t?button('renew','Renouveler Pro+ · 5 $'):button('offers','Choisir un pass'));
 }
 function benefits(t){
@@ -229,7 +229,7 @@ function migrate(){
    view(labels[5],`<div class="between"><span class="cap">Pass ${tiers[o.t]} · @${name}</span><span class="tag">${types[o.op]}</span></div>`+
      receipt(o)+`<div class="panel stack"><h3>Règlement sur WhatsApp</h3>${['Envoie la demande au +237 699 742 342.','Vérifie le montant avec le gestionnaire avant de payer.','Ouvre le lien privé reçu et active ton pass.'].map((x,i)=>`<div class="row"><span class="num">${i+1}</span><span class="col">${x}</span></div>`).join('')}</div>`+
      help('Devis valable jusqu’au '+valid+'. '+(o.op==='keep'?'Active ton lien avant la fin du pass actuel. Ton échéance reste la même.':o.op==='renew'?'Tes 15 mois s’ajoutent à la période actuelle.':'La date de fin dépend du jour d’activation.'))+
-     list(section('Voir mon message',esc(msg))),button('message',icon('whatsapp')+'Continuer sur WhatsApp')+link('receive','J’ai reçu mon lien'));
+     list(section('Voir mon message',esc(msg))),button('message',icon('whatsapp')+'Continuer sur WhatsApp')+dim('Après confirmation, touche le lien reçu pour activer ton pass.'));
  }
  function historyPage(){
    const expense=events.reduce((s,x)=>s+x.cost,0);
@@ -238,7 +238,7 @@ function migrate(){
  }
  function proof(i){
    const o=events[i];
-   openSheet('Reçu de paiement',`<div class="panel stack"><span class="cap">Pass ${tiers[o.t]} · ${name}</span>${pair('Date',date(o.at))}${pair('Opération',o.kind)}${o.credit?pair('Crédit déduit',money(o.credit)):''}${pair('Montant réglé',money(o.cost),'gold')}${pair('Fin de validité',o.until?date(o.until):o.expiredLink?'Délai dépassé':'À activer')}<small>Commande ${esc(o.id)}</small></div>`+(o.expiredLink?help('Contacte le gestionnaire avec ce numéro de commande pour vérifier ton règlement.'):button(o.until?'close':'receive',o.until?'Fermer':'Activer mon pass','act')));
+   openSheet('Reçu de paiement',`<div class="panel stack"><span class="cap">Pass ${tiers[o.t]} · ${name}</span>${pair('Date',date(o.at))}${pair('Opération',o.kind)}${o.credit?pair('Crédit déduit',money(o.credit)):''}${pair('Montant réglé',money(o.cost),'gold')}${pair('Fin de validité',o.until?date(o.until):o.expiredLink?'Délai dépassé':'À activer')}<small>Commande ${esc(o.id)}</small></div>`+(o.expiredLink?help('Contacte le gestionnaire avec ce numéro de commande pour vérifier ton règlement.'):(o.until?'':dim('Touche le lien reçu pour activer ton pass.'))+button('close','Fermer','act')));
  }
  function expiry(){
    view(labels[7],`<div class="coin">${icon('bell')}</div><h2 class="center">${service.notice()}</h2>`+pass()+help('Après expiration, tu retrouves les limites du pass gratuit. Tes listes et tes résultats sont conservés.'),
@@ -252,14 +252,6 @@ function migrate(){
      `<div class="banner"><b class="gold">Avec Pro · 2 $ pour 15 mois</b><p>Joue, lis et entraîne-toi sans limite.</p></div>`,
      button('offers','Découvrir Pro')+link('exit','Continuer gratuitement'));
  }
- function receive(){
-   openSheet('Activer un pass reçu',dim('Colle le lien privé reçu après ton paiement.')+'<input aria-label="Lien privé" id="token" autocomplete="off" placeholder="https://…">'+button('preview','Vérifier le lien'));
- }
- function preview(){
-   const match=$('#token').value.trim().match(/(?:^|#\/)(activation|pass|cadeau)\/([a-f0-9]{64})$/i);
-   if(!match){$('#token').setCustomValidity('Colle le lien complet reçu.');$('#token').reportValidity();return}
-   close();PV.router.go('/'+match[1].toLowerCase()+'/'+match[2]);
- }
  async function dispatch(k){
    if(k.startsWith('receipt'))return proof(+k.slice(7));
    if(k.startsWith('plan')){plan=+k.slice(-1);return offers()}
@@ -269,7 +261,7 @@ function migrate(){
      back,home,exit:close,close:()=>modal.close(),sub:()=>go(1),benefits:()=>benefits(subscribed),features:()=>benefits(plan),compare:()=>go(3),
      offers:()=>{plan=subscribed===1?2:subscribed||1;go(2)},quota:()=>go(8),expiry:()=>go(7),
      gifts:()=>{close();PV.router.go('/cadeaux')},sent:()=>{close();PV.router.go('/mes-cadeaux')},
-     history:()=>owner?go(6):login(6),receive,preview,upgrade:()=>go(4),renew:()=>checkout(subscribed),pay:()=>checkout(2),
+     history:()=>owner?go(6):login(6),upgrade:()=>go(4),renew:()=>checkout(subscribed),pay:()=>checkout(2),
      edit:()=>{close();PV.screens.transverse.editProfile()},account:()=>{close();PV.router.go('/compte')},
      message:()=>{
        if(Date.now()>=Date.parse(order.validUntil))throw Error('Devis expiré. Reviens au choix du pass pour le recalculer.');

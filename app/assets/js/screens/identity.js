@@ -51,7 +51,6 @@ const status=txt=>`<div><span class="sticker">${icon('check')}${txt}</span></div
 const giftList=s=>`<div class="card stack">${line('Pass '+tiers[s.t],s.q+' × 15 mois')}${line('Valeur',s.q*prices[s.t]+' $')}${s.admin?line('Prise en charge','− '+s.q*prices[s.t]+' $'):''}${line('Total à payer',`<span class="price">${price(s)}</span>`)}</div>`;
 function gifts(s){
  const t=s.t,q=s.q,admin=s.admin;
- if(s.i===2)return receive(s);
  return bar(admin?'Espace administrateur':'Offrir un abonnement')+(admin?`<div class="admin row">${icon('crown')}<div><b class="gold">Invitation offerte</b><p class="sm">Réservée aux administrateurs.</p></div></div>`:intro('Un cadeau qui dure','Choisis un pass pour un proche ou pour plusieurs personnes.'))+
  `<div class="row">${tiers.map((x,i)=>btn('tier'+i,x+`<small>${admin?'Offert':prices[i]+' $'} · 15 mois</small>`,'tier '+(t===i?'on':''))).join('')}</div>`+offer(s)+
  `<div class="stack">${info('check','Bible, jeux et entraînements illimités')}${info('check',t?'Plans partagés et rapports de groupe':'Plans de lecture et coaching personnalisé')}${info('check',t?'Supervision de groupe et suivi des enfants':'Studios premium et Bonus Kids en famille')}</div>`+
@@ -68,9 +67,6 @@ function summary(s){
  (s.admin?`<div class="admin stack">${info('crown','Ce don sera inscrit au journal administrateur avec son motif.')}${field('Motif interne','reason','Ex. Récompense du groupe',s.reason||'')}</div>`:`<div class="card stack">${info('person','Contacte le gestionnaire sur WhatsApp au +237 699 742 342.')}${info('clock','Tes liens privés seront disponibles après confirmation du paiement.')}</div>`)+
  `<div class="bottom stack">${btn(s.admin?'authorize':'pay',s.admin?'Autoriser le don · 0 $':'Créer la commande')}${text('preview','Voir la carte sans le prix')}</div>`;
 }
-function receive(s){
- return bar('Mon cadeau')+card(s)+`<div class="stack">${info('gift','Ton abonnement est entièrement offert.')}${info('calendar','Tes 15 mois commencent à l’activation. Si tu as déjà un pass, ils s’ajoutent à la fin de celui-ci.')}</div><div class="bottom stack">${btn('claim','Découvrir mon cadeau '+icon('arrow'))}${text('details','Voir les avantages de '+tiers[s.t])}</div>`;
-}
 
 const authUrl='https://jdqresncfotjhupvpiud.supabase.co/auth/v1/';
 const publishable='sb_publishable_iDO21KTbmhCkQvNSk1B1hg_pc2QLrbA';
@@ -84,7 +80,7 @@ function frame(root,full){
  mount.style.cssText=full?'position:absolute;inset:0;width:min(100%,480px);margin:auto;z-index:4':'height:min(76dvh,810px);min-width:0;width:100%;overflow:hidden;border-radius:18px';
  root.replaceChildren(mount);
  const dom=mount.attachShadow({mode:'open'});
- dom.innerHTML='<link rel="stylesheet" href="assets/css/identity.css?v=2.49.0"><div class="phone"><div class="pane"></div><div class="feedback" role="alert" hidden></div></div>';
+ dom.innerHTML='<link rel="stylesheet" href="assets/css/identity.css?v=2.50.0"><div class="phone"><div class="pane"></div><div class="feedback" role="alert" hidden></div></div>';
  const pane=dom.querySelector('.pane'),notice=dom.querySelector('.feedback');
  let busy=false,timer;
  function message(t){
@@ -117,8 +113,9 @@ async function copy(value){
  try{await navigator.clipboard.writeText(value)}
  catch{window.prompt('Copie ce texte',value)}
 }
-let callback,resumeClaim;
+let callback;
 function prepare(){
+ resumeInstall();
  if(native())return;
  const q=new URLSearchParams(location.search);
  let pending;
@@ -147,9 +144,10 @@ async function connect(provider,link=false,back){
 function login(root,finish,opts={}){
  const f=frame(root,root===host());
  const last=read('pv.lastPseudo');
+ const otherSpace=PV.online.dual&&!opts.embed?text('space',PV.online.legacy?'Ouvrir mon compte en ligne':'Retrouver mon compte mobile d’origine'):'';
  const s={page:opts.ticket?'first':'home',who:last};
  const draw=()=>{
-   if(s.page==='home')f.render(home(last?2:0,last).replace(guest,opts.embed?text('guest','Revenir sans me connecter'):guest),true);
+   if(s.page==='home')f.render(home(last?2:0,last).replace(guest,opts.embed?text('guest','Revenir sans me connecter'):guest+otherSpace),true);
    else if(s.page==='first')f.render(bar('Mon profil')+brand+intro('Choisis ton pseudo','Ce nom apparaîtra dans les défis et les groupes.')+pseudo()+btn('signin','Créer mon profil')+text('existing','J’ai déjà un compte Pro Versets+'));
    else f.render(auth(s));
  };
@@ -167,6 +165,7 @@ function login(root,finish,opts={}){
      input.type=input.type==='password'?'text':'password';
      b.setAttribute('aria-label',input.type==='text'?'Masquer le mot de passe':'Afficher le mot de passe');return;
    }
+   if(k==='space')return PV.online.switchSpace(PV.online.legacy?'web':'mobile');
    if(k==='copy'){await copy(recovery);return}
    if(k==='done')return done();
    if(k==='guest'){
@@ -198,10 +197,7 @@ function start(){
 async function complete(){
  const f=frame(host(),true),state=callback;callback=null;
  const path=/^\/(?!\/)/.test(state?.path)&&!/^\/(auth|accueil)$/.test(state.path)?state.path:'/focus';
- const finish=()=>{
-   if(/^\/cadeau\/[0-9a-f]{64}$/.test(path))resumeClaim=path.slice(8);
-   go(path);
- };
+ const finish=()=>go(path);
  f.render(brand+intro('Connexion','Vérification de ton compte…'));
  try{
    if(!state?.code||Date.now()-state.ts>600000||state.owner!==PV.online.account?.id)throw Error('Connexion annulée ou expirée.');
@@ -217,16 +213,15 @@ async function complete(){
  }
 }
 
-function giftPage(token,initial='home'){
+function giftPage(initial='home'){
  if(native())return go('/focus');
- if(token&&token===resumeClaim){initial='claim';resumeClaim=null}
  const root=host(),exit=()=>go(PV.online.account?'/compte':'/focus');
- if(!token&&!PV.online.account)return login(root,()=>giftPage(null,initial),{embed:true,cancel:exit,back:location.hash.slice(1)});
+ if(!PV.online.account)return login(root,()=>giftPage(initial),{embed:true,cancel:exit,back:location.hash.slice(1)});
  const f=frame(root,true),show=f.render;
  const s={i:0,t:0,q:1,admin:false,to:'',style:0,note:notes[0],reason:'',reserve:''};
- let orders=[],manager=false,page,order,request,previous,checkId,preview;
+ let orders=[],manager=false,page,order,request,previous,checkId;
  const requestData=()=>({tier:s.t+1,quantity:s.q,style:s.style,caption:s.q===1?s.to.trim():'',note:s.note.trim(),reserve:s.q===1?s.reserve.trim():'',reason:s.admin?s.reason.trim():''});
- const backMap={custom:'home',summary:'custom',history:'home',order:'history',verify:'home',confirm:'verify',claim:'receive',details:'receive',thanks:'activated'};
+ const backMap={custom:'home',summary:'custom',history:'home',order:'history',verify:'home',confirm:'verify'};
  function state(o){return o.cancelled?'Annulée':!o.confirmed?'Paiement en attente':o.cards.filter(c=>c.activated).length+' / '+o.quantity+' activés'}
  function summaryLine(o){return `${o.quantity} × ${tiers[o.tier-1]} · ${o.amount/100} $`}
  function history(){
@@ -251,14 +246,6 @@ function giftPage(token,initial='home'){
     case 'history':return show(history());
     case 'order':return show(detail(order),false,keep);
     case 'verify':return show(bar('Règlement cadeau')+'<label class="field">Référence de commande<span class="input"><input data-key="id" placeholder="Référence reçue" maxlength="36"></span></label>'+btn('lookup','Vérifier la commande'));
-    case 'receive':return show(receive(s).replace(btn('claim','Découvrir mon cadeau '+icon('arrow')),preview.mine?btn('history','Retrouver mes cartes'):btn('claim',PV.online.account?'Vérifier mon compte':'Me connecter pour recevoir'))+(preview.restricted?info('person','Pass réservé au pseudo choisi par l’expéditeur.'):''));
-    case 'details':return show(bar('Mon pass')+offer(s)+info('book','Bible, jeux et entraînements illimités, coaching et plans de lecture.')+info('check','Studios premium et Bonus Kids en famille.')+(s.t?info('person','Supervision, plans partagés et rapports de groupe.'):'')+btn('back','Retour au cadeau'));
-    case 'claim':case 'activated':{
-     const active=page==='activated';
-     return show(brand+medal(active?'check':'gift')+intro(active?'Cadeau reçu !':'Vérifie ton compte',esc(PV.online.account.pseudo))+offer(s)+`<div class="card stack">${line('Début',when(preview.start))}${line('Fin',when(preview.end))}</div>`+
-       (active?(preview.thanks?status('Merci envoyé'):btn('thanks','Envoyer un merci'))+text('exit','Découvrir Pro Versets+'):btn('activate','Activer mon cadeau')+text('switch','Changer de compte')+text('back','Retour')));
-    }
-    case 'thanks':return show(bar('Un mot de merci')+'<label class="field">Message facultatif<textarea data-key="thanks" maxlength="180">Merci pour ce cadeau ! J’ai hâte de commencer.</textarea></label>'+btn('send','Envoyer mon merci')+text('exit','Plus tard'));
    }
  }
  async function list(next,id,keep=false){
@@ -267,21 +254,13 @@ function giftPage(token,initial='home'){
    if(id)order=orders.find(o=>o.id===id);
    draw(next==='order'&&!order?'history':next,keep);
  }
- async function load(next){
-   preview=await api('gift_preview',{token});
-   Object.assign(s,{sender:preview.sender,style:preview.style,to:preview.caption,t:preview.tier-1,note:preview.note});
-   draw(preview.activated?'activated':next);
- }
- function identify(){
-   login(root,()=>giftPage(token,'claim'),{embed:true,cancel:()=>giftPage(token)});
- }
  f.pane.oninput=e=>{
    const key=e.target.dataset.key;
    if(['to','reserve','note','reason'].includes(key))s[key]=e.target.value;
  };
  f.listen(async k=>{
    if(k==='exit')return go('/focus');
-   if(k==='new'||k==='reset')return giftPage(token);
+   if(k==='new'||k==='reset')return giftPage();
    if(k==='back'){
      if(page==='preview')return draw(previous);
      return backMap[page]?draw(backMap[page]):exit();
@@ -292,7 +271,7 @@ function giftPage(token,initial='home'){
    if(k.startsWith('style')){s.style=Number(k.slice(5));return draw('custom',true)}
    if(k.startsWith('note')){s.note=notes[Number(k.slice(4))];return draw('custom',true)}
    if(k==='preview'){previous=page;return draw(k)}
-   if(k==='history')return token?go('/mes-cadeaux'):list('history');
+   if(k==='history')return list('history');
    if(k==='reload')return list(page,order?.id,true);
    if(k.startsWith('order')){order=orders[Number(k.slice(5))];return draw('order')}
    if(k==='pay'||k==='authorize'){
@@ -320,7 +299,7 @@ function giftPage(token,initial='home'){
    const action=k.match(/^(copy|share|replace)(\d+)$/);
    if(action){
      const c=order.cards[Number(action[2])];
-     const url=PV.util.publicOrigin()+location.pathname+'#/cadeau/'+c.token;
+     const url=giftLink('cadeau',c.token);
      if(action[1]==='replace'){
        if(!confirm('Invalider l’ancien lien et en créer un autre ?'))return;
        await api('gift_replace',{id:c.id});
@@ -332,25 +311,153 @@ function giftPage(token,initial='home'){
      }
      return list('order',order.id,true);
    }
-   if(k==='claim')return PV.online.account?load('claim'):identify();
-   if(k==='switch'){await PV.online.signout();return identify()}
-   if(k==='activate'){
-     preview=await api('gift_redeem',{token});
-     await Promise.allSettled([PV.online.refresh(),PV.passes.refresh()]);
-     return draw('activated');
-   }
-   if(k==='send'){
-     const value=f.value('thanks').trim();
-     if(!value)throw Error('Écris ton message ou choisis « Plus tard ».');
-     await api('gift_thanks',{token,text:value});preview.thanks=value;return draw('activated');
-   }
-   if(k==='retry')return giftPage(token,initial);
+   if(k==='retry')return giftPage(initial);
    draw(k);
  });
  show(brand+intro('Cadeaux','Chargement…'));
- (token?load(initial==='claim'?'claim':'receive'):list(initial)).catch(e=>{
+ list(initial).catch(e=>{
    show(brand+intro('Cadeaux',esc(e.message))+btn('retry','Réessayer')+text('exit','Revenir à Focus'));
  });
 }
-PV.identity={prepare,connect,start,complete,login,giftPage};
+
+// Lien privé dans le fragment : le serveur web ne reçoit que /recevoir.
+const linkPattern=/^#\/(cadeau|activation|pass)\/([a-f0-9]{64})$/i;
+const installed=()=>!!window.PV_NATIVE?.platform||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const onIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const onAndroid=()=>/Android/i.test(navigator.userAgent);
+const giftLink=(kind,token)=>PV.util.publicOrigin()+'/recevoir#/'+kind+'/'+token;
+const pendingLink='pv.install.retour';
+let installPrompt;
+window.addEventListener('beforeinstallprompt',event=>{
+ if(linkPattern.test(location.hash)){event.preventDefault();installPrompt=event}
+});
+function resumeInstall(){
+ if(location.pathname==='/recevoir')history.replaceState(null,'','/'+location.search+location.hash);
+ if(!installed()||location.hash||location.search)return;
+ try{
+   const pending=JSON.parse(localStorage.getItem(pendingLink));
+   localStorage.removeItem(pendingLink);
+   if(pending?.until>Date.now()&&linkPattern.test(pending.hash))history.replaceState(null,'',location.pathname+pending.hash);
+ }catch{}
+}
+async function delivery(kind,raw){
+ const token=raw.toLowerCase(), gift=kind==='cadeau', paid=kind==='activation';
+ const f=frame(host(),true),show=f.render;
+ const user=PV.online.account;
+ const live=()=>f.pane.isConnected&&location.hash.split('?')[0].toLowerCase()==='#/'+kind+'/'+token;
+ const repeat=()=>delivery(kind,token);
+ const exit=()=>go('/focus');
+ const head=title=>`<div class="bar">${circle('exit','back','Retour à Focus')}<h2>${title}</h2><span></span></div>`;
+ const alias=user?`@${esc(user.pseudo)}`:'';
+ let data,model;
+ const displayTitle=gift?'Mon cadeau':'Mon pass';
+ const identify=()=>login(host(),repeat,{embed:true,cancel:exit,back:`/${kind}/${token}`});
+ const showError=err=>{
+   if(!live())return;
+   show(head(displayTitle)+brand+intro('Accès indisponible',esc(err.message))+
+     (PV.online.account?btn('switch','Changer de compte','btn flat'):btn('login','Me connecter'))+
+     text('retry','Réessayer')+text('exit','Revenir à Focus'));
+ };
+ function install(){
+   const store=(url,label)=>`<a class="btn primary" data-store href="${url}" rel="noreferrer">${label}</a>`;
+   const apple=store('https://apps.apple.com/app/id6844589559','Installer sur iPhone');
+   const android=store('https://play.google.com/store/apps/details?id=com.proversetsplus.app','Installer sur Android');
+   const visual=model?card(model):medal(gift?'gift':'check');
+   show(head(gift?'Un cadeau t’attend':'Ton pass t’attend')+visual+
+    `<p class="center">Après l’installation, touche à nouveau le lien reçu pour retrouver ${gift?'ton cadeau':'ton pass'}.</p>`+
+    `<div class="bottom stack">${onIOS()?apple:onAndroid()?android:apple+android}`+
+    text('login','Continuer dans le navigateur')+
+    `<details class="install-help"><summary>Déjà installé ou sur le Web ?</summary><p>Si le lien reste dans ton navigateur, connecte-toi ici avec ton compte Pro Versets+.</p>`+
+    (onIOS()?'<p>Pour installer la version web, utilise Partager puis « Sur l’écran d’accueil » dans Safari.</p>':btn('install','Installer la version web','btn flat'))+
+    `</details></div>`);
+ }
+ async function installedBefore(){
+   if(installed()||user||read('pv.lastPseudo'))return true;
+   // Un marqueur sans secret évite de renvoyer vers la boutique au second clic.
+   try{
+     const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token));
+     const id=Array.from(new Uint8Array(bytes).slice(0,12)).join('.');
+     const key='pv.retour.'+id,again=Number(read(key))>Date.now();
+     localStorage.setItem(key,String(Date.now()+7*86400000));
+     return again;
+   }catch{return false}
+ }
+ async function result(fresh){
+   const start=data.start, end=data.end||data.until;
+   const expired=Date.parse(end)<=Date.now(),future=Date.parse(start)>Date.now();
+   const label=gift||paid?tiers[data.tier-1]:data.tier==='premium'?'Premium':'Classique';
+   const title=expired?'Pass expiré':future?'Pass programmé':gift&&fresh?'Cadeau activé !':fresh?'Pass activé !':'Pass déjà activé';
+   const dates=(start?line('Début',when(start)):'')+line('Fin de validité',when(end));
+   if(!live())return;
+   show(`<div class="center">${brand}</div><div class="center ${fresh&&!expired?'unseal':''}">${medal(expired?'clock':'check')}<h1>${title}</h1></div>`+
+     `<div class="card stack">${line('Compte',alias)}${line('Abonnement',label)}${dates}</div>`+
+     (future?info('calendar','Tes jours restants sont conservés. Ce pass prendra automatiquement le relais.'):'')+
+     `<div class="bottom stack">${btn('exit','Continuer '+icon('arrow'))}${gift&&!expired?(data.thanks?status('Merci envoyé'):text('thanks','Remercier '+esc(data.sender))):''}</div>`);
+   try{localStorage.removeItem(pendingLink)}catch{}
+   if(fresh||!expired)await Promise.allSettled([PV.online.refresh(),PV.passes.refresh()]);
+ }
+ f.listen(async k=>{
+   if(!live())return;
+   if(k==='exit')return exit();
+   if(k==='login')return identify();
+   if(k==='retry')return repeat();
+   if(k==='account')return go('/compte');
+   if(k==='cloud')return PV.online.switchSpace('web');
+   if(k==='switch'){await PV.online.signout();return identify()}
+   if(k==='install'){
+     if(!installPrompt)return f.message('Ouvre le menu du navigateur et choisis « Installer » ou « Ajouter à l’écran d’accueil ».');
+     const prompt=installPrompt;installPrompt=null;
+     try{localStorage.setItem(pendingLink,JSON.stringify({hash:location.hash,until:Date.now()+30*60000}))}catch{}
+     await prompt.prompt();
+     const choice=await prompt.userChoice;
+     if(choice.outcome!=='accepted'){try{localStorage.removeItem(pendingLink)}catch{}}
+     else if(live())identify();
+     return;
+   }
+   if(k==='accept'&&gift){
+     if(!user||user.id!==PV.online.account?.id)return repeat();
+     try{
+       data=await api('gift_redeem',{token,recipient:user.id});
+       return result(!data.already);
+     }catch(err){return showError(err)}
+   }
+   if(k==='thanks')return show(head('Un mot de merci')+'<label class="field">Ton message<textarea data-key="thanks" maxlength="180">Merci pour ce cadeau ! J’ai hâte de commencer.</textarea></label>'+btn('send','Envoyer mon merci')+text('exit','Plus tard'));
+   if(k==='send'){
+     const value=f.value('thanks').trim();
+     if(!value)throw Error('Écris ton message ou choisis « Plus tard ».');
+     await api('gift_thanks',{token,text:value});data.thanks=value;return result(false);
+   }
+ });
+ if(!/^[a-f0-9]{64}$/.test(token))return show(head(displayTitle)+intro('Lien incomplet','Demande à l’expéditeur de renvoyer le lien complet.')+btn('exit','Continuer'));
+ if(PV.online.legacy&&kind!=='pass')return show(head(displayTitle)+brand+intro('Retrouve ton pass','Ce lien utilise ton compte Pro Versets+ en ligne. Ton ancien compte mobile restera accessible dans Mon compte.')+btn('cloud','Utiliser mon compte en ligne')+text('exit','Retour'));
+ show(brand+intro(displayTitle,'Ouverture du lien…'));
+ try{
+   const returning=await installedBefore();
+   if(!live())return;
+   if(gift){
+     data=await api('gift_preview',{token});
+     if(!live())return;
+     if(data.unavailable)return show(head(displayTitle)+intro('Cadeau réservé','Ce cadeau est destiné à un autre compte.')+btn('switch','Changer de compte')+text('exit','Retour'));
+     if(data.used)return show(head(displayTitle)+intro('Cadeau déjà activé','Connecte-toi au compte qui a reçu ce cadeau pour le consulter.')+btn('login','Me connecter')+text('exit','Retour'));
+     if(data.tier)model={i:2,q:1,t:data.tier-1,to:data.caption,note:data.note,style:data.style,sender:data.sender};
+   }
+   if(!user)return returning?identify():install();
+   if(user.id!==PV.online.account?.id)return repeat();
+   if(!gift){
+     if(document.visibilityState==='hidden'){
+       const onVisible=()=>{if(!document.hidden){document.removeEventListener('visibilitychange',onVisible);if(live())repeat()}};
+       document.addEventListener('visibilitychange',onVisible);return;
+     }
+     data=await api(paid?'pass_redeem':'access_redeem',{token});
+     return result(!data.already);
+   }
+   if(data.activated)return result(false);
+   if(data.mine)return show(head('Aperçu de ma carte')+card(model)+text('exit','Retour'));
+   show(head(displayTitle)+card(model)+`<div class="card stack">${line('Pour',alias)}${line('Fin de validité',when(data.end))}</div>`+
+     (Date.parse(data.start)>Date.now()+60000?info('calendar','Tes 15 mois commenceront le '+when(data.start)+', après ton abonnement actuel.'):'')+
+     `<div class="bottom stack">${btn('accept',icon('gift')+'Accepter mon cadeau')}${text('switch','Changer de compte')}</div>`);
+ }catch(err){showError(err)}
+}
+
+PV.identity={prepare,connect,start,complete,login,giftPage,delivery,giftLink};
 })(window.PV);

@@ -1,9 +1,23 @@
 /* Comptes, invitations et lecture synchronisée. */
 (function (PV) {
   'use strict';
-  // L'application mobile fournit son backend (serveur auto-hébergé) ; le site garde Supabase jusqu'à la migration.
-  const endpoint = window.PV_NATIVE?.apiEndpoint || 'https://jdqresncfotjhupvpiud.supabase.co/functions/v1/proversets';
-  const key = 'pv.online.account';
+  // Les sessions de l'ancien serveur mobile et celles du Web ne sont jamais interchangeables.
+  const mobile=window.PV_NATIVE?.apiEndpoint;
+  const cloud='https://jdqresncfotjhupvpiud.supabase.co/functions/v1/proversets';
+  const dual=mobile==='https://jyo.mars-hitech.com/pv-api/';
+  const original='pv.online.account';
+  let legacy=false;
+  if(dual)try{
+    const space=localStorage.getItem('pv.space');
+    legacy=space==='mobile'||(!space&&!!localStorage.getItem(original));
+  }catch{}
+  const endpoint=dual&&!legacy?cloud:mobile||cloud;
+  const key=dual&&!legacy?'pv.online.web':original;
+  function switchSpace(space){
+    if(!dual)return;
+    localStorage.setItem('pv.space',space);
+    location.reload();
+  }
   let account = null;
   try { account = JSON.parse(localStorage.getItem(key)); } catch {}
 
@@ -106,7 +120,7 @@
     } catch {} finally { flushing = false; }
   }
 
-  PV.online = { api, authenticate, accept, refresh, premium, boot, activity, flushActivity,
+  PV.online = { dual,legacy,switchSpace,api, authenticate, accept, refresh, premium, boot, activity, flushActivity,
     get account() { return account; },
     async signout() { await api('signout'); setAccount(null); },
     async deleteAccount(password) {

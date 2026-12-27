@@ -23,7 +23,7 @@ grant select,insert,update on proversets.gift_orders,proversets.gift_cards to se
 create or replace function public.pv_gifts(action text,input jsonb,session_token text)
 returns jsonb language plpgsql security invoker set search_path='' as $$
 declare
- actor uuid; admin boolean; target uuid; offer int; qty int; amount_due int;
+ actor uuid; admin boolean; target uuid; offer int; qty int; amount_due int; already boolean;
  ord proversets.gift_orders%rowtype; card proversets.gift_cards%rowtype;
  raw text; at_time timestamptz:=now(); first_day timestamptz; last_day timestamptz; i int;
  result jsonb; restricted_to text:=btrim(coalesce(input->>'reserve',''));
@@ -96,6 +96,17 @@ begin
  select * into card from proversets.gift_cards where fingerprint=extensions.digest(input->>'token','sha256') for update;
  if not found then return jsonb_build_object('error','Ce lien est invalide ou a été remplacé.');end if;
  select * into strict ord from proversets.gift_orders where id=card.parent;
+ already:=card.activated is not null;
+ if action='gift_preview' and already and actor is null then
+   return jsonb_build_object('used',true);
+ end if;
+ if action='gift_preview' and not already and ord.restricted and actor is distinct from ord.owner and actor is distinct from ord.reserved then
+   if actor is null then return jsonb_build_object('restricted',true);end if;
+   return jsonb_build_object('unavailable',true);
+ end if;
+ if action='gift_redeem' and input ? 'recipient' and (input->>'recipient') is distinct from actor::text then
+   return jsonb_build_object('error','Le compte a changé. Rouvre le lien.');
+ end if;
  if card.activated is not null and (actor is null or card.recipient is distinct from actor) then
    return jsonb_build_object('error','Ce cadeau a déjà été activé.');end if;
  if action='gift_thanks' then
@@ -120,7 +131,7 @@ begin
  else first_day:=card.starts;last_day:=card.ends;end if;
  return jsonb_build_object('sender',case when ord.amount=0 then 'L’équipe Pro Versets+' else coalesce((select pseudo from proversets.accounts where id=ord.owner),'Un proche') end,
    'tier',ord.tier,'style',ord.style,'caption',ord.caption,'note',ord.note,'activated',card.activated,'thanks',card.thanks,
-   'mine',coalesce(ord.owner=actor,false),'restricted',ord.restricted,'start',first_day,'end',last_day);
+   'already',already,'mine',coalesce(ord.owner=actor,false),'restricted',ord.restricted,'start',first_day,'end',last_day);
 exception when data_exception or integrity_constraint_violation then
  return jsonb_build_object('error','Données de carte invalides.');
 end $$;

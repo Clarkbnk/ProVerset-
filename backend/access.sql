@@ -74,7 +74,7 @@ begin
   if not found or pass.recipient<>actor_id then
     return jsonb_build_object('error','Ce lien est réservé au compte destinataire.');
   end if;
-  if pass.redeemed_at is not null then return jsonb_build_object('until',pass.access_until,'tier',pass.tier); end if;
+  if pass.redeemed_at is not null then return jsonb_build_object('until',pass.access_until,'tier',pass.tier,'already',true); end if;
   if pass.expires_at<=now_at then return jsonb_build_object('error','Ce lien a expiré.'); end if;
   if pass.tier='premium' then
     update proversets.accounts a set premium_until=greatest(a.premium_until,now_at)+interval '18 months'
