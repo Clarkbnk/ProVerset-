@@ -28,7 +28,7 @@
   const empty=value=>box('agpanel empty',value);
   const done=r=>r.status==='done'||r.status==='late';
   const count=items=>items.filter(done).length;
-  const matches=r=>kind==='all'||r.kind===kind;
+  const matches=r=>(kind==='all'||r.kind===kind) && (origin==='all'||r.source===origin);
   const views=['calendrier','engagements','bilan'];
   function params(view=views[tab]) {
     const from=query().from;
@@ -89,7 +89,8 @@
   }
   function plan(options={}) {
     B.schedule({kind:kind==='all'?'reading':kind,at:Math.max(day,A.today()),...options,
-      onSaved:task=>{day=PV.util.startOfDay(task.at);if(kind!=='all')kind=task.kind;tab=0;}});
+      onSaved:task=>{day=PV.util.startOfDay(task.at);if(kind!=='all')kind=task.kind;
+        if(origin!==(task.source||'personal'))origin='all';tab=0;}});
   }
   const add=()=>btn('cta wide',()=>plan(),icon('plus'),'Planifier une activité');
   function calendar(main) {
@@ -104,10 +105,10 @@
       main.append(summary(n/items.length,n+' / '+items.length+' '+(n===1?'activité réalisée':'activités réalisées'),
         title+' · '+(next?(next.goal?'Échéance à suivre':'Prochaine à '+next.time.replace(':','h')):n===items.length?'Tout est fait':'Journée passée'),
         ()=>modal(fmtDate(day),detail('Ce cercle indique les activités réalisées et les objectifs atteints parmi ceux prévus ce jour. Le bilan tient aussi compte des retards.'),
-          btn('cta',()=>{PV.modal.closeAll();tab=2;origin='all';refresh();},'Voir mon bilan'))),
+          btn('cta',()=>{PV.modal.closeAll();tab=2;refresh();},'Voir mon bilan'))),
         rows(items,r=>item(r,false,r===next)));
     } else main.append(empty(title+' · Aucune activité prévue.'));
-    const tips=A.suggestions(day).filter(matches).slice(0,2);
+    const tips=A.suggestions(day).filter(r=>kind==='all'||r.kind===kind).slice(0,2);
     if(tips.length) main.append(btn('sugg',()=>{
       const entry=modal('Suggestions du coach',detail('Ces propositions sont facultatives. Seules celles que tu programmes entrent dans ton bilan.'),
         rows(tips,t=>btn('',()=>{PV.modal.close(entry);plan({...t,source:'coach'});},badge(t.kind),info(t.title,'Planifier'),icon('plus'))));
@@ -191,7 +192,7 @@
     const entry=modal(kinds[k],box('agpanel pad',line(monthName(day),span('gold',count(list)+' / '+list.length)),bar(count(list)/list.length)),
       left.length?head('Prochaines séances',left.length):null,
       left.length?rows(left,r=>item(r,true)):empty('Aucune séance à venir.'),
-      line(btn('alt',()=>{PV.modal.close(entry);kind=k;tab=2;week=false;origin='all';refresh();},'Voir le bilan'),
+      line(btn('alt',()=>{PV.modal.close(entry);kind=k;tab=2;week=false;refresh();},'Voir le bilan'),
         left.length?btn('cta',()=>adjust(k,list),'Ajuster'):btn('cta',()=>{PV.modal.close(entry);plan({kind:k});},'Planifier')));
   }
   function commitments(main) {
@@ -211,7 +212,7 @@
 
   function report(main) {
     const start=week?monday(day):monthStart(day),end=week?addDays(start,7):monthStart(day,1);
-    const {evaluated,groups,rate}=A.stats(range(start,end).filter(r=>origin==='all'||r.source===origin));
+    const {evaluated,groups,rate}=A.stats(range(start,end));
     const exact=evaluated.filter(r=>r.value===1).length;
     const label=week?short(start)+' – '+short(addDays(end,-1)):monthName(day);
     main.append(box('pvswitch',[true,false].map(v=>pressed(btn('',()=>{week=v;refresh();},v?'Semaine':'Mois'),v===week))));
@@ -238,6 +239,8 @@
     const main=box('pvmain');
     const filter=btn(kind==='all'?'':'filtered',()=>select('Type d’activité',kinds,kind,id=>{kind=id;}),icon('filter'),kinds[kind],icon('chevronDown'));
     const tools=box('pvtools',filter,labelled(btn('',chooseDate,icon('calendar'),short(day)),'Choisir une date'));
+    if(tab!==2 && origin!=='all') main.append(btn('alt',()=>{origin='all';refresh();},
+      origins[origin]+' · Retirer le filtre',icon('close')));
     const nav=h('nav',{class:'pvnav','aria-label':'Mon programme'},tabs.map((label,i)=>
       pressed(btn('',()=>{tab=i;refresh();document.getElementById('view').scrollTop=0;},label),i===tab)));
     const back=query().from;
@@ -265,10 +268,10 @@
   function shortcut(from) {
     const report=from==='progression';
     const today=A.today(), tomorrow=addDays(today,1);
-    const list=from==='focus'||from==='avancer'?[...A.sessions(today,tomorrow),...A.objectives(today,tomorrow)]:[];
+    const list=from==='focus'?[...A.sessions(today,tomorrow),...A.objectives(today,tomorrow)]:[];
     return btn('hub-action',()=>PV.router.go('/bible/agenda?from='+from+(report?'&vue=bilan':'')),
       icon(report?'chart':'calendar'),h('strong',null,report?'Bilan de mes engagements':'Mon calendrier'+
         (list.length?' · '+count(list)+'/'+list.length+' aujourd’hui':'')),more());
   }
-  PV.agendaView={render,refresh,shortcut,taskDetail,params};
+  PV.agendaView={render,refresh,shortcut,taskDetail,params,kinds,origins};
 })(window.PV);

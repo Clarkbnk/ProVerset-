@@ -116,7 +116,7 @@
         h('span', { class: 'badge plain duo-action' }, icon('arrowRight'), 'Parcourir')
       )
     );
-    engagementNode.before(topDuo, PV.agendaView.shortcut('avancer'));
+    engagementNode.before(topDuo, PV.agendaGrid());
 
     const lastTest=PV.store.sessions.filter(item=>item.studyTest).sort((a,b)=>b.at-a.at)[0];
 
