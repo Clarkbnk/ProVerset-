@@ -81,7 +81,7 @@
 
     document.addEventListener('keydown', onKey);
     function onKey(e) {
-      if (stack[stack.length - 1] !== entry) return;
+      if (stack[stack.length - 1] !== entry || entry.element.parentElement !== layer()) return;
       if (e.key === 'Escape' && o.dismissible) {
         e.preventDefault();
         close(entry);

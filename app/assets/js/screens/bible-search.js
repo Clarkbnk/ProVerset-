@@ -9,6 +9,8 @@
   const canAdd=(row,destination)=>!row?.uses.memorize||(destination==='declared'&&row.status==='pending');
 
   function open({ onSelect, onRead, initial = '', browse = false, multiple = false, destination='memorize' } = {}) {
+    // Une recherche lancée dans le lecteur garde sa propre navigation, même au-dessus d’Avancer.
+    const previewFirst = !onRead && !onSelect && !multiple && /^\/avancer(?:\/|$)/.test(PV.router.path);
     const results=h('div',{class:'bible-list'});
     const selected=new Map();
     const input=h('input',{type:'search',class:'input',value:initial,
@@ -36,7 +38,7 @@
         status,results),footer:multiple?add:null,
       onClose:()=>{generation++;clearTimeout(timer);mic?.abort();unsubscribe();}});
     const unsubscribe=PV.store.subscribe((_,reason)=>{
-      if(reason==='bible-study'&&onRead)update();
+      if(reason==='bible-study'&&(onRead||previewFirst))update();
     });
     input.addEventListener('input',event=>{
       if (books && !event.isComposing && event.inputType==='insertText' && event.data===' ' && input.selectionStart===input.value.length) {
@@ -83,6 +85,7 @@
         add.disabled=!selected.size;
         add.textContent=selected.size?'Ajouter '+selected.size+' passage(s)':actionLabel;
       }
+      else if(previewFirst) PV.bibleHub.passageSheet(value);
       else { PV.modal.close(entry); (onRead || PV.bible.open)(value); }
     }
 
@@ -100,7 +103,7 @@
       const text=summary||value.excerpt||value.text;
       const content=[h('strong',null,value.ref),text?h('span',null,previewText(text,highlight)):null,
         state?h('small',null,S.STATES[state]):null];
-      if(!multiple && !onSelect) return h('article',{class:'bible-result bible-reader-result'},content,
+      if(!previewFirst && !multiple && !onSelect) return h('article',{class:'bible-result bible-reader-result'},content,
         h('div',{class:'bible-actions'},PV.bibleHub.action('Lire dans la Bible',()=>select(value),'book',true),
           PV.bibleHub.action('Voir la fiche',()=>PV.bibleHub.passageSheet(value),'list')));
       return h('button',{type:'button',class:'bible-result',onclick:()=>select(value),
@@ -165,7 +168,7 @@
         }
         results.append(h('button',{type:'button',class:'bible-result',onclick:()=>show(parsed)},
           h('strong',null,parsed.book.name+' '+parsed.chapter+(parsed.chapterOnly?'':':'+parsed.start+(parsed.end!==parsed.start?'–'+parsed.end:''))),
-          h('small',null,parsed.chapterOnly?'Ouvrir le chapitre':'Consulter le passage'),icon('chevron')));return;
+          h('small',null,previewFirst?'Voir la fiche':parsed.chapterOnly?'Ouvrir le chapitre':'Consulter le passage'),icon('chevron')));return;
       }
       if (parsed?.books?.length) PV.ui.appendPages(results,parsed.books,bookButton);
       if (q.length<2 || parsed?.books?.length===1 && !booksField.value && !testament.value) return;
