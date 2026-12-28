@@ -271,9 +271,11 @@
 
     wrap.appendChild(h('div', { class: 'welcome' },
       h('h1', null, name === 'Invité' ? 'Bienvenue' : [greeting(), ' ', h('span',{class:'focus-user-name'},name)]),
-      h('div', { class: 'focus-overview' },
-        h('div', {class:'sub'}, icon('chart'), h('span',null,h('strong',null,String(kpi.attempts)), ' ' + plural(kpi.attempts, 'évaluation', 'évaluations') + ' sur 30 jours')),
-        h('div', {class:'sub'}, icon('calendar'), h('span',null,'Dernière activité',h('strong',null,lastActivityAt() ? fmtRelative(lastActivityAt()) : 'Aucune')))),
+      h('button', { type:'button', class:'focus-summary', onclick:()=>PV.router.go('/progression') },
+        h('span', { class:'focus-summary-title' }, icon('chart'), h('strong',null,'Ma progression'), icon('chevron')),
+        h('span', { class: 'focus-overview' },
+          h('span', {class:'sub'}, h('span',null,h('strong',null,String(kpi.attempts)), ' ' + plural(kpi.attempts, 'évaluation', 'évaluations') + ' sur 30 jours')),
+          h('span', {class:'sub'}, icon('calendar'), h('span',null,'Dernière activité',h('strong',null,lastActivityAt() ? fmtRelative(lastActivityAt()) : 'Aucune'))))),
       PV.store.isDemo()
         ? h('button', {
             class: 'chip', style: { marginTop: '8px', color: 'var(--gold-300)' },

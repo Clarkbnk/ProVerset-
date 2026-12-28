@@ -18,6 +18,9 @@
   background:radial-gradient(ellipse at 30% -50%,transparent 60%,var(--azure-soft) 66%,transparent 73%);
   left:0; top:0;
 }
+.view.has-tabbar .bible-hub {
+  padding-bottom:calc(var(--tabbar-h) + 22px + env(safe-area-inset-bottom,0px));
+}
 .bible-hub::after { bottom:0; top:auto; transform:rotate(180deg); }
 .bible-chrome {
   position:sticky; top:0; z-index:3; display:grid; grid-template-columns:44px minmax(0,1fr) 44px;

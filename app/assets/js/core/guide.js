@@ -9,20 +9,20 @@
     bienvenue: {
       title: 'Bienvenue dans PRO VERSETS+',
       steps: [
-        { title: 'Quatre onglets, une seule boucle',
-          text: 'Focus pour l’état du jour, Avancer pour apprendre, Défi pour vous tester, Progression pour comprendre ce qui est réellement retenu.',
-          bullets: ['Aucune note pendant l’apprentissage', 'Les notes n’existent que dans Défi', 'La maîtrise se gagne sur plusieurs jours'] },
+        { title: 'Les cinq onglets',
+          text: 'Focus résume votre activité. Avancer guide votre apprentissage. Parcours vous fait progresser de tribu en tribu. Défi vous permet de jouer à plusieurs. Bible ouvre votre espace de lecture.',
+          bullets: ['Aucune note pendant l’apprentissage', 'Retrouvez vos résultats dans Focus ou Paramètres', 'La maîtrise se gagne sur plusieurs jours'] },
         { title: 'Focus — où en suis-je ?',
           text: 'Le verset d’ouverture, vos passages maîtrisés, votre engagement et une seule action recommandée.',
           bullets: ['Touchez un chiffre pour voir son détail', 'Le bouton doré est toujours l’action du moment'] },
         { title: 'Avancer — apprendre sans pression',
           text: 'La séance guidée vous fait lire, compléter puis restituer un passage. Aucun microphone, aucune note.',
           bullets: ['Séance du jour : 3 passes par passage', 'Entraînement libre : voir la réponse quand vous voulez', 'Engagement : un objectif et une échéance'] },
-        { title: 'Défi — le seul endroit noté',
+        { title: 'Défi — se tester',
           text: 'Solo, entre amis ou évaluation d’engagement. Le microphone s’active seul, vous avez 3 s de préparation et 5 s pour commencer.',
           bullets: ['Note /10 et fidélité après la réponse', 'Détail et contestation sur demande'] },
         { title: 'Progression — la preuve par les dates',
-          text: 'Maîtrise actuelle, variation nette, passages à renforcer. Chaque point de courbe s’explique au toucher.',
+          text: 'Dans Focus, touchez « Ma progression ». Dans Paramètres, ouvrez « Ma progression et mes statistiques ». Touchez un point de courbe pour en voir le détail.',
           bullets: ['Jour · Semaine · Mois · Période', 'Un passage non testé n’est jamais « oublié »'] }
       ]
     },

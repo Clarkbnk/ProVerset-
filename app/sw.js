@@ -2,7 +2,7 @@
    Stratégie : précache de la coque applicative, puis cache-first pour les
    ressources locales et network-first pour la navigation (mise à jour douce). */
 
-const VERSION = 'pv-v2.50.0';
+const VERSION = 'pv-v2.51.0';
 const SHELL = [
   './',
   './index.html',
@@ -21,11 +21,11 @@ const SHELL = [
   './assets/css/journey.css?v=2.43.0',
   './assets/css/online.css',
   './assets/css/experience.css?v=2.43.3',
-  './assets/css/branding.css?v=2.47.0',
+  './assets/css/branding.css?v=2.51.0',
   './assets/branding/ouverture.jpg',
   './assets/js/opening.js?v=2.50.0',
   './assets/css/studio-realism.css',
-  './assets/css/bible-hub.css',
+  './assets/css/bible-hub.css?v=2.51.0',
   './assets/css/agenda.css?v=2.45.1',
   './assets/css/agenda-grid.css?v=2.46.0',
   './assets/css/agenda.svg',
@@ -43,7 +43,7 @@ const SHELL = [
   './assets/img/livre/menu-avancer.webp',
   './assets/img/livre/menu-parcours.webp',
   './assets/img/livre/menu-defi.webp',
-  './assets/img/livre/menu-progression.webp',
+  './assets/img/livre/menu-bible.svg',
   './assets/img/livre/parcours-nuit.webp',
   './assets/img/livre/parcours-parchemin.webp',
   './assets/img/livre/livre-or.svg',
@@ -130,7 +130,7 @@ const SHELL = [
   './assets/js/core/ui.js',
   './assets/js/core/modal.js?v=2.44.5',
   './assets/js/core/router.js?v=2.43.2',
-  './assets/js/core/guide.js',
+  './assets/js/core/guide.js?v=2.51.0',
   './assets/js/core/emblems.js',
   './assets/js/data/corpus.js',
   './assets/js/data/corpus700.js',
@@ -141,7 +141,7 @@ const SHELL = [
   './assets/js/engine/voice.js?v=2.43.3',
   './assets/js/engine/session.js?v=2.43.2',
   './assets/js/screens/opening-scene.js',
-  './assets/js/screens/focus.js?v=2.45.1',
+  './assets/js/screens/focus.js?v=2.51.0',
   './assets/js/screens/identity.js?v=2.50.0',
   './assets/css/identity.css?v=2.50.0',
   './assets/js/screens/social.js?v=2.50.0',
@@ -165,12 +165,12 @@ const SHELL = [
   './assets/js/screens/progression.js?v=2.45.1',
   './assets/js/screens/collection.js',
   './assets/js/screens/admin.js',
-  './assets/js/screens/transverse.js?v=2.48.0',
+  './assets/js/screens/transverse.js?v=2.51.0',
   './assets/js/core/vivant.js?v=2.44.2',
   './assets/js/data/kids-deck.js?v=2.44.2',
   './assets/js/engine/kids.js?v=2.44.2',
   './assets/js/screens/kids.js?v=2.48.0',
-  './assets/js/app.js?v=2.50.0',
+  './assets/js/app.js?v=2.51.0',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png'
 ];

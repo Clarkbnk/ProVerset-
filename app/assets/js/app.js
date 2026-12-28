@@ -8,7 +8,7 @@
     { id: 'avancer', label: 'Avancer', path: '/avancer', icon: 'book' },
     { id: 'parcours', label: 'Parcours', path: '/parcours', icon: 'crown' },
     { id: 'defi', label: 'Défi', path: '/defi', icon: 'trophy' },
-    { id: 'progression', label: 'Progression', path: '/progression', icon: 'chart' }
+    { id: 'bible', label: 'Bible', path: '/bible', icon: 'book', image: 'menu-bible.svg' }
   ];
 
   let currentTab = 'focus';
@@ -32,9 +32,9 @@
         type: 'button',
         'data-tab': t.id,
         'aria-label': t.label,
-        onclick: () => PV.router.go(t.path)
+        onclick: () => t.id === 'bible' ? PV.bibleHub.enter(PV.router.path) : PV.router.go(t.path)
       }, h('span', { class: 'tab-ic', 'aria-hidden': 'true' },
-        h('img', { src: 'assets/img/livre/menu-' + t.id + '.webp', alt: '' })), h('span', { class: 'tab-label' }, t.label)));
+        h('img', { src: 'assets/img/livre/' + (t.image || 'menu-' + t.id + '.webp'), alt: '' })), h('span', { class: 'tab-label' }, t.label)));
     }
   }
 
@@ -134,14 +134,14 @@
     { path: '/defi/resultat', tab: 'defi', immersive: true, keepShell: true, render: (c) => PV.screens.resultat(c) },
     { path: '/defi/classement', tab: 'defi', immersive: true, render: (c) => PV.screens.classement(c) },
     { path: '/defi/rapport/:id', tab: 'defi', sub: true, render: (c) => PV.screens.rapport(c) },
-    { path: '/progression', tab: 'progression', render: (c) => PV.screens.progression(c) },
-    { path: '/progression/collection', tab: 'progression', sub: true, render: (c) => PV.screens.collection(c) },
-    { path: '/progression/analyser', tab: 'progression', sub: true, render: (c) => PV.screens.analyser(c) },
-    { path: '/bible', tab: 'avancer', immersive: true, render: () => PV.bibleHub.render('home') },
-    { path: '/bible/passages', tab: 'avancer', immersive: true, render: () => PV.bibleHub.render('passages') },
-    { path: '/bible/progression', tab: 'avancer', immersive: true, render: () => PV.bibleHub.render('progress') },
-    { path: '/bible/engagements', tab: 'avancer', immersive: true, render: () => PV.util.query().vue==='objectifs' ? PV.bibleHub.render('commitments') : PV.agendaView.render() },
-    { path: '/bible/agenda', tab: 'avancer', immersive: true, render: () => PV.agendaView.render() },
+    { path: '/progression', tab: 'focus', render: (c) => PV.screens.progression(c) },
+    { path: '/progression/collection', tab: 'focus', sub: true, render: (c) => PV.screens.collection(c) },
+    { path: '/progression/analyser', tab: 'focus', sub: true, render: (c) => PV.screens.analyser(c) },
+    { path: '/bible', tab: 'bible', render: () => PV.bibleHub.render('home') },
+    { path: '/bible/passages', tab: 'bible', immersive: true, render: () => PV.bibleHub.render('passages') },
+    { path: '/bible/progression', tab: 'bible', immersive: true, render: () => PV.bibleHub.render('progress') },
+    { path: '/bible/engagements', tab: 'bible', immersive: true, render: () => PV.util.query().vue==='objectifs' ? PV.bibleHub.render('commitments') : PV.agendaView.render() },
+    { path: '/bible/agenda', tab: 'bible', immersive: true, render: () => PV.agendaView.render() },
     { path: '/connexion', tab: 'focus', immersive: true, render: () => PV.social.hub() },
     { path: '/accueil', immersive:true, render:()=>PV.identity.start() },
     { path: '/auth', immersive:true, render:()=>PV.identity.complete() },

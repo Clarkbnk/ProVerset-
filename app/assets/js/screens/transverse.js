@@ -4,7 +4,7 @@
   const { h, icon, fmtDate, fmtRelative, plural, rng, addDays, startOfDay } = PV.util;
   const { toast } = PV.ui;
 
-  const APP_VERSION = '2.48.0';
+  const APP_VERSION = '2.51.0';
 
   /* ---------- Profil ---------- */
   function profil() { PV.passes.open(); }
@@ -155,6 +155,9 @@
     }
     wrap.appendChild(h('button', { class:'hub-action', type:'button', onclick:() => PV.play.settings() },
       icon('settings'), h('strong', null, 'Réglages du jeu'), icon('chevron')));
+
+    wrap.appendChild(h('button', { class:'hub-action', type:'button', style:{marginTop:'9px'}, onclick:()=>PV.router.go('/progression') },
+      icon('chart'), h('strong', null, 'Ma progression et mes statistiques'), icon('chevron')));
 
     // Microphone
     group('Microphone et reconnaissance', 'mic');

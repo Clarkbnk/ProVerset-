@@ -34,6 +34,16 @@
 .pv-route-head .pv-compact-logo { justify-self:center; max-width:100%; }
 .qbrand img { max-height:58px; mix-blend-mode:normal; background:radial-gradient(ellipse,#b2e4ffba,transparent 59%); }
 .qsub { margin-top:3px; }
+.focus-summary {
+  display:block; width:100%; margin-top:8px; padding:9px 12px;
+  font:inherit; color:#f5f9ff; text-align:left; cursor:pointer;
+  background:var(--pv-cobalt-panel); border:1px solid #4f81ae; border-radius:15px;
+  box-shadow:inset 0 1px 1px #b8deff54,0 4px 11px #0310288c;
+}
+.focus-summary-title { display:flex; align-items:center; gap:7px; font-size:1rem; }
+.focus-summary-title svg { width:18px; height:18px; color:#ffdf90; }
+.focus-summary-title svg:last-child { margin-left:auto; }
+.focus-summary:active { border-color:#ffd576; filter:brightness(1.15); }
 .focus-overview .sub { line-height:1.28; }
 .focus-home .welcome { padding:4px 4px 8px; }
 .focus-home .welcome h1 { font-family:system-ui,sans-serif; font-size:clamp(1.55rem,6vw,2.35rem); }
