@@ -2,7 +2,7 @@
    Stratégie : précache de la coque applicative, puis cache-first pour les
    ressources locales et network-first pour la navigation (mise à jour douce). */
 
-const VERSION = 'pv-v2.51.0';
+const VERSION = 'pv-v2.51.1';
 const SHELL = [
   './',
   './index.html',
@@ -15,7 +15,7 @@ const SHELL = [
   './assets/css/ludic.css',
   './assets/css/parcours.css?v=2.43.0',
   './assets/css/question.css',
-  './assets/css/reconstruction.css',
+  './assets/css/reconstruction.css?v=2.51.1',
   './assets/css/premium-parcours.css?v=2.43.0',
   './assets/css/harmonie-3d.css',
   './assets/css/journey.css?v=2.43.0',
@@ -151,7 +151,7 @@ const SHELL = [
   './assets/js/screens/agenda.js?v=2.48.0',
   './assets/js/screens/agenda-grid.js?v=2.48.0',
   './assets/js/screens/passage-sheet.js?v=2.45.1',
-  './assets/js/screens/avancer.js?v=2.46.0',
+  './assets/js/screens/avancer.js?v=2.51.1',
   './assets/js/screens/training.js?v=2.48.0',
   './assets/js/screens/seance.js?v=2.48.0',
   './assets/js/screens/engagement.js',
@@ -165,7 +165,7 @@ const SHELL = [
   './assets/js/screens/progression.js?v=2.45.1',
   './assets/js/screens/collection.js',
   './assets/js/screens/admin.js',
-  './assets/js/screens/transverse.js?v=2.51.0',
+  './assets/js/screens/transverse.js?v=2.51.1',
   './assets/js/core/vivant.js?v=2.44.2',
   './assets/js/data/kids-deck.js?v=2.44.2',
   './assets/js/engine/kids.js?v=2.44.2',

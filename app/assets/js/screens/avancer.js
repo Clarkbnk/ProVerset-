@@ -15,11 +15,10 @@
     const weak = PV.mastery.weakPassages();
     const due = PV.store.dueReviews();
 
-    const wrap = h('div', { class:'hub-card-stack', style:{gridTemplateColumns:'minmax(0, 1fr)'} });
+    const wrap = h('div', { class:'hub-card-stack avancer-home' });
     wrap.appendChild(PV.ui.rootChrome());
-    wrap.appendChild(h('header', { class: 'study-banner study-banner-wide' },
-      h('h1', null, icon('book'), 'Avancer'),
-      h('p', null, 'Un passage de plus, chaque jour.')
+    wrap.appendChild(h('header', { class: 'study-banner avancer-banner' },
+      h('h1', null, icon('book'), 'Avancer')
     ));
 
     // Bloc 1 : recherche
@@ -70,7 +69,8 @@
       ));
     }
 
-    const engagementNode=wrap.lastElementChild;
+    const engagementNode = wrap.lastElementChild;
+    engagementNode.classList.add('avancer-engagement');
     const seals = PV.analytics.sealCounts();
     const anchored = seals.ancre;
     const objective = PV.store.state.prefs.objective || 40;
@@ -80,8 +80,15 @@
     const resume=PV.study.data().training?.queue?.length;
     const firstTime=!paragraphs.some(row=>row.uses.memorize);
     const ready=inStudy>=PV.study.MIN_POOL;
-    const nextRoadmap=resume?'Reprendre mon entraînement':toVerify.length?'Vérifier mes passages':
-      firstTime?'État des lieux':ready?'Lancer mon test':'Continuer';
+    const nextRoadmap = resume ? 'Reprendre' : toVerify.length ? 'Vérifier' :
+      firstTime ? 'Faire le point' : ready ? 'Lancer le test' : 'Continuer';
+    let roadmapHint;
+    if (resume) roadmapHint = 'Ton entraînement est prêt à reprendre.';
+    else if (toVerify.length) roadmapHint = toVerify.length + ' ' + plural(toVerify.length, 'passage à vérifier', 'passages à vérifier');
+    else if (firstTime) roadmapHint = 'Choisir tes premiers passages à mémoriser.';
+    else if (ready) roadmapHint = 'Tes passages sont prêts pour le test de maîtrise.';
+    else if (due.length) roadmapHint = due.length + ' ' + plural(due.length, 'passage à réviser', 'passages à réviser');
+    else roadmapHint = anchored + ' / ' + objective + ' passages ancrés';
     const nextAction=()=>{
       if(resume&&PV.screens.resumeTraining())return;
       if(toVerify.length){showReviews(toVerify);return;}
@@ -99,11 +106,8 @@
       },
         h('span', { class: 'ico', html: icon('sparkle') }),
         h('h3', null, 'Ma feuille de route'),
-        h('p', null, `Objectif : ${anchored} / ${objective} extraits ancrés`),
-        h('div', { class: 'pc-pills', style: { justifyContent: 'flex-start', marginTop: '6px' } },
-          h('span', { class: 'pc-pill level' }, toVerify.length ? toVerify.length + ' à vérifier' : `${due.length} à réviser`),
-          h('span', { class:'pc-pill level' },firstTime?'Choisir mes premiers versets':Math.min(inStudy,PV.study.MIN_POOL)+'/'+PV.study.MIN_POOL+' pour le test')),
-        h('span', { class: 'badge plain duo-action', style: { color: 'var(--gold-200)' } }, icon('playCircle'), nextRoadmap)
+        h('p', null, roadmapHint),
+        h('span', { class: 'badge plain duo-action avancer-roadmap-action' }, icon('playCircle'), nextRoadmap)
       ),
       h('button', {
         class: 'panel tappable', type: 'button',
@@ -112,11 +116,13 @@
       },
         h('span', { class: 'ico', html: icon('book') }),
         h('h3', null, 'Explorer'),
-        h('p', null, 'Catégories, livres, thèmes, popularité et difficulté.'),
+        h('p', null, 'Par livre, thème ou catégorie.'),
         h('span', { class: 'badge plain duo-action' }, icon('arrowRight'), 'Parcourir')
       )
     );
-    engagementNode.before(topDuo, PV.agendaGrid());
+    const calendar = PV.agendaGrid();
+    calendar.classList.add('avancer-calendar');
+    engagementNode.before(topDuo, calendar);
 
     const lastTest=PV.store.sessions.filter(item=>item.studyTest).sort((a,b)=>b.at-a.at)[0];
 

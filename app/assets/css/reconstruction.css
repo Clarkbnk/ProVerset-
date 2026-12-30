@@ -158,6 +158,49 @@ html[data-motion='reduced'] .arena * { animation-duration: .01ms !important; tra
 .hub-card-stack { display:grid; gap:var(--s-3); }
 .hub-card-stack > :is(.challenge-entry,.challenge-modes,.searchbar,.panel,.hub-secondary) { margin:0; }
 
+/* Avancer : en-tête compact et calendrier sous les cartes sur téléphone. */
+.avancer-home { grid-template-columns:minmax(0,1fr); align-content:start; gap:12px; }
+.avancer-home > * { min-width:0; }
+.avancer-home .root-chrome { min-height:50px; padding:0 0 2px; margin:0; gap:6px; }
+.avancer-home .root-chrome .pv-back-btn { width:44px; height:44px; }
+.avancer-home .avancer-banner { display:flex; align-items:center; min-height:63px; padding:11px 15px; margin:0; }
+.avancer-home .avancer-banner h1 {
+  display:flex; align-items:center; gap:9px; margin:0; font-size:clamp(1.43rem,5.5vw,2rem);
+}
+.avancer-home .avancer-banner h1 svg { width:22px; height:22px; margin:0; flex:none; }
+.avancer-home .searchbar { min-height:46px; color:#c8daef; font-size:.875rem; }
+.avancer-home .duo { margin:0; gap:clamp(8px,2.9vw,11px); align-items:stretch; }
+.avancer-home .duo > button { gap:6px; padding:clamp(9px,3vw,12px); }
+.avancer-home .duo .ico { width:36px; height:36px; margin:0 0 2px; }
+.avancer-home .duo h3 { margin:0; font-size:clamp(.99rem,4.1vw,1.14rem); line-height:1.18; }
+.avancer-home .duo p { margin:0 0 3px; font-size:.86rem; line-height:1.4; color:#ccdbef; }
+.avancer-home .duo .duo-action {
+  display:inline-flex; align-items:center; gap:5px; max-width:100%; min-height:36px;
+  padding:5px 8px; font-size:.85rem; line-height:1.18; white-space:normal; color:#ffe6ac;
+}
+.avancer-home .duo-action svg { width:15px; height:15px; flex:none; }
+.avancer-home .duo .avancer-roadmap-action {
+  background:linear-gradient(180deg,#fff2b2,#f7c44a); color:#151c2c;
+}
+.avancer-home .avancer-calendar { margin:0; }
+
+@media (min-width:720px) and (min-height:600px) {
+  body[data-route="/avancer"] .shell .device { width:min(820px,calc(100vw - 56px)); }
+  .avancer-home {
+    grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+    grid-template-areas:"navigation navigation" "titre titre" "recherche recherche"
+      "cartes calendrier" "engagement calendrier" "raccourcis calendrier";
+    align-items:start; gap:13px;
+  }
+  .avancer-home .root-chrome { grid-area:navigation; }
+  .avancer-home .avancer-banner { grid-area:titre; }
+  .avancer-home .searchbar { grid-area:recherche; }
+  .avancer-home .duo { grid-area:cartes; }
+  .avancer-home .avancer-calendar { grid-area:calendrier; }
+  .avancer-home .avancer-engagement { grid-area:engagement; }
+  .avancer-home .hub-secondary { grid-area:raccourcis; }
+}
+
 .arena {
   background-image: linear-gradient(#08183140 0%, #061a3e44 54%, #0410276e 80%, #0410274d),
     url('../img/references/arena.webp');
