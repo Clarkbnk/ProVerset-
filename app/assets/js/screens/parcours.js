@@ -47,7 +47,7 @@
 
     const dock = h('div', { class:'journey-dock' },
       h('button', { class:'journey-play', type:'button', onclick:depart }, icon('play'), 'Continuer'));
-    view.appendChild(h('div', { class: 'parcours-scene' },
+    const scroll = h('div', { class: 'journey-scroll' },
       h('h1', { class: 'sr-only' }, 'Parcours'),
       h('div', { class: 'parcours-top' }, PV.ui.backButton()),
       heroCard(st, tribe, idx, prog, next),
@@ -61,12 +61,12 @@
       h('div', { class: 'journey-start' },
         h('div', { class:'journey-extra' },
           h('button', { class: 'journey-guide-btn', type: 'button', onclick: starsHelpModal }, icon('info'), 'Comprendre mon parcours'),
-          h('button', { class: 'journey-guide-btn', type: 'button', onclick: evolutionModal }, icon('chart'), 'Mon Évolution'))),
-      dock));
-    let last = Math.max(0, view.scrollTop);
+          h('button', { class: 'journey-guide-btn', type: 'button', onclick: evolutionModal }, icon('chart'), 'Mon Évolution'))));
+    view.appendChild(h('div', { class: 'parcours-scene' }, scroll, dock));
+    let last = 0;
     let showAgain;
-    view.onscroll = () => {
-      const next = Math.max(0,view.scrollTop);
+    scroll.onscroll = () => {
+      const next = Math.max(0,scroll.scrollTop);
       if (next === last) return;
       const ascending = next < last && next > 0 && !dock.contains(document.activeElement);
       dock.classList.toggle('is-tucked',ascending);
@@ -109,7 +109,7 @@
         h('div', { class: 'journey-title' },
           h('h2', null, 'Tribu de', h('strong', null, tribe.name)),
           h('div', { class: 'journey-tags' },
-            h('button', { class: 'journey-level', type: 'button', onclick: () => tribeDetail(idx) }, 'Niveau ' + (idx + 1) + ' / 12'),
+            h('button', { class: 'journey-level', type: 'button', onclick: () => tribeDetail(idx) }, 'Niveau ' + (idx + 1) + '/12'),
             h('span', { class: 'journey-rank' }, tribe.meaning)))),
       h('div', { class: 'journey-meter' },
         h('div', { class: 'row-between' },
@@ -137,7 +137,7 @@
       return h('button', { class: 'journey-stop', type: 'button',
         'aria-current': index === idx ? 'step' : null,
         'aria-label': (index + 1) + ' · ' + tribe.name,
-        style: { '--step-x': points[row] + '%', '--step-y': (row * 12 + 7) + '%' },
+        style: { '--step-x': points[row] + '%' },
         onclick: () => openTribe(index) },
         h('span', { class: 'journey-pin' }, h('b', null, String(index + 1))),
         h('span', { class: 'journey-stop-label' }, tribe.name));

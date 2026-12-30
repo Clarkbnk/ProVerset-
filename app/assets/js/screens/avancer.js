@@ -12,7 +12,7 @@
     const eng = PV.store.engagementToFollow();
     const currentPlan = PV.study.data().plans.filter(plan=>plan.kind==='memorize'&&!plan.archived)
       .sort((a,b)=>a.end-b.end).find(plan=>{const state=PV.studyPlans.progress(plan);return !state.ended&&state.left;});
-    const weak = PV.mastery.weakPassages();
+    const reviews = PV.screens.reviewEntries();
     const due = PV.store.dueReviews();
 
     const wrap = h('div', { class:'hub-card-stack avancer-home' });
@@ -43,7 +43,8 @@
         h('div', { class: 'card-head' },
           h('span', { class: 'lead-icon', html: icon('target') }),
           h('h2', { class: 'grow' }, 'Mon engagement'),
-          h('strong', { class: 'gold-text' }, prog.mastered + ' / ' + prog.target)),
+          h('button', {class:'pv-stat-link gold-text',type:'button','aria-haspopup':'dialog',
+            onclick:()=>engagementResults(eng,state?.masteredKeys)},h('strong',null,prog.mastered + ' / ' + prog.target),icon('chevron'))),
         h('p', { class: 'explain engagement-follow-goal' }, currentPlan?.title||('Maîtriser ' + prog.target + ' passages')),
         h('div', { class: 'bar', role: 'progressbar', 'aria-label': 'Passages maîtrisés',
           'aria-valuemin': 0, 'aria-valuemax': prog.target, 'aria-valuenow': prog.mastered },
@@ -151,9 +152,17 @@
           ['edit','Reprendre mon état des lieux',assessment],
           ['layers', 'Parcourir par catégorie', () => PV.bibleSearch.open({browse:true})]
         ]) }, icon('layers'), h('strong', null, 'Collections et réglages'), icon('chevron')),
-      weak.length ? h('button', { class: 'hub-action', type: 'button', onclick: () => PV.router.go('/progression') },
-        icon('refresh'), h('strong', null, weak.length + ' ' + plural(weak.length, 'passage à revoir', 'passages à revoir')), icon('chevron')) : null));
+      reviews.length ? h('button', { class:'hub-action', type:'button', 'aria-haspopup':'dialog',
+        onclick:()=>PV.screens.reviewList(reviews) },
+        icon('refresh'), h('strong', null, reviews.length + ' ' + plural(reviews.length, 'passage à revoir', 'passages à revoir')), icon('chevron')) : null));
     view.appendChild(wrap);
+  }
+
+  function engagementResults(eng,keys) {
+    const rows = keys ? keys.map(key=>({key})) :
+      eng.passageIds.filter(id=>PV.mastery.isMastered(id)).map(passageId=>({passageId}));
+    PV.modal.open({title:'Passages maîtrisés',period:'Mon engagement',
+      body:PV.ui.passageList(rows,'Aucun passage maîtrisé pour cet engagement pour le moment.')});
   }
 
   function assessment() {
@@ -240,6 +249,7 @@
 
   PV.screens = PV.screens || {};
   PV.screens.avancer = render;
+  PV.screens.engagementResults = engagementResults;
   PV.screens.recherche = renderRecherche;
   PV.screens.passage = renderPassage;
   PV.screens.chooseLearningCollection = chooseCollection;

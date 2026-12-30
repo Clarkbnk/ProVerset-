@@ -51,6 +51,22 @@
     return PV.analytics.rangeFor(viewState.period, viewState.custom);
   }
 
+  function listResults(title,entries,period) {
+    PV.modal.open({title,period,body:PV.ui.passageList(entries)});
+  }
+
+  function evaluationList(r) {
+    const rows=PV.analytics.attemptsIn(r).sort((a,b)=>b.at-a.at).map(a=>({
+      passageId:a.passageId,
+      note:fmtDate(a.at)+' · '+(a.type==='reference'?'Référence':'Passage')+' · '+a.score+' / '+(a.max||10)
+    }));
+    listResults('Évaluations',rows,r.label);
+  }
+
+  function drill(label,run,...children) {
+    return h('button',{type:'button',class:'pv-stat-link','aria-haspopup':'dialog','aria-label':label,onclick:run},...children);
+  }
+
   function render() {
     PV.app.hideHeader();
     const view = document.getElementById('view');
@@ -60,8 +76,8 @@
     const series = PV.analytics.masterySeries(r);
     const due = PV.store.dueReviews();
     const objective = PV.store.state.prefs.objective || 40;
-    const practicedReferences = new Set(PV.store.events.filter((event) => event.type === 'learning' &&
-      event.activity === 'reference_guidee').map((event) => event.passageId)).size;
+    const practicedReferences = [...new Set(PV.analytics.eventsIn(r).filter((event) => event.type === 'learning' &&
+      event.activity === 'reference_guidee').map((event) => event.passageId))].map(passageId=>({passageId}));
     const deltaMin = Math.round((kpi.activeMs - kpi.prevActiveMs) / 60000);
 
     const wrap = h('div', null);
@@ -82,38 +98,41 @@
     wrap.appendChild(periodSelector());
     wrap.appendChild(h('p', { class: 'tiny dim', style: { margin: '8px 2px 0' } }, `${r.label} · ${r.tz}`));
 
+    const seals = PV.analytics.sealEntries();
+    const mastered=()=>listResults('Passages maîtrisés',seals.ancre);
+    const sealButton=(label,entries)=>h('button',{class:'pv-seal',type:'button','aria-haspopup':'dialog',
+      onclick:()=>listResults(label,entries)},h('b',null,String(entries.length)),h('span',null,label));
     // Bloc 1 — maîtrise
     const b1 = h('section', { class: 'panel pv-block gold-edge' },
       h('div', { class: 'head' },
-        h('span', { class: 'k' }, 'Citations ancrées'),
+        h('span', { class: 'k' }, 'Passages maîtrisés'),
         h('button', { class: 'btn btn-quiet btn-sm more', onclick: () => acquisModal(r) }, 'Détail')
       ),
       h('div', { class: 'value-row' },
-        PV.experience.trackedValue('progression-mastered-' + viewState.period, kpi.masteredNow, 'kpi-value'),
-        h('small', { class: 'dim' }, '/ ' + objective),
-        PV.ui.deltaEl(kpi.net, { suffix: ' nets' })
+        drill(kpi.masteredNow+' passages maîtrisés sur '+objective,mastered,
+          PV.experience.trackedValue('progression-mastered-' + viewState.period, kpi.masteredNow, 'kpi-value'),
+          h('small', { class: 'dim' }, '/ ' + objective)),
+        drill('Évolution nette '+kpi.net,()=>acquisModal(r),PV.ui.deltaEl(kpi.net, { suffix:Math.abs(kpi.net)===1?' net':' nets' }))
       )
     );
 
     // Bloc 1b — sceaux de mémoire (Protocole 02)
-    const seals = PV.analytics.sealCounts();
     const b1b = h('section', { class: 'panel pv-block' },
       h('div', { class: 'head' },
         h('span', { class: 'k' }, 'Sceaux de mémoire'),
         h('span', { class: 'tiny dim more' }, `objectif ${objective} passages`)),
       h('div', { class: 'pv-seals' },
-        h('div', { class: 'pv-seal' }, h('b', null, String(seals.retrouve)), h('span', null, 'Retrouvé')),
-        h('div', { class: 'pv-seal' }, h('b', null, String(seals.retenu)), h('span', null, 'Retenu')),
-        h('div', { class: 'pv-seal' }, h('b', null, String(seals.ancre)), h('span', null, 'Ancré'))),
+        sealButton('Retrouvé',seals.retrouve),sealButton('Retenu',seals.retenu),sealButton('Ancré',seals.ancre)),
       h('p', { class: 'tiny dim', style: { marginTop: '8px' } },
-        'Trois rappels autonomes sur trois jours distincts, dont le premier et le dernier à dix jours d’écart.'));
+        'Retrouvé après un jour de rappel, retenu après deux jours distincts. Ancré correspond aux passages maîtrisés.'));
 
     // Bloc 2 — courbe
     const chartWrap = h('div', { style: { marginTop: '8px' } });
-    const chartEl = PV.store.evidences.length ? PV.ui.chart(series, { onPoint: (pt) => pointModal(pt, r) }) : null;
+    const chartEl = series.length && (PV.store.evidences.length || series.some(pt=>pt.value||pt.gains||pt.losses))
+      ? PV.ui.chart(series, { onPoint: (pt) => pointModal(pt, r) }) : null;
     const b2 = h('section', { class: 'panel pv-block' },
       h('div', { class: 'head' },
-        h('span', { class: 'k' }, 'Évolution du stock'),
+        h('span', { class: 'k' }, 'Évolution de la maîtrise'),
         PV.store.attempts.length ? h('span', { class: 'tiny dim more' }, `max ${Math.max(0, ...series.map((p) => p.value))}`) : null
       ),
       chartWrap,
@@ -133,8 +152,10 @@
         h('span', { class: 'k' }, 'Activité'),
         h('span', { class: 'more' }, PV.ui.deltaEl(deltaMin, { suffix: ' min' }))
       ),
-      h('div', { class: 'value-row' }, h('span', { class: 'kpi-value sm' }, fmtDuration(kpi.activeMs))),
-      h('div', { class: 'foot' }, `${kpi.sessions} ${plural(kpi.sessions, 'séance', 'séances')} · ${kpi.attempts} évaluations · fidélité ${kpi.fidelity === null ? '—' : kpi.fidelity + '%'}`),
+      h('div', { class: 'value-row' }, drill('Temps actif',()=>activityModal(r),h('span', { class: 'kpi-value sm' }, fmtDuration(kpi.activeMs)))),
+      h('div', { class: 'foot' }, drill('Séances',()=>activityModal(r),kpi.sessions+' '+plural(kpi.sessions,'séance','séances')), ' · ',
+        drill('Évaluations',()=>evaluationList(r),kpi.attempts+' '+plural(kpi.attempts,'évaluation','évaluations')),
+        ' · fidélité '+(kpi.fidelity===null?'—':kpi.fidelity+'%')),
       h('button', { class: 'drill', onclick: () => activityModal(r) }, icon('clock'), h('span', { class: 'grow' }, 'Voir la répartition et les séances'), h('span', { class: 'chev', html: icon('chevron') }))
     );
 
@@ -146,20 +167,24 @@
           h('div', null, b3, b1b,
             h('section', { class:'panel pv-block' },
               h('div', { class:'head' }, h('span', { class:'k' }, 'Références retrouvées')),
-              h('strong', null, String(practicedReferences)), h('p', { class:'tiny dim' }, 'En entraînement')))),
+              drill('Références retrouvées',()=>listResults('Références retrouvées',practicedReferences,r.label),
+                h('strong', null, String(practicedReferences.length))), h('p', { class:'tiny dim' }, 'En entraînement')))),
         h('button', { class: 'hub-action', type: 'button', onclick: () => PV.router.go('/parcours') },
           icon('crown'), h('strong', null, 'Parcours des tribus'), icon('chevron')),
         h('button', { class: 'hub-action', type: 'button', 'aria-haspopup': 'dialog', onclick: moreProgress },
           icon('list'), h('strong', null, 'Bilans et révisions'), icon('chevron')),
-        due.length ? h('button', { class:'hub-action', onclick:() => PV.screens.seanceStart() },
+        due.length ? h('button', { class:'hub-action', onclick:() => PV.modal.open({title:'Révisions à faire',
+          body:PV.ui.passageList(due.map(p=>({passageId:p.id}))),
+          footer:PV.bibleHub.action('Commencer la séance',()=>{PV.modal.closeAll();PV.screens.seanceStart();},'play',true)}) },
           icon('refresh'), h('strong', null, due.length + (due.length === 1 ? ' révision à faire' : ' révisions à faire')), icon('chevron')) : null));
 
     function moreProgress() {
       const engagement = PV.store.engagementToFollow();
+      const reviews=PV.screens.reviewEntries();
       const actions = [
         ['chart', 'Analyser', () => PV.router.go('/progression/analyser')],
         ['star', 'Ma collection', () => PV.router.go('/progression/collection')],
-        ['refresh', 'Passages à renforcer', weakModal, kpi.weak + ' passages'],
+        ['refresh', 'Passages à revoir', ()=>PV.screens.reviewList(reviews), reviews.length+' '+plural(reviews.length,'passage','passages')],
         ['list', 'Rapports', rapportsModal]
       ];
       if (engagement) actions.push(['target', 'Mon engagement', () => PV.router.go('/avancer/engagement/' + engagement.id)]);
@@ -169,65 +194,35 @@
   }
 
   /* ---------- Modales analytiques ---------- */
+  function movements(r) {
+    const events = [...PV.analytics.gainsIn(r),...PV.analytics.lossesIn(r)].sort((a,b)=>b.at-a.at);
+    return PV.ui.passageList(events.map(event=>({...event,note:fmtDate(event.at)+' · '+
+      (event.type==='mastery_gain'?'Maîtrise gagnée':'Retour à renforcer')})),
+      'Aucun changement de maîtrise sur cette période.');
+  }
+
   function acquisModal(r) {
     const kpi = PV.analytics.kpis(r);
-    const bd = PV.analytics.netBreakdown(r);
-    const mastered = PV.store.allPassages()
-      .map((p) => ({ p, st: PV.mastery.passageState(p.id) }))
-      .filter((x) => x.st.overall === 'maitrise');
-
-    const body = h('div', null,
-      h('div', { class: 'split-kpi', style: { marginTop: '2px' } },
-        PV.ui.statChip('Acquis', String(kpi.gains)),
-        PV.ui.statChip('Régressions', String(kpi.losses))),
-      h('p', { class: 'formula' },
-        h('strong', null, `Net ${kpi.net >= 0 ? '+' : ''}${kpi.net}`),
-        ` = ${kpi.gains} nouveaux maîtrisés − ${kpi.losses} pertes de maîtrise.`,
-        h('br'), h('span', { class: 'dim' }, `Période ${fmtDate(r.from)} → ${fmtDate(r.to)}.`)),
-      h('div', { class: 'section-label' }, 'Nouveaux acquis'),
-      bd.gains.length
-        ? h('div', { class: 'list' }, bd.gains.slice(0, 8).map(({ event, passage }) =>
-            PV.ui.passageRow(passage, { onClick: () => { PV.modal.closeAll(); PV.router.go('/avancer/passage/' + passage.id); } })))
-        : h('p', { class: 'explain' }, 'Aucun nouveau passage maîtrisé sur cette période.'),
-      h('div', { class: 'section-label' }, 'Régressions'),
-      bd.losses.length
-        ? h('div', { class: 'list' }, bd.losses.slice(0, 8).map(({ event, passage }) =>
-            PV.ui.passageRow(passage, { onClick: () => { PV.modal.closeAll(); PV.router.go('/avancer/passage/' + passage.id); } })))
-        : h('p', { class: 'explain' }, 'Aucune régression enregistrée.'),
-      h('div', { class: 'section-label' }, `${mastered.length} passages actuellement maîtrisés`),
-      h('p', { class: 'explain' }, 'La maîtrise exige trois réussites à 9/10 ou plus, sur plusieurs jours, dont une vérification après sept jours.')
-    );
     PV.modal.open({
-      title: 'Maîtrise et variation',
-      period: `${fmtDate(r.from)} → ${fmtDate(r.to)}`,
-      body,
-      footer: [h('button', { class: 'btn btn-primary btn-block', onclick: () => PV.modal.closeAll() }, 'Fermer')]
+      title:'Évolution nette',period:r.label,
+      body:h('div',{class:'bible-list'},
+        h('p',{class:'formula'},kpi.gains+' '+plural(kpi.gains,'gain','gains')+' − '+kpi.losses+' '+
+          plural(kpi.losses,'retour à renforcer','retours à renforcer')+' = '+(kpi.net>0?'+':'')+kpi.net),
+        movements(r)),
+      footer:PV.bibleHub.action('Voir les passages maîtrisés',()=>listResults('Passages maîtrisés',PV.mastery.masteredAt(Date.now())),'book')
     });
   }
 
   function pointModal(pt, r) {
-    const d = new Date(pt.at);
-    const gains = PV.analytics.gainsIn({ from: PV.util.startOfDay(pt.at), to: PV.util.startOfDay(pt.at) + 86399999 });
-    const losses = PV.analytics.lossesIn({ from: PV.util.startOfDay(pt.at), to: PV.util.startOfDay(pt.at) + 86399999 });
+    const from=PV.util.startOfDay(pt.at);
+    const to=Math.min(r.to,PV.util.addDays(from,1)-1);
+    const entries=PV.mastery.masteredAt(to);
     PV.modal.open({
-      title: `Stock au ${fmtDate(pt.at)}`,
-      period: `Point de courbe · ${r.tz}`,
-      body: h('div', null,
-        h('div', { class: 'row-between' },
-          h('div', null, h('div', { class: 'kpi-label' }, 'Passages maîtrisés'), h('div', { class: 'kpi-value sm' }, String(pt.value))),
-          h('div', { class: 'tc' },
-            h('div', { class: 'kpi-label' }, 'Journée'),
-            h('div', { style: { color: 'var(--success)', fontWeight: '700' } }, `+${gains.length}`),
-            h('div', { style: { color: 'var(--warn)', fontWeight: '700' } }, `−${losses.length}`))
-        ),
-        gains.length || losses.length
-          ? h('div', { class: 'list', style: { marginTop: '14px' } },
-              gains.map((e) => PV.store.getPassage(e.passageId)).filter(Boolean).map((p) =>
-                PV.ui.passageRow(p, { onClick: () => { PV.modal.closeAll(); PV.router.go('/avancer/passage/' + p.id); } })))
-          : h('p', { class: 'explain', style: { marginTop: '12px' } }, 'Aucun mouvement ce jour : la courbe conserve la dernière valeur connue.'),
-        h('p', { class: 'formula' }, 'Chaque point repose sur des statuts datés, jamais sur une valeur simulée.')
-      ),
-      footer: [h('button', { class: 'btn btn-ghost btn-block', onclick: () => PV.modal.closeAll() }, 'Fermer')]
+      title:'Maîtrise au '+fmtDate(pt.at),period:r.tz,
+      body:h('div',{class:'bible-list'},
+        drill('Passages maîtrisés ce jour',()=>listResults('Maîtrisés au '+fmtDate(pt.at),entries),
+          h('strong',null,entries.length+' '+plural(entries.length,'passage maîtrisé','passages maîtrisés')),icon('chevron')),
+        movements({from,to}))
     });
   }
 
@@ -254,35 +249,17 @@
         ),
         h('div', { class: 'section-label' }, `${sessions.length} ${plural(sessions.length, 'séance', 'séances')}`),
         sessions.length
-          ? h('div', { class: 'list' }, sessions.slice().reverse().slice(0, 8).map((s) =>
+          ? PV.ui.appendPages(h('div',{class:'list'}),sessions.slice().sort((a,b)=>b.at-a.at),s =>
               h('button', { class: 'row', onclick: () => { PV.modal.closeAll(); PV.router.go('/defi/rapport/' + s.id); } },
                 h('span', { class: 'grow' },
-                  h('span', { class: 'title', style: { display: 'block' } }, `${s.mode === 'engagement' ? 'Évaluation d’engagement' : s.mode === 'solo' ? 'Défi solo' : 'Défi entre joueurs'}`),
+                  h('span', { class: 'title', style: { display: 'block' } }, PV.analytics.sessionLabel(s)),
                   h('span', { class: 'sub', style: { display: 'block' } }, `${fmtDate(s.at)} · ${(s.questions || []).length} questions · ${fmtDuration(s.durationMs || 0)}`)),
-                h('span', { class: 'chev', html: icon('chevron') }))))
+                h('span', { class: 'chev', html: icon('chevron') })))
           : h('p', { class: 'explain' }, 'Aucune séance sur cette période.'),
         h('p', { class: 'formula' },
           'Les heures de jeu et d’apprentissage sont comptées séparément, sans double comptage : une séance est comptée une seule fois, dans son mode dominant.')
       ),
       footer: [h('button', { class: 'btn btn-primary btn-block', onclick: () => PV.modal.closeAll() }, 'Fermer')]
-    });
-  }
-
-  function weakModal() {
-    const weak = PV.mastery.weakPassages();
-    PV.modal.open({
-      title: 'Passages à renforcer',
-      period: 'Réévaluation recommandée',
-      body: weak.length
-        ? h('div', null,
-            h('p', { class: 'explain' }, 'Ces passages ne sont pas oubliés : ils attendent une réévaluation pour confirmer ou corriger leur statut.'),
-            h('div', { class: 'list', style: { marginTop: '10px' } },
-              weak.map((w) => PV.ui.passageRow(w.passage, { onClick: () => { PV.modal.closeAll(); PV.router.go('/avancer/passage/' + w.passage.id); } }))))
-        : h('p', { class: 'explain' }, 'Aucun passage à renforcer. Continuez les révisions espacées pour confirmer les acquis.'),
-      footer: [
-        h('button', { class: 'btn btn-ghost', onclick: () => { PV.modal.closeAll(); PV.router.go('/avancer/entrainement'); } }, 'S’entraîner'),
-        h('button', { class: 'btn btn-primary', onclick: () => { PV.modal.closeAll(); PV.router.go('/defi/modes'); } }, 'Me tester')
-      ]
     });
   }
 
@@ -294,12 +271,12 @@
       body: h('div', null,
         h('p', { class: 'explain' }, 'Les rapports distinguent les résultats des défis, les évaluations d’engagement et les simples consultations sans note.'),
         sessions.length
-          ? h('div', { class: 'list', style: { marginTop: '10px' } }, sessions.slice(0, 10).map((s) =>
+          ? PV.ui.appendPages(h('div',{class:'list',style:{marginTop:'10px'}}),sessions,s =>
               h('button', { class: 'row', onclick: () => { PV.modal.closeAll(); PV.router.go('/defi/rapport/' + s.id); } },
                 h('span', { class: 'grow' },
-                  h('span', { class: 'title', style: { display: 'block' } }, s.mode === 'engagement' ? 'Évaluation d’engagement' : 'Défi'),
+                  h('span', { class: 'title', style: { display: 'block' } }, PV.analytics.sessionLabel(s)),
                   h('span', { class: 'sub', style: { display: 'block' } }, `${fmtDate(s.at)} · ${(s.questions || []).length} questions`)),
-                h('span', { class: 'chev', html: icon('chevron') }))))
+                h('span', { class: 'chev', html: icon('chevron') })))
           : h('p', { class: 'explain', style: { marginTop: '10px' } }, 'Aucun rapport pour le moment.'),
         h('div', { class: 'drill', onClick: undefined, style: { cursor: 'default' } },
           icon('info'), h('span', { class: 'grow' }, 'Consultations sans note : aucun rapport noté n’est créé.'))
@@ -389,6 +366,7 @@
 
   PV.screens = PV.screens || {};
   PV.screens.progression = render;
+  PV.screens.evaluationList = evaluationList;
   PV.screens.analyser = renderAnalyser;
   PV.screens.progressionState = viewState;
 })(window.PV = window.PV || {});

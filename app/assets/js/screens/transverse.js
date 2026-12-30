@@ -4,7 +4,7 @@
   const { h, icon, fmtDate, fmtRelative, plural, rng, addDays, startOfDay } = PV.util;
   const { toast } = PV.ui;
 
-  const APP_VERSION = '2.51.1';
+  const APP_VERSION = '2.51.2';
 
   /* ---------- Profil ---------- */
   function profil() { PV.passes.open(); }
@@ -53,7 +53,7 @@
 
   /* ---------- Notifications ---------- */
   function notifications() {
-    const weak = PV.mastery.weakPassages();
+    const reviews = PV.screens.reviewEntries();
     const eng = PV.store.activeEngagement();
     const items = [];
     const reminder=PV.passes?.notice();
@@ -68,8 +68,9 @@
         items.push({ icon: 'calendar', title: 'Échéance proche', text: `Engagement : ${p.remainingDays} jour(s) restant(s), ${p.mastered}/${p.target} maîtrisés.`, action: () => { PV.modal.closeAll(); PV.router.go('/avancer/engagement/' + eng.id); } });
       }
     }
-    if (weak.length) {
-      items.push({ icon: 'refresh', title: `${weak.length} passage(s) à renforcer`, text: 'Une réévaluation confirmera ou corrigera leur statut.', action: () => { PV.modal.closeAll(); PV.router.go('/progression'); } });
+    if (reviews.length) {
+      items.push({ icon:'refresh', title:reviews.length + (reviews.length===1?' passage à revoir':' passages à revoir'),
+        text:'Voir les passages et préparer une séance.', action:()=>{PV.modal.closeAll();PV.screens.reviewList(reviews);} });
     }
     const losses = PV.store.events.filter((e) => e.type === 'mastery_loss').slice(-3).reverse();
     for (const l of losses) {

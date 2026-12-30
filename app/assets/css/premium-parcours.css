@@ -48,13 +48,19 @@
 
 body[data-route="/parcours"] #view { padding: 0; background: #061a41; container-type: inline-size; }
 .parcours-scene {
-  width: 100%; min-height: 100%; display: flex; flex-direction: column;
-  padding: max(8px,env(safe-area-inset-top)) clamp(9px, 2.8cqw,17px) max(12px,env(safe-area-inset-bottom));
+  width: 100%; height: 100%; display: flex; flex-direction: column;
   background: radial-gradient(ellipse at 87% 16%, #ffda7d72, transparent 15%),
     linear-gradient(180deg,#00163725,transparent 58%,#03173344),
     url('../img/parcours/route-aube.webp') center / 100% 100% no-repeat;
   color: #fff; font-family: var(--font-ui);
 }
+/* Le bouton Continuer garde sa propre place, même sur un écran court. */
+.journey-scroll {
+  flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column;
+  padding:max(8px,env(safe-area-inset-top)) clamp(9px,2.8cqw,17px) 8px;
+  scroll-padding-block:8px;
+}
+.journey-scroll > :is(.journey-hero,.parcours-top) { flex:none; }
 .journey-heading { position: relative; min-height: 102px; text-align: center; display: grid; justify-items: center; gap: 3px; padding: 0 34px 8px; }
 .journey-heading h1 {
   margin: 1px 0; padding: 3px 22px; border: 2px solid #ffdb86; border-radius: 999px;
@@ -75,9 +81,9 @@ body[data-route="/parcours"] #view { padding: 0; background: #061a41; container-
 .journey-title h2 strong { display: block; font-size: clamp(1.6rem, 8.4cqw, 3.1rem); font-weight: 950; text-transform: uppercase; color: #ffdf79; overflow-wrap: anywhere; }
 .journey-tags { display: flex; align-items: center; gap: 5px; margin-top: 3px; flex-wrap: wrap; }
 .journey-level, .journey-rank {
-  border-radius: 999px; padding: 4px 8px; line-height: 1; font: italic 800 clamp(.65rem, 2.9cqw, .91rem) var(--font-ui);
+  border-radius:999px; padding:5px 7px; font:italic 800 clamp(.8125rem,3.1cqw,.91rem)/1.15 var(--font-ui);
 }
-.journey-level { cursor: pointer; border: 1px solid #8bd4ff; color: #fff; background: linear-gradient(#1760b0,#0a346a); }
+.journey-level { min-height:44px; cursor: pointer; border: 1px solid #8bd4ff; color: #fff; background: linear-gradient(#1760b0,#0a346a); }
 .journey-rank { color: #182034; background: var(--pv-gold-relief); }
 .journey-meter { margin: 5px 0 9px; }
 .journey-meter .row-between { font-size: clamp(.8rem, 4.4cqw, 1.22rem); font-weight: 800; font-style: italic; }
@@ -94,14 +100,14 @@ body[data-route="/parcours"] #view { padding: 0; background: #061a41; container-
   box-shadow: inset 0 -2px 4px #d7a63e6e;
 }
 .journey-track svg { width: clamp(16px, 5.2cqw, 27px); height: auto; color: #ffda65; }
-.journey-map-area { display: grid; grid-template-columns: 58% 42%; min-height: clamp(305px, 84cqw, 460px); flex: 1 0 auto; margin-top: 9px; }
-.journey-map { position: relative; border: 0; margin: 0; overflow: visible; background: none; min-height: 0; }
-.journey-path { position: absolute; inset: 0 0 26px 0; }
+.journey-map-area { display:grid; grid-template-columns:58% 42%; flex:1 0 auto; margin-top:9px; }
+.journey-map { position:relative; border:0; margin:0; overflow:visible; background:none; min-height:0; display:flex; flex-direction:column; gap:6px; }
+.journey-path { position:relative; flex:1 0 auto; display:flex; flex-direction:column-reverse; align-items:flex-start; justify-content:space-around; gap:2px; }
 .journey-stop {
   --journey-pin-size: clamp(29px, 8cqw, 43px);
-  position: absolute; bottom: var(--step-y); left: min(var(--step-x),calc(100% - clamp(88px, 28cqw, 140px))); z-index: 1;
-  display: flex; align-items: center; min-height: 36px; padding: 0; border: 0; text-align: left;
-  background: none; color: #fff; font: italic 800 clamp(.63rem, 2.8cqw, .94rem) var(--font-ui); cursor: pointer;
+  position:relative; z-index:1; margin-left:min(var(--step-x),max(0px,100% - 7.6rem));
+  display:flex; align-items:center; min-height:44px; padding:0; border:0; text-align:left;
+  background:none; color:#fff; font:italic 800 clamp(.8125rem,3cqw,.94rem) var(--font-ui); cursor:pointer;
 }
 .journey-pin {
   display: grid; place-items: center; width: var(--journey-pin-size); aspect-ratio: 1; flex: none; z-index: 1;
@@ -117,9 +123,9 @@ body[data-route="/parcours"] #view { padding: 0; background: #061a41; container-
 .journey-stop[aria-current="step"] :is(.journey-pin,.journey-stop-label) {
   background: linear-gradient(#965912,#382211); border-color: #ffe89c; box-shadow: 0 0 13px #ffbe42;
 }
-.journey-all { position: absolute; bottom: 0; left: 0; display: flex; gap: 3px; align-items: center; min-height: 34px;
+.journey-all { align-self:flex-start; display:flex; gap:3px; align-items:center; min-height:44px;
   padding: 3px 7px; border: 1px solid #bddeef; border-radius: 99px; color: white; background: #071c3be5;
-  font: 700 .66rem var(--font-ui); cursor: pointer; }
+  font: 700 .8125rem var(--font-ui); cursor: pointer; }
 .journey-all svg { width: 12px; }
 .journey-side { display: flex; flex-direction: column; gap: clamp(6px, 2.7cqw, 15px); padding: 12px 0 0 5px; }
 .journey-card {
@@ -130,9 +136,18 @@ body[data-route="/parcours"] #view { padding: 0; background: #061a41; container-
 .journey-card small { grid-column: 1/-1; text-align: center; color: #ecf3fd; font: italic 550 clamp(.62rem,2.55cqw,.82rem)/1.25 var(--font-ui); }
 .journey-card-icon svg { width: clamp(18px, 6.7cqw, 35px); height: auto; color: #ffdc74; filter: drop-shadow(0 2px 2px #3d2206); }
 .journey-card-arrow svg { width: 13px; }
+@container (max-width:375px) {
+  .journey-card { grid-template-columns:auto minmax(0,1fr); }
+  .journey-card-arrow { display:none; }
+  .journey-card strong { overflow-wrap:anywhere; }
+  .journey-tags :is(.journey-level,.journey-rank) { padding-inline:4px; }
+}
 .journey-start { flex:none; text-align:center; margin-top:auto; padding-top:10px; }
+.parcours-scene :is(.journey-meter p,.journey-track,.journey-card,.journey-card small,.journey-guide-btn) { font-size:max(.8125rem,3.1cqw); }
+.parcours-scene .journey-guide-btn { min-height:44px; }
+.parcours-scene .journey-extra { gap:8px; }
 .journey-dock {
-  position:sticky; bottom:0; z-index:4; flex:none; text-align:center;
+  position:relative; z-index:4; flex:none; text-align:center;
   padding:9px 0 max(8px,env(safe-area-inset-bottom)); pointer-events:none;
   transition:opacity .16s ease, transform .16s ease;
 }

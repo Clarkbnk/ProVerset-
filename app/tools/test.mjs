@@ -180,6 +180,16 @@ const rangeMonth = PV.analytics.rangeFor('mois');
 const kpi = PV.analytics.kpis(rangeMonth);
 eq('KPI : un acquis sur 30 jours', kpi.gains, 1);
 eq('KPI : net = +1', kpi.net, 1);
+eq('la liste des maîtrisés explique le compteur', PV.mastery.masteredAt(Date.now()).length, kpi.masteredNow);
+for (const mode of ['solo','amis','distance']) {
+  eq('Dernier défi inclut le mode ' + mode,PV.analytics.sessionKind({hub:'defi',mode}),'defi');
+}
+eq('ancien défi sans hub',PV.analytics.sessionKind({mode:'amis'}),'defi');
+eq('tribu 0 sans hub',PV.analytics.sessionKind({mode:'solo',tribe:0}),'parcours');
+eq('Parcours ne remplace pas le dernier défi',PV.analytics.sessionKind({mode:'solo',hub:'parcours'}),'parcours');
+eq('test de maîtrise hors défi',PV.analytics.sessionKind({mode:'solo',studyTest:true}),'test');
+eq('évaluation hors défi',PV.analytics.sessionKind({mode:'engagement',hub:'defi'}),'engagement');
+eq('rappel libre hors défi',PV.analytics.sessionKind({mode:'solo',hub:'avancer'}),'autre');
 const series = PV.analytics.masterySeries(rangeMonth);
 ok('courbe : au moins 2 points', series.length >= 2);
 eq('courbe : valeur finale = 1', series[series.length - 1].value, 1);

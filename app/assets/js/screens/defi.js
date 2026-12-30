@@ -39,7 +39,8 @@
     PV.util.clear(view);
 
     const eng = PV.store.activeEngagement();
-    const last = PV.store.sessions.slice().sort((a, b) => b.at - a.at)[0];
+    const last = PV.store.sessions.filter(s => PV.analytics.sessionKind(s) === 'defi')
+      .sort((a, b) => b.at - a.at)[0];
 
     const wrap = h('div', { class:'hub-card-stack' });
     wrap.appendChild(PV.ui.rootChrome());
@@ -93,7 +94,7 @@
             h('div', { class: 'tiny dim' }, 'Dernier défi'),
             h('div', { style: { fontWeight: '650', marginTop: '2px' } },
               best ? `${best.name} · ${best.score} pts` : 'Série terminée'),
-            h('div', { class: 'tiny dim', style: { marginTop: '2px' } }, `${fmtRelative(last.at)} · ${(last.questions || []).length} questions`)
+            h('div', { class: 'tiny dim', style: { marginTop: '2px' } }, `${PV.analytics.sessionLabel(last)} · ${fmtRelative(last.at)} · ${(last.questions || []).length} questions`)
           ),
           h('span', { class: 'chev dim', html: icon('chevron') })
         )

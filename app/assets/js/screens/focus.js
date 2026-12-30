@@ -78,7 +78,7 @@
         metric('focus-mastered','Maîtrisés',count('mastered'),()=>PV.bibleHub.showPassages('mastered')),
         metric('focus-gains','Nouveaux maîtrisés',kpi.gains,()=>acquisModal(range,true)),
         metric('focus-review','À renforcer',count('weak'),()=>PV.bibleHub.showPassages('weak')),
-        metric('focus-net','Progression',kpi.net,()=>acquisModal(range),formatNet)
+        metric('focus-net','Évolution nette',kpi.net,()=>acquisModal(range),formatNet)
       )
     );
   }
@@ -86,15 +86,10 @@
   function acquisModal(range, gainsOnly=false) {
     const kpi = PV.analytics.kpis(range);
     const events=[...PV.analytics.gainsIn(range),...(gainsOnly?[]:PV.analytics.lossesIn(range))].sort((a,b)=>b.at-a.at);
-    const list=h('div',{class:'bible-list'});
-    PV.ui.appendPages(list,events,event=>{
-      const passage=PV.store.getPassage(event.passageId);
-      const text=event.type==='mastery_gain'?'Maîtrise gagnée':'Retour à renforcer';
-      return h('button',{class:'bible-result',type:'button',disabled:!passage,onclick:()=>PV.bibleHub.passageSheet(passage)},
-        h('strong',null,passage?.ref||'Passage'),h('small',null,text+' · '+fmtDate(event.at)),icon('chevron'));
-    });
-    const body=h('div',{class:'bible-list'},!gainsOnly?h('p',null,'Progression nette · '+formatNet(kpi.net)+' ('+kpi.gains+' gains, '+kpi.losses+' retours à renforcer)'):null,
-      events.length?list:h('p',null,'Les passages concernés apparaîtront ici.'));
+    const list=PV.ui.passageList(events.map(event=>({...event,note:fmtDate(event.at)+' · '+
+      (event.type==='mastery_gain'?'Maîtrise gagnée':'Retour à renforcer')})));
+    const body=h('div',{class:'bible-list'},!gainsOnly?h('p',null,'Évolution nette · '+formatNet(kpi.net)+
+      ' ('+kpi.gains+' '+plural(kpi.gains,'gain','gains')+', '+kpi.losses+' '+plural(kpi.losses,'retour','retours')+' à renforcer)'):null,list);
 
     PV.modal.open({
       title: gainsOnly?'Nouveaux maîtrisés':'Progression des versets',
@@ -186,19 +181,17 @@
       period: `${passages.length} passages · échéance ${fmtDate(eng.end)}`,
       body: h('div', null,
         h('div', { class: 'split-kpi' },
-          PV.ui.statChip('Maîtrisés', `${prog.mastered} / ${prog.target}`),
+          h('button', { type:'button', class:'pv-stat-link', 'aria-haspopup':'dialog',
+            onclick:()=>PV.screens.engagementResults(eng) },
+            PV.ui.statChip('Maîtrisés', `${prog.mastered} / ${prog.target}`)),
           PV.ui.statChip('Reste', prog.remainingDays > 0 ? `${prog.remainingDays} j` : 'échéance')
         ),
         h('div', { class: 'bar', style: { marginTop: '14px' } }, h('span', { style: { width: prog.pct + '%' } })),
-        weak.length ? h('p', { class: 'explain', style: { marginTop: '12px' } }, `${weak.length} ${plural(weak.length, 'passage à revoir', 'passages à revoir')} avant l’évaluation.`) : null,
+        weak.length ? h('button', { type:'button', class:'drill', 'aria-haspopup':'dialog',
+          onclick:()=>PV.screens.reviewList(weak.map(p=>({passageId:p.id}))) },
+          h('span', null, `${weak.length} ${plural(weak.length, 'passage à revoir', 'passages à revoir')} avant l’évaluation`), icon('chevron')) : null,
         h('div', { class: 'section-label' }, 'Passages de l’engagement'),
-        h('div', { class: 'list' }, passages.slice(0, 6).map((p) => PV.ui.passageRow(p, {
-          onClick: () => { PV.modal.closeAll(); PV.router.go('/avancer/passage/' + p.id); }
-        }))),
-        passages.length > 6 ? h('button', {
-          class: 'btn btn-quiet btn-block', style: { marginTop: '8px' },
-          onclick: () => { PV.modal.closeAll(); PV.router.go('/avancer/engagement/' + eng.id); }
-        }, `Voir les ${passages.length} passages`) : null,
+        PV.ui.passageList(passages.map(p=>({passageId:p.id}))),
         h('p', { class: 'explain', style: { marginTop: '14px' } },
           'L’entraînement de l’engagement reste sans note. L’évaluation notée se lance depuis Défi.')
       ),
@@ -240,7 +233,7 @@
         h('h2', { class: 'grow' }, 'Mon prochain pas')
       ),
       h('p', { class: 'explain' }, progress ? 'Mon engagement actuel' : rec.detail),
-      progress ? h('div', { class:'focus-target-progress' }, h('strong', null, `${progress.mastered} / ${progress.target} passages maîtrisés`),
+      progress ? h('button', {class:'focus-target-progress', type:'button',onclick:()=>PV.screens.engagementResults(engagement)}, h('strong', null, `${progress.mastered} / ${progress.target} passages maîtrisés`),
         h('progress', { max:progress.target, value:progress.mastered, 'aria-label':'Passages maîtrisés' })) : null,
       h('div', { class: 'action-row', style: { marginTop: '14px' } },
         h('button', { class: 'btn btn-primary', onclick: go }, label, icon('arrowRight'))
@@ -271,11 +264,11 @@
 
     wrap.appendChild(h('div', { class: 'welcome' },
       h('h1', null, name === 'Invité' ? 'Bienvenue' : [greeting(), ' ', h('span',{class:'focus-user-name'},name)]),
-      h('button', { type:'button', class:'focus-summary', onclick:()=>PV.router.go('/progression') },
-        h('span', { class:'focus-summary-title' }, icon('chart'), h('strong',null,'Ma progression'), icon('chevron')),
+      h('div', { class:'focus-summary' },
+        h('button', { type:'button', class:'focus-summary-title pv-stat-link', onclick:()=>PV.router.go('/progression') }, icon('chart'), h('strong',null,'Ma progression'), icon('chevron')),
         h('span', { class: 'focus-overview' },
-          h('span', {class:'sub'}, h('span',null,h('strong',null,String(kpi.attempts)), ' ' + plural(kpi.attempts, 'évaluation', 'évaluations') + ' sur 30 jours')),
-          h('span', {class:'sub'}, icon('calendar'), h('span',null,'Dernière activité',h('strong',null,lastActivityAt() ? fmtRelative(lastActivityAt()) : 'Aucune'))))),
+          h('button', {type:'button',class:'sub pv-stat-link',onclick:()=>PV.screens.evaluationList(range)}, h('span',null,h('strong',null,String(kpi.attempts)), ' ' + plural(kpi.attempts, 'évaluation', 'évaluations') + ' sur 30 jours')),
+          h('button', {type:'button',class:'sub pv-stat-link',onclick:()=>PV.router.go('/progression')}, icon('calendar'), h('span',null,'Dernière activité',h('strong',null,lastActivityAt() ? fmtRelative(lastActivityAt()) : 'Aucune'))))),
       PV.store.isDemo()
         ? h('button', {
             class: 'chip', style: { marginTop: '8px', color: 'var(--gold-300)' },

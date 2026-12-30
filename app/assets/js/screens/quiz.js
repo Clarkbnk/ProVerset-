@@ -671,7 +671,7 @@
       PV.voice.readButton(PV.ui.passageText(passage)),
       h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => PV.bible.open(passage) }, icon('book'), 'Lire dans la Bible'),
       PV.ui.learningActions(h('button', { class:'btn btn-primary', onclick:() => {
-        if (PV.util.query().source === 'training-words') PV.screens.trainingWordNext();
+        if (PV.util.query().source === 'training-words') PV.screens.trainingWordNext(assisted);
         else leavePractice();
       } }, PV.util.query().source === 'training-words' ? 'Continuer l’entraînement' : 'Terminer'),
         passage.modes.dictee ? [{ label:'Vérifier sans aide', icon:'mic', run:() => PV.play.startLearningRecall(passage) }] : []));

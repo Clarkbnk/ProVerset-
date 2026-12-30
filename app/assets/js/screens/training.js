@@ -81,6 +81,7 @@
     state.credited = false;
     state.limit = limit;
     state.ratings = {};
+    state.autoMarked = {};
     state.lastAudioIndex=null;
     state.finished = false;
     state.startedAt = Date.now();
@@ -104,7 +105,7 @@
     if (!saved?.queue.length) return false;
     const queue = saved.queue.map(id => PV.store.getPassage(id));
     if (queue.some(passage => !passage) || !queue[saved.index]) return false;
-    Object.assign(state,{ratings:{},limit:5,appointment:null,credited:false},saved,{queue});
+    Object.assign(state,{ratings:{},autoMarked:{},limit:5,appointment:null,credited:false},saved,{queue});
     if(!state.revealed)state.lastAudioIndex=null;
     tracker?.stop();
     tracker = PV.store.startActivity('entrainement');
@@ -117,6 +118,7 @@
         ['words','Mots du verset']].map(([key,name])=>h('option',{value:key},name)));
     const source=h('select',{class:'input','aria-label':'Passages'},SOURCES.map(item=>h('option',{value:item.id},item.label)));
     const length=h('select',{class:'input','aria-label':'Taille de la séance'},[5,10,20].map(n=>h('option',{value:n},n+' passages maximum')));
+    if (ids?.length) length.value=ids.length<=5?'5':ids.length<=10?'10':'20';
     source.value=initial.source||(PV.study.pool().length?'weak':PV.store.activeEngagement()?'engagement':'tous');
     if(initial.format)format.value=initial.format;
     const notice=h('p',{role:'status'});
@@ -128,19 +130,21 @@
           PV.modal.close(entry);resumeTraining();
         }},icon('play'),'Reprendre mon entraînement'):null,
         h('label',null,'Exercice',format),
-        ids?.length?h('p',null,'Ta sélection · '+ids.length+' passage(s)'):h('label',null,'Passages',source),notice,
+        ids?.length?h('p',null,'Ta sélection · '+ids.length+' '+plural(ids.length,'passage','passages')):h('label',null,'Passages',source),notice,
         h('details',null,h('summary',null,'Personnaliser la séance'),h('label',null,'Taille de la séance',length))),
       footer:launch});
     format.onchange=source.onchange=length.onchange=update;update();
     function update(){
       const list=buildQueue(ids?.length?'ids':source.value,ids,format.value,Number(length.value));
       launch.disabled=!list.length;
-      notice.textContent=list.length ? 'Séance sans note · '+list.length+' passage(s)' : 'Aucun passage compatible. Essaie une autre liste ou un autre exercice.';
+      notice.textContent=list.length ? 'Séance sans note · '+list.length+' '+plural(list.length,'passage','passages') : 'Aucun passage compatible. Essaie une autre liste ou un autre exercice.';
     }
     function start() {
       if(!startSession(ids?.length?'ids':source.value,ids,format.value,back,Number(length.value),initial.appointment))return;
       PV.modal.close(entry,true);
-      if(state.format==='words')openWord();else PV.router.go('/avancer/entrainement');
+      if(state.format==='words')openWord();
+      else if(location.hash==='#/avancer/entrainement')PV.router.render();
+      else PV.router.go('/avancer/entrainement');
     }
   }
 
@@ -159,7 +163,7 @@
     // Entrée explicite (fiche passage, rappel de révision, engagement)
     if (q.ids) {
       const ids = q.ids.split(',').filter(Boolean);
-      if (state.source !== 'ids' || state.idsKey !== q.ids) startSession('ids', ids);
+      if (!state.queue.length || state.source !== 'ids' || state.idsKey !== q.ids) startSession('ids', ids);
     } else if (!state.queue.length && !resume()) {
       const eng = PV.store.activeEngagement();
       state.source = eng ? 'engagement' : 'tous';
@@ -246,8 +250,9 @@
 
     const options = [
       { label:marked ? 'Retirer de la liste à revoir' : 'Ajouter à revoir', icon:'refresh', run:() => {
+        delete state.autoMarked[passage.id];
         if (marked) PV.store.clearReview(passage.id); else PV.store.markToReview(passage.id);
-        render();
+        remember();render();
       } }
     ];
     if(!revealed){
@@ -273,7 +278,13 @@
     } }, revealed ? 'Suivant' : 'Voir la correction'), options);
     const rate=(value)=>{
       state.ratings[passage.id]=value;
-      if(value==='review')PV.store.markToReview(passage.id);
+      if(value==='review'&&!marked){
+        PV.store.markToReview(passage.id);
+        state.autoMarked[passage.id]=true;
+      } else if(value==='known'&&state.autoMarked[passage.id]){
+        PV.store.clearReview(passage.id);
+        delete state.autoMarked[passage.id];
+      }
       remember();render();
     };
     const rating=revealed?h('div',{class:'bible-actions training-ratings'},
@@ -311,7 +322,10 @@
     if (item) PV.router.go('/avancer/mots?' + new URLSearchParams({passage:item.id,source:'training-words'}));
   }
 
-  function wordNext() {
+  function wordNext(assisted) {
+    const passage=state.queue[state.index];
+    if(!passage||state.finished)return;
+    state.ratings[passage.id]=assisted?'review':'known';
     next(false);
     if (state.finished) PV.router.go('/avancer/entrainement');
     else openWord();
@@ -327,49 +341,115 @@
     PV.router.go(['/bible/passages','/bible/engagements','/bible/agenda'].includes(back.split('?')[0]) ? back : '/avancer');
   }
 
+  function sessionReport() {
+    const ids = state.queue.slice(0,state.index+Number(state.revealed)).map(passage=>passage.id);
+    return { at:Date.now(), ids, format:state.format, completed:state.finished,
+      review:ids.filter(id=>state.ratings[id]==='review'),
+      known:ids.filter(id=>state.ratings[id]==='known') };
+  }
+
   function saveSummary() {
-    const ids=state.queue.slice(0,state.index+Number(state.revealed)).map(passage=>passage.id);
-    if(ids.length&&!PV.store.isDemo()&&!PV.sim) {
-      const at=Date.now();
-      PV.study.data().lastTraining={at,ids,review:ids.filter(id=>state.ratings?.[id]==='review'),
-        known:ids.filter(id=>state.ratings?.[id]==='known')};
-      if(!state.finished) return;
-      state.credited=PV.agenda.credit({id:'training-'+state.startedAt,at,appointment:state.appointment,
-        kinds:state.appointment?[state.appointment.kind]:['practice'],
-        keys:ids.map(id=>PV.study.gameKey(PV.store.getPassage(id))).filter(Boolean)});
+    const report = sessionReport();
+    if(!report.ids.length || PV.store.isDemo() || PV.sim) return;
+    PV.study.data().lastTraining = report;
+    if(!state.finished) return;
+    state.credited=PV.agenda.credit({id:'training-'+state.startedAt,at:report.at,appointment:state.appointment,
+      kinds:state.appointment?[state.appointment.kind]:['practice'],
+      keys:report.ids.map(id=>PV.study.gameKey(PV.store.getPassage(id))).filter(Boolean)});
+  }
+
+  function reviewEntries() {
+    // Sélection personnelle et recommandations restent distinctes de la liste du test.
+    const rows = new Map();
+    function add(passage, note) {
+      if (!passage) return;
+      const key = PV.study.gameKey(passage) || passage.id;
+      if (!rows.has(key)) rows.set(key,{passageId:passage.id,note});
     }
+    for (const p of PV.store.toReview()) add(p,'Ma sélection');
+    for (const w of PV.mastery.weakPassages())
+      add(w.passage,w.overall==='a_confirmer'?'À confirmer':'À renforcer');
+    for (const row of Object.values(PV.study.data().passages))
+      if (row.status==='weak'||row.status==='acquired')
+        add(PV.store.getPassage(row.passageId),row.status==='weak'?'À renforcer':'À confirmer');
+    return [...rows.values()];
+  }
+
+  function retryAction(ids,format) {
+    const selected = ids.filter(id=>PV.store.getPassage(id));
+    if(!selected.length)return null;
+    const label=selected.length>20?'Préparer une séance':
+      'Retravailler '+selected.length+' '+plural(selected.length,'passage','passages');
+    return PV.bibleHub.action(label,()=>{
+      PV.modal.closeAll();
+      openOptions(selected,'/avancer',{format});
+    },'refresh',true);
+  }
+
+  function reviewList(rows) {
+    PV.modal.open({title:'Passages à revoir',className:'pv-premium-form',
+      body:PV.ui.passageList(rows,'Tu n’as aucun passage à revoir.'),
+      footer:retryAction(rows.map(row=>row.passageId))});
+  }
+
+  function reportEntries(report,ids) {
+    return ids.map(passageId=>({passageId,note:report.review.includes(passageId)?'À revoir':
+      report.known.includes(passageId)?'Retrouvé':null}));
+  }
+
+  function reportStats(report) {
+    const {ids,known,review}=report;
+    const stats=h('div',{class:'training-totals','aria-label':'Passages de la séance'});
+    function metric(group,title,label,kind) {
+      const button=h('button',{type:'button','aria-haspopup':'dialog',disabled:!group.length,
+        class:'training-total '+kind,onclick:()=>{
+          PV.modal.open({title,body:PV.ui.passageList(reportEntries(report,group)),
+            footer:kind==='review'?retryAction(group,report.format):null});
+        }},h('strong',null,String(group.length)),h('span',null,label));
+      stats.append(button);
+    }
+    metric(ids,'Passages travaillés','Travaillés','all');
+    if(report.format!=='words'||known.length||review.length){
+      metric(known,'Passages retrouvés','Retrouvés','known');
+      metric(review,'À revoir dans cette séance','À revoir','review');
+    }
+    const unrated=ids.length-known.length-review.length;
+    return h('div',{class:'training-report'},stats,
+      report.format!=='words'&&unrated>0?h('p',{class:'explain'},unrated+' '+plural(unrated,'passage','passages')+' sans autoévaluation'):null,
+      retryAction(review,report.format));
   }
 
   function showSummary() {
     const report=PV.study.data().lastTraining;
     if(!report)return;
-    PV.modal.open({title:'Dernier bilan d’entraînement',className:'pv-premium-form',body:h('div',{class:'bible-list'},
-      h('p',null,report.ids.length+' revus · '+report.known.length+' retrouvés · '+report.review.length+' à revoir'),
-      PV.ui.appendPages(h('div',{class:'bible-list'}),report.ids.map(id=>PV.store.getPassage(id)).filter(Boolean),
-        passage=>PV.ui.passageRow(passage,{onClick:()=>PV.bibleHub.passageSheet(passage)}))),
-      footer:report.review.length?PV.bibleHub.action('Revoir ces passages',()=>{PV.modal.closeAll();openOptions(report.review);},'refresh',true):null});
+    PV.modal.open({title:'Dernier bilan d’entraînement',className:'pv-premium-form',
+      period:PV.util.fmtDate(report.at)+(report.completed===false?' · Séance interrompue':''),
+      body:h('div',{class:'bible-list'},reportStats(report),PV.ui.passageList(reportEntries(report,report.ids)))});
   }
 
   function finishedView() {
-    return h('div', { class: 'train-wrap tc' },
-      h('div', { class: 'empty' },
-        h('div', { class: 'glyph', html: icon('check') }),
-        h('h3', null, 'Série terminée'),
+    const report=sessionReport();
+    return h('div', { class:'train-wrap tc' },
+      h('section', { class:'panel gold-edge training-finish' },
+        h('span',{class:'lead-icon'},icon('check')),
+        h('h1',null,'Série terminée'),
         state.credited?h('p',null,'Séance ajoutée au bilan de tes engagements.'):null,
-        h('p', null, `${state.queue.length} ${plural(state.queue.length, 'passage passé', 'passages passés')} en revue, sans note ni microphone.`),
-        h('p',null,Object.values(state.ratings||{}).filter(value=>value==='review').length+' à revoir'),
-        h('div', { class: 'action-row', style: { marginTop: '18px', justifyContent: 'center' } },
-          h('button', { class: 'btn btn-ghost', onclick: () => {
+        reportStats(report),
+        h('p',{class:'explain'},'Entraînement sans note · maîtrise inchangée'),
+        h('div', { class:'training-end-actions' },
+          h('button', { class:'btn btn-ghost',type:'button',onclick:()=>{
             if (!startSession(state.source,state.idsKey?.split(','),state.format,state.back,state.limit)) return;
             if (state.format === 'words') openWord(); else render();
-          } }, icon('refresh'), 'Recommencer'),
-          h('button', { class: 'btn btn-primary', onclick: quit }, 'Terminer')
+          } }, 'Recommencer'),
+          h('button', { class:report.review.length?'btn btn-ghost':'btn btn-primary',type:'button',onclick:quit }, 'Terminer')
         )
       )
     );
   }
 
   PV.screens = PV.screens || {};
+  PV.screens.reviewEntries = reviewEntries;
+  PV.screens.reviewList = reviewList;
   PV.screens.entrainement = render;
   PV.screens.trainingOptions = openOptions;
   PV.screens.resumeTraining = resumeTraining;

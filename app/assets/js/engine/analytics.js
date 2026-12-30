@@ -69,32 +69,46 @@
     return PV.store.activities.filter((a) => inRange(a.at, range.from, range.to));
   }
 
+  // Les parties anciennes n'ont pas toutes un hub. Une tribu, même 0, identifie Parcours.
+  function sessionKind(s) {
+    if (s.studyTest) return 'test';
+    if (s.hub === 'parcours' || s.parcours || Number.isInteger(s.tribe)) return 'parcours';
+    if (s.mode === 'engagement' || s.engagementId) return 'engagement';
+    if ((!s.hub || s.hub === 'defi') && ['solo','amis','distance'].includes(s.mode)) return 'defi';
+    return 'autre';
+  }
+
+  function sessionLabel(s) {
+    const kind = sessionKind(s);
+    if (kind === 'defi') return {solo:'Défi solo', amis:'Défi entre amis', distance:'Défi à distance'}[s.mode];
+    return {test:'Test de maîtrise', parcours:'Parcours', engagement:'Évaluation d’engagement', autre:'Séance'}[kind];
+  }
+
   /** Stock de passages maîtrisés, jour par jour (valeur conservée si aucune séance). */
   function masterySeries(range) {
-    let count = PV.mastery.masteredCountAt(range.from - 1);
-    const gains = gainsIn(range);
-    const losses = lossesIn(range);
-    const byDayGain = new Map();
-    const byDayLoss = new Map();
-    for (const g of gains) byDayGain.set(dayKey(g.at), (byDayGain.get(dayKey(g.at)) || 0) + 1);
-    for (const l of losses) byDayLoss.set(dayKey(l.at), (byDayLoss.get(dayKey(l.at)) || 0) + 1);
+    const events=PV.mastery.evidenceEvents().filter(e=>e.at<=range.to).sort((a,b)=>a.at-b.at);
+    const mastered=new Set();
+    let index=0;
 
     const totalDays = Math.max(1, Math.round((range.to - range.from) / DAY) + 1);
     const step = Math.max(1, Math.ceil(totalDays / MAX_SAMPLES));
     const points = [];
     let cursor = startOfDay(range.from);
     const end = startOfDay(range.to);
+    // Entre deux dates affichées, intégrer aussi les jours non dessinés.
     while (cursor <= end) {
-      const k = dayKey(cursor);
-      const g = byDayGain.get(k) || 0;
-      const l = byDayLoss.get(k) || 0;
-      count = count + g - l;
-      points.push({ at: cursor, value: Math.max(0, count), gains: g, losses: l });
-      cursor = addDays(cursor, step);
-    }
-    // garantir le dernier point
-    if (points.length && points[points.length - 1].at < end) {
-      points.push({ at: end, value: Math.max(0, count), gains: 0, losses: 0 });
+      const next=addDays(cursor,1);
+      const point={at:cursor,gains:0,losses:0};
+      while(index<events.length && events[index].at<next) {
+        const event=events[index++];
+        const key=event.key||event.passageId;
+        const gain=event.type==='mastery_gain';
+        if(gain)mastered.add(key);else mastered.delete(key);
+        if(event.at>=cursor)point[gain?'gains':'losses']++;
+      }
+      points.push({...point,value:mastered.size});
+      if(cursor===end)break;
+      cursor=Math.min(end,addDays(cursor,step));
     }
     return points;
   }
@@ -233,24 +247,29 @@
   }
 
   /** Sceaux de mémoire : passages ayant au moins un sceau donné (Protocole 02). */
-  function sealCounts() {
-    const out = { retrouve: 0, retenu: 0, ancre: 0, total: 0 };
+  function sealEntries() {
+    const out = { retrouve:[], retenu:[], ancre:[], total:0 };
     const ids = new Set((PV.store.evidences || []).map((e) => e.passageId));
     for (const id of ids) {
       const rec = PV.store.sealFor(id, 'recitation');
       out.total++;
-      if (rec.days >= 1) out.retrouve++;
-      if (rec.days >= 2) out.retenu++;
-      if (rec.seal === 'ancre') out.ancre++;
+      if (rec.days >= 1) out.retrouve.push({passageId:id});
+      if (rec.days >= 2) out.retenu.push({passageId:id});
+      if (rec.seal === 'ancre') out.ancre.push({passageId:id});
     }
-    if (PV.study) out.ancre = PV.mastery.masteredCountAt(Date.now());
+    if (PV.study) out.ancre = PV.mastery.masteredAt(Date.now());
     return out;
+  }
+
+  function sealCounts() {
+    const {retrouve,retenu,ancre,total}=sealEntries();
+    return {retrouve:retrouve.length,retenu:retenu.length,ancre:ancre.length,total};
   }
 
   PV.analytics = {
     PERIODS, rangeFor, masterySeries, kpis, delta, netBreakdown, passageHistory, breakdown,
     engagementProgress, eventsIn, gainsIn, lossesIn, attemptsIn, activitiesIn,
-    playerLevel, streak, bonusCriteria, sealCounts
+    playerLevel, streak, bonusCriteria, sealCounts, sealEntries, sessionKind, sessionLabel
   };
 
   /** Niveau ludique : progression réelle par paliers de 10 passages maîtrisés. */

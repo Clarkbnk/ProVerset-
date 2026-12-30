@@ -50,14 +50,16 @@
   }
 
   /** Nombre de passages maîtrisés à un instant donné (récitation = compétence principale). */
-  function masteredCountAt(ts) {
-    const mastered = new Set();
+  function masteredAt(ts) {
+    const mastered = new Map();
     for (const event of evidenceEvents().filter(event => event.at <= ts).sort((a,b) => a.at - b.at)) {
-      if (event.type === 'mastery_gain') mastered.add(event.key || event.passageId);
+      if (event.type === 'mastery_gain') mastered.set(event.key || event.passageId,event);
       else mastered.delete(event.key || event.passageId);
     }
-    return mastered.size;
+    return [...mastered.values()];
   }
+
+  function masteredCountAt(ts) { return masteredAt(ts).length; }
 
   function evidenceEvents() {
     return PV.study ? PV.study.data().events : legacyEvidenceEvents();
@@ -134,7 +136,7 @@
 
   PV.mastery = {
     STATUS, statusOf, isMastered, passageState, masteredCountAt, recomputeEvents,
-    weakPassages, recommendation, evidenceEvents, legacyEvidenceEvents
+    weakPassages, recommendation, evidenceEvents, legacyEvidenceEvents, masteredAt
   };
 })(window.PV = window.PV || {});
 

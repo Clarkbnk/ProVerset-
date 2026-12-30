@@ -220,7 +220,9 @@
     const daysInPeriod=Math.max(1,Math.round((periodEnd-periodStart)/PV.study.DAY));
     const elapsedInPeriod=Math.max(0,Math.round((startOfDay(live)-periodStart)/PV.study.DAY));
     const periodExpected=Math.min(periodTarget,Math.floor(periodTarget*elapsedInPeriod/daysInPeriod));
-    return { target, done, expected, remainingDays, periodDone:distinct(qualified.filter(event => event.at>=periodStart)),
+    return { target, done, expected, remainingDays,
+      masteredKeys:plan.kind==='memorize'?[...new Set(qualified.map(event=>event.key))]:undefined,
+      periodDone:distinct(qualified.filter(event => event.at>=periodStart)),
       periodDelta:periodDone-periodExpected, periodsMet, periodsMissed:closedPeriods-periodsMet,
       daysMet, daysMissed, streak, inside:events.filter(isInWindow).length,
       outside:events.filter(event => !isInWindow(event)).length, left:Math.max(0,target-done),

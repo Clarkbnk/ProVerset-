@@ -255,6 +255,19 @@
     );
   }
 
+  // Les entrées gardent l'ordre et le périmètre du chiffre que l'on vient de toucher.
+  function passageList(entries, emptyText = 'Aucun passage pour cette sélection.') {
+    if (!entries.length) return h('p',{class:'explain'},emptyText);
+    return appendPages(h('div',{class:'bible-list'}),entries,entry => {
+      const passage = PV.store.getPassage(entry.passageId) || (entry.key && PV.study.stored(entry.key));
+      return h('button',{class:'bible-result pv-result-passage',type:'button',disabled:!passage,
+        onclick:()=>PV.bibleHub.passageSheet(passage)},
+        h('strong',null,passage?.ref || 'Passage indisponible'),
+        h('small',null,entry.note || passage?.excerpt || passage?.text),
+        passage ? icon('chevron') : null);
+    });
+  }
+
   function statChip(label, value) {
     return h('div', { class: 'mini-kpi' }, h('div', { class: 'v' }, value), h('div', { class: 'k' }, label));
   }
@@ -471,7 +484,7 @@
     badge, deltaEl, kpiValue, ring, chart, barLine, empty, toast, appendPages, celebrate, gameSound, stopGameSound, typeText, motionReduced, passageRow, statChip,
     scoreColor, activityLabel, fmtDuration, fmtDate, pct,
     lockup, avatar, wave, laurel, hexPlate, LOGO_MARK, rootChrome, backButton, goBack, actionSheet, learningActions, passageText, sourceSheet,
-    verseWithExtract, levelTag
+    verseWithExtract, levelTag, passageList
   };
 })(window.PV = window.PV || {});
 
