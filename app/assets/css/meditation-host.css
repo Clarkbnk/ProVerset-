@@ -1,0 +1,15 @@
+.pv-med-host.sheet-wrap {
+  top:var(--med-top,0);height:var(--med-h,100dvh);bottom:auto;
+  padding-top:env(safe-area-inset-top,0px);
+}
+.pv-med-host.sheet-wrap .sheet {
+  width:min(100%,680px)!important;height:min(94%,980px)!important;max-height:100%!important;
+  margin:0!important;padding:0!important;overflow:hidden;
+}
+.pv-med-host .sheet>.sheet-head,.pv-med-host .sheet>.sheet-grip{display:none!important}
+.pv-med-host.sheet-wrap .sheet>.sheet-body{display:flex;padding:0!important;margin:0;overflow:hidden;flex:1;min-height:0;max-height:none}
+.pv-med-frame {border:0;display:block;width:100%;height:100%;background:#071c39}
+.pv-med-host.pv-med-wide.sheet-wrap .sheet{width:100%!important;max-width:none!important;height:100%!important;border:0;border-radius:0}
+.pv-med-progress{width:100%;margin:6px 0}
+@media(max-height:600px){.pv-med-host.sheet-wrap .sheet{height:100%!important}}
+.pv-med-host.sheet-wrap .sheet{max-width:680px}.pv-med-host.pv-med-wide.sheet-wrap .sheet{max-width:none}

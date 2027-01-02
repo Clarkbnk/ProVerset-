@@ -105,6 +105,8 @@
     ];
     wrap.appendChild(h('div',{class:'pv-report-links'},sections.map(([name,glyph,onclick])=>
       h('button',{class:'hub-action',type:'button',onclick},icon(glyph),h('strong',null,name)))));
+    wrap.appendChild(h('button',{class:'btn btn-ghost pv-med-progress',type:'button',
+      onclick:()=>PV.meditations.open('progress')},icon('heart'),'Mes engagements d’application'));
     wrap.appendChild(periodSelector());
     wrap.appendChild(h('p', { class: 'tiny dim', style: { margin: '8px 2px 0' } }, `${r.label} · ${r.tz}`));
 

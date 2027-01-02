@@ -248,6 +248,7 @@
             .filter(([,text])=>text).map(([title,text])=>h('p',null,h('strong',null,title+' · '),text)))),
         m.agenda.find(task=>task.kind==='meditation'&&!task.done) ?
           h('p',null,'Prochaine méditation · '+fmtDate(m.agenda.find(task=>task.kind==='meditation'&&!task.done).at)) : null),
+        btn('Ouvrir le carnet',()=>PV.meditations.open('follow',m.passage),'book'),
         btn('Nouvelle méditation',()=>PV.bibleHub.meditation(m.passage),'edit',true)];
       if (detail==='plans') return [
         ...m.linked.map(({plan,modern})=>panel(actionRow(plan.title||'Mon engagement',plan.end?fmtDate(plan.end):'', 'calendar',()=>{

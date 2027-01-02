@@ -170,6 +170,7 @@
     lists.all=all.filter(row=>row.status||row.uses.memorize);
     const tabs=h('div',{class:'bible-segments pv-list-tabs','aria-label':'Mes listes'});
     const filters=h('div',{class:'bible-filters pv-list-filters','aria-label':'Filtres de mes passages'});
+    const journal=action('Mon carnet de méditation',()=>PV.meditations.open(),'book',true);
     const train=action('M’entraîner sur ma liste',()=>practiceList(visible),'puzzle',true);
     let visible=[];
     function draw(){
@@ -188,6 +189,7 @@
     }
     function select(key){
       passFilter=key;
+      journal.hidden=key!=='meditate';
       const [,keys]=groups.find(([,items])=>items.includes(key));
       tabs.replaceChildren(...groups.map(([name,items])=>h('button',{type:'button','aria-pressed':String(items===keys),
         onclick:()=>select(items[0])},name)));
@@ -197,7 +199,7 @@
 
     }
     select(passFilter);
-    return [subtitle('Mes passages',''),tabs,filters,
+    return [subtitle('Mes passages',''),tabs,filters,journal,
       h('div',{class:'bible-searchbar bible-input-search'},icon('search'),field),
       results,action('Ajouter un passage',chooseImport,'plus'),train,
       action('Tester ma maîtrise · '+Math.min(S.pool().length,S.MIN_POOL)+'/'+S.MIN_POOL,()=>PV.biblePrograms.test(),'mic')];
@@ -418,36 +420,7 @@
   function passageSheet(value,options) { return PV.passageSheet.open(value,options); }
 
   function meditation(value) {
-    const row=S.add(value,'meditate');
-    const previous=row.meditations.at(-1);
-    const mode=h('select',{class:'input','aria-label':'Séance de méditation'},
-      h('option',{value:'new'},'Nouvelle méditation'),row.meditations.slice().reverse().map(ev=>h('option',{value:ev.id},'Reprendre · '+fmtDate(ev.at))));
-    const fields=['Compréhension','Application','Prière'].map(name=>h('textarea',{class:'input',rows:2,maxlength:5000,'aria-label':name}));
-    const alert=h('p',{role:'alert'});
-    mode.onchange=()=>{
-      const session=row.meditations.find(item=>item.id===mode.value);
-      ['understanding','application','prayer'].forEach((key,i)=>{ fields[i].value=session?.[key]||''; });
-    };
-    const entry=PV.modal.open({title:'Méditer · '+row.ref,className:'bible-sheet pv-premium-form',body:h('div',{class:'bible-form'},
-      h('details',null,h('summary',null,'Relire le passage'),h('blockquote',{class:'bible-quote'},row.text)),
-      previous ? h('details',null,h('summary',null,'Méditations précédentes · '+row.meditations.length),
-        h('p',null,'Dernière séance le '+fmtDate(previous.at)),mode) : null,
-      h('label',null,'Ce que ce passage m’enseigne',fields[0]),
-      h('details',null,h('summary',null,'Une action ou une prière'),h('div',{class:'bible-form'},
-        h('label',null,'Une action concrète',fields[1]),h('label',null,'Ma prière',fields[2]))),alert,
-      action('Programmer une méditation',()=>PV.biblePrograms.schedule({passage:row,kind:'meditation'}),'calendar')),
-      footer:action('Enregistrer ma méditation',()=>{
-        const [understanding,application,prayer]=fields.map(field=>field.value.trim());
-        if (!understanding && !application && !prayer) { alert.textContent='Écris une réflexion, une action ou une prière.'; return; }
-        const previous=row.meditations.find(ev=>ev.id===mode.value);
-        if (previous) Object.assign(previous,{understanding,application,prayer,updatedAt:Date.now()});
-        else {
-          const event={id:uid('med'),at:Date.now(),understanding,application,prayer};
-          row.meditations.push(event);
-          PV.agenda.credit({...event,kinds:['meditation'],keys:[row.key]});
-        }
-        S.save(); PV.modal.close(entry); refresh(); PV.ui.toast('Méditation enregistrée.');
-      },'check',true)});
+    PV.meditations.open('write',value);
   }
 
   function chooseImport(destination) {
