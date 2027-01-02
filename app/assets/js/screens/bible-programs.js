@@ -43,6 +43,35 @@
       coverage:false,weekdays:[],windowStart:'',windowEnd:'',windowOnly:false };
   }
 
+  // Même priorité sur toutes les pages, sans recopier les anciens engagements.
+  function currentGoal() {
+    const plan=S.data().plans.filter(p=>p.kind==='memorize'&&!p.archived)
+      .sort((a,b)=>a.end-b.end).find(p=>{const state=P.progress(p);return !state.ended&&state.left;});
+    const old=PV.store.engagementToFollow();
+    if(!plan || (old&&old.end>=startOfDay(Date.now())&&old.end<plan.end))return old;
+    return goalById(plan.id);
+  }
+  function goalById(id){
+    const plan=S.data().plans.find(p=>p.id===id);
+    if(!plan)return PV.store.engagementById(id);
+    const rows=plan.keys.length ? plan.keys.map(S.stored) : Object.values(S.data().passages).filter(row=>row.uses.memorize);
+    return {...plan,plan,passageIds:rows.map(row=>row?.passageId).filter(Boolean)};
+  }
+  function goalProgress(goal) {
+    if(!goal.plan)return PV.analytics.engagementProgress(goal);
+    const p=P.progress(goal.plan);
+    return {...p,mastered:p.done,pct:Math.min(100,Math.round(100*p.done/p.target))};
+  }
+  function goalDetail(goal) {
+    if(goal.plan)detail(goal.plan);
+    else PV.router.go('/avancer/engagement/'+goal.id);
+  }
+  function newMemoryGoal() {edit(null,{kind:'memorize',target:10});}
+  function refreshGoal(){
+    if(['/focus','/avancer','/progression'].includes(PV.router.path))PV.router.render();
+    else H().refresh();
+  }
+
   function edit(plan, draft={}) {
     const current={...planDefaults(),...plan,...draft};
     const kind=choices({reading:'Lire des chapitres',memorize:'Maîtriser des passages',meditation:'Méditer',
@@ -71,6 +100,7 @@
     const filterField=h('details',{open:!!(current.ranges.length||current.keys.length)},filterToggle,filter);
     const readingGoalField=field('Comment veux-tu avancer ?',readingGoal);
     const quantityField=field('Objectif total',target);
+    const presets=h('div',{class:'bible-segments'},[5,10,20,30].map(n=>h('button',{type:'button',onclick:()=>{target.value=n;target.oninput();}},String(n))));
     const goalPreview=h('output',{class:'pv-form-recap',role:'status'});
     const detailPreview=h('p',{class:'pv-form-recap'});
     const covers=()=>kind.value==='reading'&&readingGoal.value==='coverage';
@@ -88,11 +118,26 @@
     }
     kind.onchange=drawFilter;readingGoal.onchange=drawFilter;
     end.oninput=target.oninput=()=>{goalPreview.textContent=summary();};
+    const category=choices(Object.fromEntries([['all','Tous les thèmes'],...PV.CATEGORIES.map(c=>[c,c])]),'all');
+    function autoSelect(){
+      if(!target.reportValidity())return;
+      const pool=PV.store.allPassages().filter(p=>category.value==='all'||p.category===category.value)
+        .sort((a,b)=>a.rank-b.rank);
+      for(const p of pool){
+        if(keys.length>=Number(target.value))break;
+        const key=S.gameKey(p);
+        if(!key||keys.includes(key))continue;
+        selectedPassages.set(key,{...p,key,passageId:p.id});keys.push(key);
+      }
+      drawFilter();
+      error.textContent=keys.length<Number(target.value)?'Choisis un autre thème pour compléter ta sélection.':'';
+    }
     function drawFilter() {
       const reading=kind.value==='reading';
       readingGoalField.hidden=!reading;
       quantityField.hidden=covers();
       const items=reading?ranges:keys;
+      presets.hidden=kind.value!=='memorize';
       filterToggle.textContent=reading?'Choisir les livres ou chapitres':'Choisir les passages';
       if (items.length) filterToggle.textContent+=' · '+items.length;
       if(covers())filterField.open=true;
@@ -102,6 +147,7 @@
         action('Retirer',()=>{items.splice(i,1);drawFilter();})));
       PV.util.clear(filter).append(...rows.slice(0,7));
       if(rows.length>7)filter.append(h('details',null,h('summary',null,'Voir plus'),rows.slice(7)));
+      if(kind.value==='memorize')filter.append(field('Thème',category),action('Compléter automatiquement',autoSelect,'sparkle'));
       filter.append(
         action(reading?'Ajouter un livre ou des chapitres':'Ajouter un passage',()=>{
           if(reading) chooseRange(value=>{ if(!ranges.some(item=>item.book===value.book&&item.start===value.start&&item.end===value.end))ranges.push(value);drawFilter(); });
@@ -110,7 +156,7 @@
     }
     drawFilter();
     const entry=twoSteps({title:plan?'Ajuster mon engagement':'Nouvel engagement',steps:['Mon objectif','Mon suivi'],
-      first:h('section',{class:'bible-form'},field('Mon objectif',kind),readingGoalField,quantityField,field('Échéance',end),filterField,goalPreview),
+      first:h('section',{class:'bible-form'},field('Mon objectif',kind),readingGoalField,quantityField,presets,field('Échéance',end),filterField,goalPreview),
       second:h('section',{class:'bible-form'},detailPreview,field('Mode de suivi',rhythm),
         h('details',null,h('summary',null,'Personnaliser le suivi'),h('div',{class:'bible-form'},
           field('Intitulé',title),field('Date de début',start),field('Fréquence',period),field('Quantité par période',periodTarget),
@@ -137,6 +183,7 @@
         memorize:'Maîtriser '+amount+' passages',meditation:'Méditer '+amount+' fois',practice:'Faire '+amount+' entraînements',
         test:'Faire '+amount+' évaluations',review:'Faire '+amount+' révisions'})[kind.value];
       const merged=mergeRanges(ranges);
+      if(kind.value==='memorize'&&keys.length&&keys.length<amount){error.textContent='Ajoute des passages ou réduis ton objectif à '+keys.length+' au maximum.';return;}
       if(kind.value!=='reading') for(const key of keys) {
         const value=selectedPassages.get(key);
         if(value) S.add(value,kind.value==='memorize'?'memorize':undefined);
@@ -146,7 +193,7 @@
         coverage:isCoverage,ranges:kind.value==='reading'?merged:[],keys:kind.value!=='reading'?keys:[],
         weekdays:weekdays.flatMap((item,i)=>item.check.checked?[i]:[]),windowStart:windowStart.value,
         windowEnd:windowEnd.value,windowOnly:windowOnly.checked,seriesId:current.seriesId||null});
-      PV.modal.close(entry);H().refresh();PV.ui.toast('Engagement enregistré.');
+      PV.modal.close(entry);refreshGoal();PV.ui.toast('Engagement enregistré.');
       if(draft.afterSave)draft.afterSave(saved);
     }
   }
@@ -193,6 +240,7 @@
         : keys.some(key=>!plan.keys.includes(key))));
     PV.ui.actionSheet(rows.length===1?'Ajouter '+rows[0].ref+' à un engagement':'Ajouter les passages à un engagement',[
       ...plans.map(plan=>['target',plan.title,()=>{
+        if(plan.kind==='memorize')for(const row of rows)S.add(row,'memorize');
         if(plan.kind==='reading')P.put('plans',{...plan,ranges:mergeRanges([...plan.ranges,...rows.map(row=>({book:row.book,start:row.chapter,end:row.chapter}))])});
         else P.put('plans',{...plan,keys:[...new Set([...plan.keys,...keys])]});
         H().refresh();PV.ui.toast('Engagement mis à jour.');
@@ -217,11 +265,15 @@
       plan.period==='day'?h('p',null,daysMet+' jour(s) réussi(s) · '+daysMissed+' jour(s) manqué(s) · série de '+streak):null,
       plan.windowStart&&plan.windowEnd?h('p',null,'Créneau · '+inside+' dedans et '+outside+' en dehors.'):null,
       plan.ranges.map(range=>h('p',null,(range.name||H().bookName(range.book))+' '+range.start+'–'+range.end)),
-      plan.keys.map(key=>h('p',null,S.stored(key)?.ref || '')),
+      plan.keys.length?PV.ui.passageList(plan.keys.map(key=>({key}))):null,
+      !plan.archived&&left&&remainingDays?action('Continuer',()=>continuePlan(plan,null,PV.router.path),'play',true):null,
+      plan.kind==='memorize'&&goalById(plan.id)?.passageIds.length?action('Évaluer cet engagement',()=>{
+        PV.modal.closeAll();PV.router.go('/defi/modes?engagement='+plan.id);
+      },'target'):null,
       !plan.archived&&plan.end>=startOfDay(Date.now()) ? action('Programmer une séance',()=>schedule({kind:plan.kind,title:plan.title,planId:plan.id,at:Math.max(plan.start,Date.now())}),'calendar') : null,
       ...(!plan.archived?[action('Clore cet engagement',async()=>{
         const yes=await PV.modal.confirm({title:'Clore l’engagement',text:'Son historique sera conservé.',confirmLabel:'Clore'});
-        if(yes){P.put('plans',{...plan,archived:true});PV.modal.close(entry);H().refresh();}
+        if(yes){P.put('plans',{...plan,archived:true});PV.modal.close(entry);refreshGoal();}
       })]:[]));
     const entry=PV.modal.open({title:plan.title,className:'bible-sheet',body,footer:action('Ajuster',()=>{PV.modal.close(entry);edit(plan);},'edit',true)});
   }
@@ -241,7 +293,11 @@
     if(plan.kind==='test'){test({plan});return;}
     const ids=rows.map(row=>row.passageId).filter(Boolean);
     if(ids.length || appointment) PV.screens.trainingStart(ids,back,{appointment,source:plan.kind==='review'?'weak':plan.kind==='memorize'?'personal':'tous'});
-    else PV.router.go('/avancer');
+    else if(plan.kind==='memorize'){
+      const personal=Object.values(S.data().passages).some(row=>row.uses.memorize&&row.passageId);
+      if(personal)PV.screens.trainingOptions(null,back,{source:'personal'});
+      else H().chooseImport();
+    }else PV.router.go('/avancer');
   }
 
   function natural() {
@@ -491,5 +547,5 @@
       action('Voir À renforcer',()=>{PV.modal.closeAll();H().showPassages('weak');},'target')),footer:ready?start:prepare});
   }
 
-  PV.biblePrograms={edit,detail,continuePlan,natural,schedule,openTask,taskDetail,attach,attachPassages,test,twoSteps};
+  PV.biblePrograms={goalById,currentGoal,goalProgress,goalDetail,newMemoryGoal,edit,detail,continuePlan,natural,schedule,openTask,taskDetail,attach,attachPassages,test,twoSteps};
 })(window.PV);

@@ -123,102 +123,23 @@
     );
   }
 
-  function engagementCard(eng) {
-    if (!eng) {
-      return h('button', {
-        class: 'panel tappable', type: 'button',
-        style: { width: '100%', textAlign: 'left', border: '0', color: 'inherit', font: 'inherit' },
-        onclick: () => PV.router.go('/avancer/engagement/nouveau')
-      },
-        h('div', { class: 'card-head' },
-          h('span', { class: 'lead-icon', html: icon('target') }),
-          h('h3', { class: 'grow' }, 'Mon engagement'),
-          h('span', { class: 'chev dim', html: icon('chevron') })
-        ),
-        h('p', { class: 'explain' }, 'Aucun engagement en cours. Choisissez un objectif (5, 10, 20, 30 passages) et une échéance pour structurer votre mémorisation.'),
-        h('div', { class: 'action-row', style: { marginTop: '14px' } },
-          h('span', { class: 'btn btn-quiet btn-sm' }, icon('plus'), 'Créer mon engagement')
-        )
-      );
-    }
-
-    const prog = PV.analytics.engagementProgress(eng);
-    return h('button', {
-      class: 'panel tappable engagement-card', type: 'button',
-      style: { width: '100%', textAlign: 'left', border: '0', color: 'inherit', font: 'inherit' },
-      onclick: () => engagementModal(eng)
-    },
-      h('div', { class: 'ring-row' },
-        PV.ui.ring(prog.pct, `${prog.mastered}`),
-        h('div', { class: 'grow' },
-          h('div', { class: 'row-between' },
-            h('h3', { style: { fontSize: 'var(--fs-md)' } }, 'Mon engagement'),
-            h('span', { class: 'ref', style: { fontSize: 'var(--fs-sm)' } }, `${prog.mastered} / ${prog.target}`)
-          ),
-          h('div', { class: 'explain', style: { marginTop: '3px' } },
-            prog.remainingDays > 0
-              ? `${prog.remainingDays} ${plural(prog.remainingDays, 'jour restant', 'jours restants')}`
-              : (prog.late ? 'Échéance dépassée' : 'Dernier jour')
-          ),
-          h('div', { style: { marginTop: '9px' } }, h('div', { class: 'bar' }, h('span', { style: { width: prog.pct + '%' } })))
-        )
-      ),
-      h('div', { class: 'row-between', style: { marginTop: '13px' } },
-        h('span', { class: 'badge plain', style: { color: prog.late ? 'var(--warn)' : 'var(--ivory-60)' } },
-          icon('calendar'), `Échéance ${fmtDateShort(eng.end)}`),
-        h('span', { class: 'btn btn-quiet btn-sm' }, 'Continuer', icon('arrowRight'))
-      )
-    );
-  }
-
   function engagementModal(eng) {
-    const prog = PV.analytics.engagementProgress(eng);
-    const passages = eng.passageIds.map((id) => PV.store.getPassage(id)).filter(Boolean);
-    const weak = passages.filter((p) => ['a_renforcer', 'a_confirmer'].includes(PV.mastery.passageState(p.id).overall));
-
-    PV.modal.open({
-      title: 'Mon engagement',
-      period: `${passages.length} passages · échéance ${fmtDate(eng.end)}`,
-      body: h('div', null,
-        h('div', { class: 'split-kpi' },
-          h('button', { type:'button', class:'pv-stat-link', 'aria-haspopup':'dialog',
-            onclick:()=>PV.screens.engagementResults(eng) },
-            PV.ui.statChip('Maîtrisés', `${prog.mastered} / ${prog.target}`)),
-          PV.ui.statChip('Reste', prog.remainingDays > 0 ? `${prog.remainingDays} j` : 'échéance')
-        ),
-        h('div', { class: 'bar', style: { marginTop: '14px' } }, h('span', { style: { width: prog.pct + '%' } })),
-        weak.length ? h('button', { type:'button', class:'drill', 'aria-haspopup':'dialog',
-          onclick:()=>PV.screens.reviewList(weak.map(p=>({passageId:p.id}))) },
-          h('span', null, `${weak.length} ${plural(weak.length, 'passage à revoir', 'passages à revoir')} avant l’évaluation`), icon('chevron')) : null,
-        h('div', { class: 'section-label' }, 'Passages de l’engagement'),
-        PV.ui.passageList(passages.map(p=>({passageId:p.id}))),
-        h('p', { class: 'explain', style: { marginTop: '14px' } },
-          'L’entraînement de l’engagement reste sans note. L’évaluation notée se lance depuis Défi.')
-      ),
-      footer: [
-        h('button', {
-          class: 'btn btn-ghost',
-          onclick: () => { PV.modal.closeAll(); PV.router.go('/defi/modes?engagement=' + eng.id); }
-        }, 'Me tester'),
-        h('button', {
-          class: 'btn btn-primary',
-          onclick: () => { PV.modal.closeAll(); PV.router.go('/avancer/engagement/' + eng.id); }
-        }, 'Continuer')
-      ]
-    });
+    if(eng)PV.biblePrograms.goalDetail(eng);
+    else PV.biblePrograms.newMemoryGoal();
   }
 
   /* ---------- Bloc 3 : prochain pas + raccourcis ---------- */
   function nextStepCard(rec, engagement) {
-    const progress = engagement && PV.analytics.engagementProgress(engagement);
+    const progress = engagement && PV.biblePrograms.goalProgress(engagement);
     const label = progress ? 'Continuer' : rec.label;
     const go = () => {
+      if(engagement?.plan)return PV.biblePrograms.continuePlan(engagement.plan,null,'/focus');
       if (progress) { PV.router.go('/avancer/apprendre?engagement=' + engagement.id); return; }
       if (rec.kind === 'revoir') {
         const q = rec.passageIds && rec.passageIds.length ? `?ids=${rec.passageIds.join(',')}` : '';
         PV.router.go('/avancer/entrainement' + q);
       } else if (rec.kind === 'continuer') {
-        const eng = PV.store.engagementToFollow();
+        const eng = PV.biblePrograms.currentGoal();
         PV.router.go(eng ? '/avancer/apprendre?engagement=' + eng.id : '/avancer');
       } else if (rec.kind === 'jouer') {
         PV.router.go('/defi');
@@ -232,11 +153,12 @@
         h('span', { class: 'lead-icon', html: icon(rec.kind === 'revoir' ? 'refresh' : rec.kind === 'jouer' ? 'trophy' : 'sparkle') }),
         h('h2', { class: 'grow' }, 'Mon prochain pas')
       ),
-      h('p', { class: 'explain' }, progress ? 'Mon engagement actuel' : rec.detail),
-      progress ? h('button', {class:'focus-target-progress', type:'button',onclick:()=>PV.screens.engagementResults(engagement)}, h('strong', null, `${progress.mastered} / ${progress.target} passages maîtrisés`),
+      h('p', { class: 'explain' }, progress ? engagement.title || 'Mon engagement actuel' : rec.detail),
+      progress ? h('button', {class:'focus-target-progress', type:'button',onclick:()=>PV.screens.engagementResults(engagement,progress.masteredKeys)}, h('strong', null, `${progress.mastered} / ${progress.target} passages maîtrisés`),
         h('progress', { max:progress.target, value:progress.mastered, 'aria-label':'Passages maîtrisés' })) : null,
       h('div', { class: 'action-row', style: { marginTop: '14px' } },
-        h('button', { class: 'btn btn-primary', onclick: go }, label, icon('arrowRight'))
+        h('button', { class: 'btn btn-primary', onclick: go }, label, icon('arrowRight')),
+        progress?h('button',{class:'btn btn-ghost',onclick:()=>engagementModal(engagement)},'Suivi'):null
       )
     );
   }
@@ -249,7 +171,7 @@
 
     const range = PV.analytics.rangeFor('mois');
     const kpi = PV.analytics.kpis(range);
-    const eng = PV.store.engagementToFollow();
+    const eng = PV.biblePrograms.currentGoal();
     const rec = PV.mastery.recommendation();
     const name = PV.store.state.profile.name;
 
@@ -268,7 +190,7 @@
         h('button', { type:'button', class:'focus-summary-title pv-stat-link', onclick:()=>PV.router.go('/progression') }, icon('chart'), h('strong',null,'Ma progression'), icon('chevron')),
         h('span', { class: 'focus-overview' },
           h('button', {type:'button',class:'sub pv-stat-link',onclick:()=>PV.screens.evaluationList(range)}, h('span',null,h('strong',null,String(kpi.attempts)), ' ' + plural(kpi.attempts, 'évaluation', 'évaluations') + ' sur 30 jours')),
-          h('button', {type:'button',class:'sub pv-stat-link',onclick:()=>PV.router.go('/progression')}, icon('calendar'), h('span',null,'Dernière activité',h('strong',null,lastActivityAt() ? fmtRelative(lastActivityAt()) : 'Aucune'))))),
+          h('button', {type:'button',class:'sub pv-stat-link',onclick:()=>PV.screens.activityHistory()}, icon('calendar'), h('span',null,'Dernière activité',h('strong',null,lastActivityAt() ? fmtRelative(lastActivityAt()) : 'Aucune'))))),
       PV.store.isDemo()
         ? h('button', {
             class: 'chip', style: { marginTop: '8px', color: 'var(--gold-300)' },
@@ -285,10 +207,10 @@
     wrap.appendChild(nextStepCard(rec, eng));
     wrap.appendChild(PV.agendaView.shortcut('focus'));
     wrap.appendChild(h('button', { class: 'hub-action', type: 'button', onclick: () => PV.router.go('/parcours') },
-      icon('crown'), h('strong', null, 'Parcours des douze tribus'), icon('chevron')));
+      icon('crown'), h('strong', null, 'Parcours · '+PV.tribes.TRIBES[PV.store.tribesState('motsref').tribeIndex].name), icon('chevron')));
     wrap.appendChild(masteryCard(kpi, range));
     wrap.appendChild(levelStrip());
-    wrap.appendChild(engagementCard(eng));
+    if(!eng)wrap.appendChild(h('button',{class:'hub-action',onclick:PV.biblePrograms.newMemoryGoal},icon('plus'),h('strong',null,'Créer mon engagement'),icon('chevron')));
     wrap.appendChild(h('button', { class: 'hub-action', type: 'button', onclick: () => PV.router.go('/connexion') },
       icon('gift'), h('strong', null, 'Partager et inviter'), icon('chevron')));
     if (!PV.store.state.prefs.diagnosticDone) {
@@ -301,8 +223,6 @@
         h('button', { class: 'btn btn-ghost', onclick: () => PV.router.go('/defi') }, icon('play'), 'Jouer')
       ));
     }
-    wrap.appendChild(h('button', { class: 'hub-action focus-bible-action', type: 'button', onclick: () => PV.bibleHub.enter('/focus') },
-      icon('book'), h('strong', null, 'Lire la Bible'), icon('chevron')));
     view.appendChild(wrap);
   }
 

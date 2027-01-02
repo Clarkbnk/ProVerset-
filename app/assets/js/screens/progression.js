@@ -92,9 +92,19 @@
     wrap.appendChild(h('div', { class: 'welcome', style: { paddingBottom: '8px' } },
       h('div', { class: 'hello' }, 'Maîtrise réelle'),
       h('h1', null, 'Progression'),
-      h('div', { class: 'sub' }, 'Acquis, régressions et temps actif — sur données datées.')
+      h('div', { class: 'sub' }, 'Passages maîtrisés et temps actif')
     ));
-    wrap.appendChild(PV.agendaView.shortcut('progression'));
+    const sections=[
+      ['Apprentissage','book',()=>moreProgress()],
+      ['Engagements','calendar',()=>PV.router.go('/bible/agenda?from=progression&vue=bilan')],
+      ['Jeux','trophy',()=>PV.ui.actionSheet('Jeux',[
+        ['chart','Évolution des étoiles',()=>PV.router.go('/parcours/evolution')],
+        ['list','Historique des parties',()=>rapportsModal('games')]
+      ])],
+      ['Lecture','book',PV.bibleHub.showReading]
+    ];
+    wrap.appendChild(h('div',{class:'pv-report-links'},sections.map(([name,glyph,onclick])=>
+      h('button',{class:'hub-action',type:'button',onclick},icon(glyph),h('strong',null,name)))));
     wrap.appendChild(periodSelector());
     wrap.appendChild(h('p', { class: 'tiny dim', style: { margin: '8px 2px 0' } }, `${r.label} · ${r.tz}`));
 
@@ -169,26 +179,23 @@
               h('div', { class:'head' }, h('span', { class:'k' }, 'Références retrouvées')),
               drill('Références retrouvées',()=>listResults('Références retrouvées',practicedReferences,r.label),
                 h('strong', null, String(practicedReferences.length))), h('p', { class:'tiny dim' }, 'En entraînement')))),
-        h('button', { class: 'hub-action', type: 'button', onclick: () => PV.router.go('/parcours') },
-          icon('crown'), h('strong', null, 'Parcours des tribus'), icon('chevron')),
-        h('button', { class: 'hub-action', type: 'button', 'aria-haspopup': 'dialog', onclick: moreProgress },
-          icon('list'), h('strong', null, 'Bilans et révisions'), icon('chevron')),
         due.length ? h('button', { class:'hub-action', onclick:() => PV.modal.open({title:'Révisions à faire',
           body:PV.ui.passageList(due.map(p=>({passageId:p.id}))),
           footer:PV.bibleHub.action('Commencer la séance',()=>{PV.modal.closeAll();PV.screens.seanceStart();},'play',true)}) },
           icon('refresh'), h('strong', null, due.length + (due.length === 1 ? ' révision à faire' : ' révisions à faire')), icon('chevron')) : null));
 
     function moreProgress() {
-      const engagement = PV.store.engagementToFollow();
+      const engagement = PV.biblePrograms.currentGoal();
       const reviews=PV.screens.reviewEntries();
       const actions = [
         ['chart', 'Analyser', () => PV.router.go('/progression/analyser')],
-        ['star', 'Ma collection', () => PV.router.go('/progression/collection')],
+        ['star', 'Ma collection de versets', () => PV.router.go('/progression/collection')],
         ['refresh', 'Passages à revoir', ()=>PV.screens.reviewList(reviews), reviews.length+' '+plural(reviews.length,'passage','passages')],
-        ['list', 'Rapports', rapportsModal]
+        ['list', 'Tous les rapports', ()=>rapportsModal()],
+        ...(PV.study.data().lastTraining?[['book','Dernier entraînement',PV.screens.trainingSummary]]:[])
       ];
-      if (engagement) actions.push(['target', 'Mon engagement', () => PV.router.go('/avancer/engagement/' + engagement.id)]);
-      PV.ui.actionSheet('Bilans et révisions', actions);
+      if (engagement) actions.push(['target', 'Mon engagement', () => PV.biblePrograms.goalDetail(engagement)]);
+      PV.ui.actionSheet('Apprentissage', actions);
     }
     view.appendChild(wrap);
   }
@@ -248,14 +255,7 @@
           PV.ui.barLine('Évaluations', byKind.evaluation || 0, max, fmtDuration(byKind.evaluation || 0))
         ),
         h('div', { class: 'section-label' }, `${sessions.length} ${plural(sessions.length, 'séance', 'séances')}`),
-        sessions.length
-          ? PV.ui.appendPages(h('div',{class:'list'}),sessions.slice().sort((a,b)=>b.at-a.at),s =>
-              h('button', { class: 'row', onclick: () => { PV.modal.closeAll(); PV.router.go('/defi/rapport/' + s.id); } },
-                h('span', { class: 'grow' },
-                  h('span', { class: 'title', style: { display: 'block' } }, PV.analytics.sessionLabel(s)),
-                  h('span', { class: 'sub', style: { display: 'block' } }, `${fmtDate(s.at)} · ${(s.questions || []).length} questions · ${fmtDuration(s.durationMs || 0)}`)),
-                h('span', { class: 'chev', html: icon('chevron') })))
-          : h('p', { class: 'explain' }, 'Aucune séance sur cette période.'),
+        reportRows(sessions),
         h('p', { class: 'formula' },
           'Les heures de jeu et d’apprentissage sont comptées séparément, sans double comptage : une séance est comptée une seule fois, dans son mode dominant.')
       ),
@@ -263,26 +263,30 @@
     });
   }
 
-  function rapportsModal() {
-    const sessions = PV.store.sessions.slice().sort((a, b) => b.at - a.at);
-    PV.modal.open({
-      title: 'Rapports',
-      period: 'Défis, évaluations et consultations',
-      body: h('div', null,
-        h('p', { class: 'explain' }, 'Les rapports distinguent les résultats des défis, les évaluations d’engagement et les simples consultations sans note.'),
-        sessions.length
-          ? PV.ui.appendPages(h('div',{class:'list',style:{marginTop:'10px'}}),sessions,s =>
-              h('button', { class: 'row', onclick: () => { PV.modal.closeAll(); PV.router.go('/defi/rapport/' + s.id); } },
-                h('span', { class: 'grow' },
-                  h('span', { class: 'title', style: { display: 'block' } }, PV.analytics.sessionLabel(s)),
-                  h('span', { class: 'sub', style: { display: 'block' } }, `${fmtDate(s.at)} · ${(s.questions || []).length} questions`)),
-                h('span', { class: 'chev', html: icon('chevron') })))
-          : h('p', { class: 'explain', style: { marginTop: '10px' } }, 'Aucun rapport pour le moment.'),
-        h('div', { class: 'drill', onClick: undefined, style: { cursor: 'default' } },
-          icon('info'), h('span', { class: 'grow' }, 'Consultations sans note : aucun rapport noté n’est créé.'))
-      ),
-      footer: [h('button', { class: 'btn btn-primary btn-block', onclick: () => PV.modal.closeAll() }, 'Fermer')]
-    });
+  function reportRows(sessions){
+    if(!sessions.length)return h('p',{class:'explain'},'Aucune partie ou évaluation pour cette sélection.');
+    return PV.ui.appendPages(h('div',{class:'list'}),sessions.slice().sort((a,b)=>b.at-a.at),s=>
+      h('button',{class:'row',onclick:()=>{PV.modal.closeAll();PV.router.go('/defi/rapport/'+s.id);}},
+        h('span',{class:'grow'},h('strong',null,PV.analytics.sessionLabel(s)),
+          h('span',{class:'sub',style:{display:'block'}},fmtDate(s.at)+' · '+(s.questions||[]).length+' questions · '+fmtDuration(s.durationMs||0))),
+        icon('chevron')));
+  }
+  function rapportsModal(initial='all',tribe){
+    const filter=h('select',{class:'input','aria-label':'Type de rapport'},
+      Object.entries({all:'Tous les rapports',games:'Toutes les parties',defi:'Défi',parcours:'Parcours',test:'Test de maîtrise',engagement:'Évaluation d’engagement'})
+        .map(([value,label])=>h('option',{value,selected:value===initial},label)));
+    const list=h('div',null);
+    function draw(){
+      list.replaceChildren(reportRows(PV.store.sessions.filter(s=>{
+        const type=PV.analytics.sessionKind(s);
+        if(filter.value==='parcours'&&tribe!=null)return s.tribe===tribe;
+        if(filter.value==='games')return ['parcours','defi'].includes(type);
+        return filter.value==='all'||type===filter.value;
+      })));
+    }
+    if(tribe!=null)filter.querySelector('[value=parcours]').textContent='Parcours · '+PV.tribes.TRIBES[tribe].name;
+    filter.onchange=draw;draw();
+    PV.modal.open({title:'Historique',body:h('div',{class:'bible-list'},filter,list)});
   }
 
   /* ---------- Analyser ---------- */
@@ -365,6 +369,15 @@
   }
 
   PV.screens = PV.screens || {};
+  PV.screens.activityHistory=()=>{
+    const rows=[...PV.store.activities,...PV.store.attempts].sort((a,b)=>b.at-a.at);
+    PV.modal.open({title:'Dernières activités',body:rows.length?PV.ui.appendPages(h('div',{class:'bible-list'}),rows,row=>{
+      const passage=PV.store.getPassage(row.passageId);
+      const label=fmtDate(row.at)+' · '+(passage?.ref||PV.ui.activityLabel(row.kind));
+      return passage?PV.bibleHub.action(label,()=>PV.bibleHub.passageSheet(passage),'book'):h('p',null,label);
+    }):h('p',null,'Aucune activité enregistrée.')});
+  };
+  PV.screens.reports=rapportsModal;
   PV.screens.progression = render;
   PV.screens.evaluationList = evaluationList;
   PV.screens.analyser = renderAnalyser;

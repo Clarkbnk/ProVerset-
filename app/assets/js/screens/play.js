@@ -40,9 +40,9 @@
     if(!direct&&!session.quotaTaken&&!guided)session.quotaPending=activity;
     play.session = session;
     session.autoLaunch = immediate && session.mode!=='amis';
-    const objective = session.engagementId && PV.store.activeEngagement();
+    const objective = session.engagementId && PV.biblePrograms.goalById(session.engagementId);
     if (objective && objective.id === session.engagementId) {
-      session.experienceGoalPending = PV.analytics.engagementProgress(objective).mastered < objective.target;
+      session.experienceGoalPending = PV.biblePrograms.goalProgress(objective).mastered < objective.target;
     }
     session.simulated = !!PV.sim;
     play.lastResult = null;
@@ -350,8 +350,8 @@
     const score = result.score.score;
     const earlier = PV.store.attemptsFor(result.passage.id).filter(item => item.id !== result.record?.id);
     const recovered = score >= 9 && earlier.at(-1)?.score < 7;
-    const objective = session.experienceGoalPending && PV.store.activeEngagement();
-    const goalAchieved = !!objective && objective.id === session.engagementId && PV.analytics.engagementProgress(objective).mastered >= objective.target;
+    const objective = session.experienceGoalPending && PV.biblePrograms.goalById(session.engagementId);
+    const goalAchieved = !!objective && objective.id === session.engagementId && PV.biblePrograms.goalProgress(objective).mastered >= objective.target;
     if (goalAchieved) session.experienceGoalPending = false;
     PV.router.setGuard(studioGuard);
     function autoAdvance() {

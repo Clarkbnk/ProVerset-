@@ -252,7 +252,6 @@
         hasPass ? button('Continuer mon parcours guidé', () => PV.screens.roadmapStart()) : null,
         PV.online.premium() ? button('Mes parcours thématiques', () => PV.screens.chooseLearningCollection()) : null,
         isIOS() ? null : button('Mon abonnement', () => PV.passes.open(1)),
-        isIOS() ? null : button('Offrir un abonnement',()=>PV.router.go('/cadeaux')),
         isIOS() ? null : button('Mes cadeaux',()=>PV.router.go('/mes-cadeaux')),
         ...(!isIOS()?['Google','Apple'].map(provider=>button('Associer '+provider,()=>PV.identity.connect(provider.toLowerCase(),true).catch(e=>PV.ui.toast(e.message)))):[]),
         PV.online.dual ? button(PV.online.legacy?'Ouvrir mon compte en ligne':'Retrouver mon compte mobile d’origine',()=>PV.online.switchSpace(PV.online.legacy?'web':'mobile')) : null,
@@ -289,7 +288,7 @@
       const account = PV.online.account;
       if (!account) return showAuth(root, show);
       root.append(h('section', { class: 'panel pv-online-form' }, h('h2', null, account.pseudo),
-        button('Offrir un pass', () => create('gift'), true), button('Programmer un défi à distance', () => create('challenge')),
+        button('Mes cadeaux', () => isIOS()?create('gift'):PV.router.go('/mes-cadeaux'), true), button('Programmer un défi à distance', () => create('challenge')),
         button('Créer un groupe de suivi', () => create('group')), button('Mon compte', () => PV.router.go('/compte'))));
       const list = h('section', { class: 'panel pv-online-form' }, h('h2', null, 'Mes partages et invitations'), h('p', { role: 'status' }, 'Chargement…'));
       root.append(list);

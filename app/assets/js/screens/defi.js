@@ -38,7 +38,7 @@
     const view = document.getElementById('view');
     PV.util.clear(view);
 
-    const eng = PV.store.activeEngagement();
+
     const last = PV.store.sessions.filter(s => PV.analytics.sessionKind(s) === 'defi')
       .sort((a, b) => b.at - a.at)[0];
 
@@ -62,25 +62,6 @@
     ));
 
     wrap.appendChild(PV.kids.entry());
-
-    if (eng) {
-      const prog = PV.analytics.engagementProgress(eng);
-      wrap.appendChild(h('button', {
-        class: 'panel tappable', type: 'button',
-        style: { width: '100%', textAlign: 'left', border: '0', color: 'inherit', font: 'inherit' },
-        onclick: () => PV.router.go('/defi/modes?engagement=' + eng.id)
-      },
-        h('div', { class: 'card-head' },
-          h('span', { class: 'lead-icon', html: icon('target') }),
-          h('h3', { class: 'grow' }, 'Évaluer mon engagement'),
-          h('span', { class: 'chev dim', html: icon('chevron') })
-        ),
-        h('div', { class: 'row-between' },
-          h('span', { class: 'explain' }, `${prog.mastered}/${prog.target} maîtrisés · test noté sur ces passages`),
-          h('span', { class: 'btn btn-ghost btn-sm' }, 'Me tester')
-        )
-      ));
-    }
 
     if (last) {
       const best = last.players && last.players.length ? last.players.slice().sort((a, b) => b.score - a.score)[0] : null;
@@ -107,13 +88,6 @@
         h('span', { class: 'grow' },
           h('span', { class: 'title', style: { display: 'block' } }, 'Conseil du jour'),
           h('span', { class: 'sub', style: { display: 'block' } }, 'Une suggestion liée à vos passages à renforcer')),
-        h('span', { class: 'chev', html: icon('chevron') })
-      ),
-      h('button', { class: 'row', style: { padding: '11px 2px' }, onclick: () => PV.router.go('/parcours') },
-        h('span', { class: 'lead-icon', style: { width: '30px', height: '30px' }, html: icon('crown') }),
-        h('span', { class: 'grow' },
-          h('span', { class: 'title', style: { display: 'block' } }, 'Parcours des douze tribus'),
-          h('span', { class: 'sub', style: { display: 'block' } }, `${PV.store.tribesState('motsref').balance} étoiles · ${PV.tribes.TRIBES[PV.store.tribesState('motsref').tribeIndex].name}`)),
         h('span', { class: 'chev', html: icon('chevron') })
       )
     ));
@@ -293,7 +267,8 @@
     const view = document.getElementById('view');
     PV.util.clear(view);
     const params = query();
-    const eng = params.engagement && PV.store.engagementById(params.engagement);
+    const eng = params.engagement && PV.biblePrograms.goalById(params.engagement);
+    if(eng&&!eng.passageIds.length){toast('Choisis des passages pour cet engagement.');PV.router.go('/avancer',{replace:true});return;}
     const passage = params.passage && PV.store.getPassage(params.passage);
     if (params.parcours === '1' && startParcours(true)) return;
     if (eng && startChallenge('engagement', { engagementId: eng.id, passageIds: eng.passageIds, replace: true })) return;

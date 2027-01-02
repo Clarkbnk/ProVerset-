@@ -4,7 +4,7 @@
   const { h, icon, fmtDate, fmtRelative, plural, rng, addDays, startOfDay } = PV.util;
   const { toast } = PV.ui;
 
-  const APP_VERSION = '2.51.2';
+  const APP_VERSION = '2.52.0';
 
   /* ---------- Profil ---------- */
   function profil() { PV.passes.open(); }
@@ -54,7 +54,7 @@
   /* ---------- Notifications ---------- */
   function notifications() {
     const reviews = PV.screens.reviewEntries();
-    const eng = PV.store.activeEngagement();
+    const eng = PV.biblePrograms.currentGoal();
     const items = [];
     const reminder=PV.passes?.notice();
     if(reminder)items.push({icon:'bell',title:'Mon abonnement',text:reminder,action:()=>{PV.modal.closeAll();PV.passes.open(7)}});
@@ -63,9 +63,9 @@
         action:()=>{ PV.modal.closeAll(); PV.router.go('/bible/agenda?date='+PV.studyPlans.localDate(task.at)); }});
     }
     if (eng) {
-      const p = PV.analytics.engagementProgress(eng);
+      const p = PV.biblePrograms.goalProgress(eng);
       if (p.remainingDays <= 3) {
-        items.push({ icon: 'calendar', title: 'Échéance proche', text: `Engagement : ${p.remainingDays} jour(s) restant(s), ${p.mastered}/${p.target} maîtrisés.`, action: () => { PV.modal.closeAll(); PV.router.go('/avancer/engagement/' + eng.id); } });
+        items.push({ icon: 'calendar', title: 'Échéance proche', text: `Engagement : ${p.remainingDays} jour(s) restant(s), ${p.mastered}/${p.target} maîtrisés.`, action: () => { PV.modal.closeAll(); PV.biblePrograms.goalDetail(eng); } });
       }
     }
     if (reviews.length) {

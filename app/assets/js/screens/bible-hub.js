@@ -9,6 +9,7 @@
   let books = [], testament = 'NT', openedBook = null, passFilter = 'all', goalsFilter = 'active';
   let currentRoute = '', backRoute = '/focus';
 
+  let listReturn='/bible', readingReturn='/bible';
   const go = key => PV.router.go(paths[key] || key);
   const action = (label, run, glyph, primary = false) => h('button',
     { type:'button', class:'btn ' + (primary ? 'btn-primary' : 'btn-ghost'), onclick:run }, glyph ? icon(glyph) : null, label);
@@ -48,15 +49,17 @@
       h('button',{type:'button',class:'bible-round','aria-label':'Retour',
         onclick:() => {
           if(key==='commitments') go('/bible/engagements?'+PV.agendaView.params('engagements'));
+          else if(key==='passages')go(listReturn);
+          else if(key==='progress')go(readingReturn);
           else if(secondary) go('home');
           else go(backRoute);
         }},icon('arrowRight','flip')),
       h('button',{type:'button',class:'bible-brand','aria-label':'Accueil Bible',onclick:() => go('home')},
         h('img',{src:'assets/branding/logo.webp',alt:'Pro Versets+'})),
       key === 'home'
-        ? h('button',{type:'button',class:'bible-round','aria-label':'Mes rappels',onclick:() => go('agenda')},
+        ? h('button',{type:'button',class:'bible-round','aria-label':'Mes rappels',onclick:reminders},
           icon('bell'),P.reminders().length ? h('i',{class:'bible-notice','aria-hidden':'true'}) : null)
-        : h('button',{type:'button',class:'bible-round','aria-label':'Statistiques',onclick:() => key === 'progress' ? readingHistory() : key === 'home' ? go('progress') : stats(key)},
+        : key==='commitments'?h('span'):h('button',{type:'button',class:'bible-round','aria-label':'Statistiques',onclick:() => key === 'progress' ? readingHistory(false) : stats(key)},
           icon('chart')));
   }
 
@@ -72,6 +75,17 @@
     } catch { return null; }
   }
 
+  function reminders(){
+    const rows=S.data().tasks.filter(t=>t.remind&&!t.done).sort((a,b)=>a.at-b.at);
+    PV.modal.open({title:'Mes rappels',body:rows.length?PV.ui.appendPages(h('div',{class:'bible-list'}),rows,t=>
+      action(t.title+' · '+fmtDate(t.at)+' · '+t.time,()=>{PV.modal.closeAll();go('/bible/agenda?date='+P.localDate(t.at));},'bell')):
+      h('p',null,'Aucun rappel actif. Active un rappel en planifiant une activité.'),
+      footer:action('Planifier une activité',()=>{PV.modal.closeAll();PV.biblePrograms.schedule();},'calendar',true)});
+  }
+  function showReading(){
+    readingReturn=PV.router.path==='/progression'?'/progression':'/bible';
+    go('progress');
+  }
   function home() {
     const location = readerPosition();
     const reading = S.summarizeReading();
@@ -91,22 +105,19 @@
           latest ? bar(latest.done,latest.total,'Chapitres terminés dans ce livre') : null,
           location ? h('p',null,'Dernier verset · ' + bookName(location.book) + ' ' + location.chapter + ':' + location.verse) : null,
           h('div',{class:'bible-actions'},action(location ? 'Reprendre la lecture' : 'Ouvrir la Bible',() => PV.bible.open(), 'play',true)))),
-      h('div',{class:'bible-tiles'},tile('Lire un passage','book',() => PV.bibleSearch.open()),
+      h('div',{class:'bible-tiles'},tile('Livres de la Bible','book',() => PV.bible.open({catalogue:true})),
         tile('Prendre un engagement','target',() => PV.biblePrograms.edit()),
-        tile('Mes passages','book',() => showPassages('reread')),tile('Méditation','edit',() => showPassages('meditate'))),
+        tile('Mes passages','book',() => showPassages('all')),tile('Méditation','edit',() => showPassages('meditate'))),
       card(h('h2',null,'Mon avancement global'),
         h('div',{class:'bible-progress-metrics'},ring(reading.done,reading.total),
           h('div',{class:'bible-numbers two'},info('Chapitres lus',reading.done + ' / ' + reading.total,'chart'),
             info('Livres lus',reading.books + ' / ' + books.length,'book'))),
-        action('Voir ma progression',() => go('progress'),'chart')),
+        action('Suivre ma lecture',showReading,'chart')),
       follow ? progressCard(follow,true) : card(h('h2',null,'Mes engagements'),action('Voir mes engagements',() => go('commitments'),'target')),
       repeated>=2 ? card(h('h2',null,'Un passage à retenir ?'),
         h('p',null,'Tu as déjà lu ce chapitre plusieurs fois. Tu peux choisir un verset à mémoriser.'),
         action('Revoir le passage',()=>PV.bible.open({resume:true}),'book')) : null,
-      h('div',{class:'bible-tiles'},tile('Livres de la Bible','book',() => PV.bible.open({catalogue:true})),
-        tile('Suivi et statistiques','chart',() => go('progress')),
-        tile('Passages à mémoriser','target',() => showPassages('pending')),
-        tile('Mon calendrier','calendar',() => go('agenda')))
+      action('Mon calendrier',()=>go('agenda'),'calendar')
     ];
   }
 
@@ -118,12 +129,13 @@
     return !!row.uses[key];
   }
   function showPassages(key = 'all') {
+    if(PV.router.path!==paths.passages)listReturn=PV.router.path||'/bible';
     passFilter=key;
     if(PV.router.path===paths.passages)refresh();else go('passages');
   }
 
   function passCard(row) {
-    const title = row.status ? S.STATES[row.status] : row.uses.meditate ? 'À méditer' : row.uses.favorite ? 'Favori' : 'À relire';
+    const title = passFilter==='review'?'À revoir':passFilter==='due'?'À réviser':passFilter==='verify'?'À vérifier':row.status ? S.STATES[row.status] : row.uses.meditate ? 'À méditer' : row.uses.favorite ? 'Favori' : 'À relire';
     const flagged = Object.values(row.alerts || {}).length;
     const details = flagged ? 'À vérifier' : row.status === 'mastered' ? 'Maîtrisé le ' + fmtDate(row.masteredAt)
       : row.lastTest ? 'Dernière évaluation · ' + fmtDate(row.lastTest) :
@@ -140,30 +152,55 @@
     const all = Object.values(S.data().passages).filter(row => passMatches(row,'all')).sort((a,b) => (b.lastTest || b.at) - (a.lastTest || a.at));
     const results = h('div',{class:'bible-list'});
     const field = h('input',{class:'input',type:'search','aria-label':'Chercher dans mes passages',placeholder:'Rechercher dans mes passages…',oninput:draw});
-    function draw() {
-      const text = S.compact(field.value);
-      const rows = all.filter(row => passMatches(row,passFilter) && S.compact(row.ref + ' ' + row.text).includes(text));
+    const groups=[
+      ['Mémorisation',['all','pending','weak','acquired','mastered']],
+      ['Révisions',['due','review','verify']],
+      ['Bibliothèque',['favorite','meditate','reread']]
+    ];
+    const labels={...filterNames,all:'Tous',due:'À réviser',review:'À revoir',verify:'À vérifier'};
+    const reviewEntries=PV.screens.reviewEntries();
+    const reviews=new Map(reviewEntries.map(r=>[r.passageId,r.note]));
+    const rowFor=p=>S.stored(S.gameKey(p))||{...p,passageId:p.id,uses:{},alerts:{},attempts:[],meditations:[],key:S.gameKey(p),at:Date.now()};
+    const lists={
+      due:PV.store.dueReviews().map(rowFor),
+      review:reviewEntries.map(r=>PV.store.getPassage(r.passageId)).filter(Boolean).map(rowFor),
+      verify:all.filter(row=>Object.keys(row.alerts||{}).length)
+    };
+    for(const key of Object.keys(filterNames))lists[key]=all.filter(row=>passMatches(row,key));
+    lists.all=all.filter(row=>row.status||row.uses.memorize);
+    const tabs=h('div',{class:'bible-segments pv-list-tabs','aria-label':'Mes listes'});
+    const filters=h('div',{class:'bible-filters pv-list-filters','aria-label':'Filtres de mes passages'});
+    const train=action('M’entraîner sur ma liste',()=>practiceList(visible),'puzzle',true);
+    let visible=[];
+    function draw(){
+      const text=S.compact(field.value);
+      visible=lists[passFilter].filter(row=>S.compact(row.ref+' '+row.text).includes(text));
+      train.disabled=!visible.some(row=>row.passageId);
       PV.util.clear(results);
-      if(rows.length)PV.ui.appendPages(results,rows,passCard);
-      else results.append(card(h('p',null,text?'Aucun passage pour cette recherche.':'Cette liste attend son premier passage.'),
-        action('Chercher dans la Bible',()=>PV.bibleSearch.open(),'search')));
+      if(visible.length)PV.ui.appendPages(results,visible,row=>{
+        const card=passCard(row);
+        if(passFilter==='review')card.querySelector('small').textContent=reviews.get(row.passageId);
+        if(passFilter==='due')card.querySelector('small').textContent='Révision prévue';
+        if(passFilter==='verify')card.querySelector('small').textContent='Maîtrise à confirmer';
+        return card;
+      });
+      else results.append(card(h('p',null,text?'Aucun passage pour cette recherche.':'Aucun passage dans cette liste.')));
     }
-    draw();
-    const count = S.pool().length;
-    return [subtitle('Mes passages','Mémorisation · Méditation · Favoris · À relire'),
+    function select(key){
+      passFilter=key;
+      const [,keys]=groups.find(([,items])=>items.includes(key));
+      tabs.replaceChildren(...groups.map(([name,items])=>h('button',{type:'button','aria-pressed':String(items===keys),
+        onclick:()=>select(items[0])},name)));
+      filters.replaceChildren(...keys.map(id=>h('button',{type:'button','data-filter':id,'aria-pressed':String(id===key),
+        onclick:()=>select(id)},h('strong',null,labels[id]),h('small',null,String(lists[id].length)))));
+      draw();
+
+    }
+    select(passFilter);
+    return [subtitle('Mes passages',''),tabs,filters,
       h('div',{class:'bible-searchbar bible-input-search'},icon('search'),field),
-      h('div',{class:'bible-filters','aria-label':'Filtres de mes passages'},Object.entries(filterNames).map(([key,name]) =>
-        h('button',{type:'button','aria-pressed':String(passFilter===key),onclick:() => {
-          passFilter=key; draw();
-          for (const item of field.closest('.bible-hub').querySelectorAll('.bible-filters button')) item.setAttribute('aria-pressed',String(item.dataset.filter===key));
-        },'data-filter':key},icon(({all:'layers',pending:'target',weak:'refresh',acquired:'check',mastered:'star',
-          meditate:'edit',favorite:'heart',reread:'book'})[key]),
-        h('strong',null,name),h('small',null,'('+all.filter(row => passMatches(row,key)).length+')')))),
-      results,action('Ajouter un passage',chooseImport,'plus',true),
-      h('div',{class:'bible-tiles'},tile('M’entraîner sur ma liste','puzzle',() => practiceList(passFilter)),
-        tile('Tester ma maîtrise · ' + Math.min(count,S.MIN_POOL) + '/' + S.MIN_POOL,'mic',PV.biblePrograms.test),
-        tile('Méditer un passage','edit',() => passFilter === 'meditate' ? PV.bibleSearch.open() : showPassages('meditate')),
-        tile('Statistiques','chart',() => stats('passages')))];
+      results,action('Ajouter un passage',chooseImport,'plus'),train,
+      action('Tester ma maîtrise · '+Math.min(S.pool().length,S.MIN_POOL)+'/'+S.MIN_POOL,()=>PV.biblePrograms.test(),'mic')];
   }
 
   function progress() {
@@ -188,7 +225,7 @@
           active ? bookDetail(book) : null);
       }))),
       h('div',{class:'bible-tiles'},tile('Déclarer des lectures','plus',() => declareReading()),
-        tile('Statistiques détaillées','chart',() => readingHistory(false)),tile('Historique de lecture','calendar',() => readingHistory()),
+        tile('Historique de lecture','calendar',() => readingHistory()),
         tile('Cycles de lecture','refresh',readingCycles))];
   }
 
@@ -232,14 +269,15 @@
     const isActive = plan => { const current=P.progress(plan); return !plan.archived && !current.ended && !!current.left; };
     const active = plans.filter(isActive), finished = plans.filter(plan => !isActive(plan));
     const filtered = goalsFilter === 'active' ? active : goalsFilter === 'finished' ? finished : plans;
-    const next = active.slice().sort((a,b) => a.end-b.end)[0];
+
     const former = PV.store.engagements || [];
     const formerActive = former.filter(item=>item.status==='actif'&&item.end>=PV.util.startOfDay(Date.now()));
+    const next=[...active,...formerActive].sort((a,b)=>a.end-b.end)[0];
     const legacy = goalsFilter==='active'?formerActive : goalsFilter==='finished'?former.filter(item=>!formerActive.includes(item)) : former;
     return [subtitle('Mes objectifs','Création · Ajustements · Historique'),
       card(h('div',{class:'bible-numbers'},info('En cours',active.length+formerActive.length,'target'),
         info('Terminés',finished.length+former.length-formerActive.length,'check'),
-        info('Prochaine échéance',next ? P.progress(next).remainingDays + ' j' : '—','calendar'))),
+        info('Prochaine échéance',next ? PV.biblePrograms.goalProgress(PV.biblePrograms.goalById(next.id)).remainingDays + ' j' : '—','calendar'))),
       h('div',{class:'bible-segments'},
         ...[['active','En cours'],['finished','Terminés'],['all','Tous']].map(([key,label]) =>
           h('button',{type:'button','aria-pressed':String(goalsFilter===key),onclick:() => { goalsFilter=key; refresh(); }},label))),
@@ -253,7 +291,7 @@
       action('Nouvel engagement',() => PV.biblePrograms.edit(),'plus',true),
       h('div',{class:'bible-tiles'},tile('Saisie intelligente','sparkle',PV.biblePrograms.natural),
         tile('Mes préférences','settings',preferences),tile('Mon calendrier','calendar',() => go('agenda')),
-        tile('Historique','calendar',() => { goalsFilter='finished'; refresh(); }))];
+        tile('Planifier une activité','plus',()=>PV.biblePrograms.schedule()))];
   }
 
   const screens = { home, passages, progress, commitments };
@@ -283,7 +321,7 @@
     if (key === 'commitments') { goalsFilter='finished'; refresh(); return; }
     const rows = Object.values(S.data().passages);
     PV.modal.open({title:'Statistiques de mes passages',body:h('div',{class:'bible-list'},
-      ...['pending','weak','acquired','mastered','meditate'].map(k => card(h('strong',null,filterNames[k]),h('p',null,rows.filter(row => passMatches(row,k)).length))),
+      ...['pending','weak','acquired','mastered','meditate'].map(k => action(filterNames[k]+' · '+rows.filter(row=>passMatches(row,k)).length,()=>{PV.modal.closeAll();showPassages(k);},'chevron')),
       card(h('strong',null,'Évaluations enregistrées'),h('p',null,rows.reduce((sum,row) => sum+row.testCount,0))))});
   }
 
@@ -372,11 +410,9 @@
       h('label',{class:'bible-inline'},check,'Privilégier les passages des livres déjà lus dans l’entraînement libre.'))});
   }
 
-  function practiceList(filter = 'all') {
-    const ids=Object.values(S.data().passages).filter(row=>passMatches(row,filter) && row.passageId)
-      .map(row=>row.passageId);
-    if (!ids.length) { PV.ui.toast('Ajoute un passage à mémoriser pour t’entraîner sur cette liste.'); return; }
-    PV.screens.trainingStart(ids,'/bible/passages');
+  function practiceList(rows) {
+    const ids=rows.map(r=>r.passageId).filter(Boolean);
+    if(ids.length)PV.screens.trainingStart(ids,'/bible/passages');
   }
 
   function passageSheet(value,options) { return PV.passageSheet.open(value,options); }
@@ -424,5 +460,5 @@
   }
 
   PV.bibleHub={ enter,render,refresh,showPassages,passageSheet,meditation,declareReading,preferences,chooseImport,
-    readerPosition,practiceList,paths,bookName,action,card,bar,tag };
+    showReading,readerPosition,practiceList,paths,bookName,action,card,bar,tag };
 })(window.PV);

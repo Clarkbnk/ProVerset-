@@ -729,3 +729,31 @@ html[data-motion="reduced"] .game-choice-sheet .qwordbtn.qwrong { animation:none
   .result-premium .result-top .player-chip .avatar { width: 25px !important; height: 25px !important; }
   .result-premium .metric .ic { width: 14px; height: 14px; }
 }
+
+/* Navigation et suivi */
+.pv-roadmap-shell { display:grid; position:relative; min-width:0; }
+.avancer-home .duo .study-roadmap { display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-width:0;margin:0;gap:6px;padding:clamp(9px,3vw,12px); }
+.pv-roadmap-gear { position:absolute; top:5px;right:5px; width:44px;height:44px;display:grid;place-items:center;border-radius:14px;color:#ffdb86;background:#08234d;border:1px solid #6cabdf; }
+.pv-roadmap-gear svg {width:21px;height:21px}
+.pv-report-links { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0; }
+.pv-report-links .hub-action {margin:0;min-width:0;padding:10px 6px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:.87rem;min-height:50px;}
+.pv-report-links strong {overflow-wrap:anywhere}
+.pv-report-links svg {width:17px;flex:none}
+.bible-hub .pv-list-tabs {flex-wrap:wrap}
+.bible-hub .pv-list-tabs button {flex:1 1 90px;padding:5px 2px;font-size:.79rem;}
+.bible-hub .pv-list-filters button {flex:1 0 auto;min-height:54px;}
+.bible-hub .pv-list-filters small {font-size:.94rem;font-weight:800}
+.bible-hub .bible-tiles:has(> :last-child:nth-child(3)) {grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (min-width:720px) and (min-height:600px) {
+ .avancer-home {grid-template-areas:"navigation navigation" "titre titre" "recherche recherche" "cartes calendrier" "objectifs calendrier" "engagement calendrier" "raccourcis calendrier"}
+ .avancer-home .pv-goals-link {grid-area:objectifs}
+}
+
+.focus-home {grid-template-columns:minmax(0,1fr)}
+.focus-home .focus-next-step .action-row {flex-wrap:wrap;gap:8px}
+.focus-home .focus-next-step .action-row button {min-width:0;flex:1 auto;padding-inline:10px}
+.bible-hub .pv-list-filters {flex-wrap:wrap}
+.bible-hub .pv-list-filters button {flex:1 1 85px}
+.bible-hub .pv-list-tabs button {flex-basis:0}
+.bible-form .bible-segments[hidden] {display:none}
+@media(max-width:359px){.bible-hub .pv-list-tabs button {font-size:.73rem}}

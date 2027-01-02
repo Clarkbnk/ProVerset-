@@ -56,12 +56,11 @@
         h('div', { class: 'journey-side' },
           journeyCard('target', 'Ma prochaine étape',
             next ? 'Atteindre ' + prog.end + ' étoiles' : 'Dernière tribu', openJourneyStep),
-          journeyCard('book', 'Mon activité', 'Mots & référence', activityOverview),
+          journeyCard('chart', 'Mon évolution', 'Étoiles et parties', activityOverview),
           journeyCard('trophy', 'Mes récompenses', 'Collection des douze tribus', rewardsModal))),
       h('div', { class: 'journey-start' },
         h('div', { class:'journey-extra' },
-          h('button', { class: 'journey-guide-btn', type: 'button', onclick: starsHelpModal }, icon('info'), 'Comprendre mon parcours'),
-          h('button', { class: 'journey-guide-btn', type: 'button', onclick: evolutionModal }, icon('chart'), 'Mon Évolution'))));
+          h('button', { class: 'journey-guide-btn', type: 'button', onclick: starsHelpModal }, icon('info'), 'Comprendre mon parcours'))));
     view.appendChild(h('div', { class: 'parcours-scene' }, scroll, dock));
     let last = 0;
     let showAgain;
@@ -159,8 +158,9 @@
   }
 
   function activityOverview() {
-    PV.ui.actionSheet('Mon activité', [
-      ['play', 'Historique des parties', () => activityModal('jeux')],
+    PV.ui.actionSheet('Mon évolution', [
+      ['star','Évolution de mes étoiles',evolutionModal],
+      ['play', 'Historique des parties', () => PV.screens.reports('parcours',PV.tribes.tribeForBalance(PV.store.tribesState(track).balance))],
       ['calendar', 'Séances de cette tribu', () => activityModal('seances')],
       ['target', 'Évolution de la réussite', () => activityModal('reussite')]
     ]);
@@ -214,16 +214,11 @@
     const st = PV.store.tribesState(tk);
     const idx = PV.tribes.tribeForBalance(st.balance);
     const since = tribeSince(st, idx);
-    const sessions = PV.store.sessions.filter((s) => s.tribe === idx && s.track === tk);
+
     const activities = PV.store.activities.filter((a) => a.at >= since && ['apprentissage','entrainement'].includes(a.kind));
     const attempts = PV.store.attempts.filter((a) => a.tribe === idx && a.track === tk && !a.legacy);
-    const title = kind === 'jeux' ? 'Historique des parties' : kind === 'seances' ? 'Séances de cette tribu' : 'Évolution de la réussite';
-    const body = kind === 'jeux'
-      ? (sessions.length ? h('div', { class: 'list' }, sessions.slice(-12).reverse().map((s) => h('div', { class: 'row', style: { cursor: 'default' } },
-          h('span', { class: 'grow' }, h('span', { class: 'title', style: { display: 'block' } }, `${s.mode || 'Partie'} · Niveau ${idx + 1} / 12`),
-            h('span', { class: 'sub', style: { display: 'block' } }, PV.util.fmtDate(s.at))),
-          h('span', { class: 'badge plain' }, String(s.questions ? s.questions.length : 0) + ' q')))) : emptyState('Aucune partie sur cette tribu.'))
-      : kind === 'seances'
+    const title = kind === 'seances' ? 'Séances de cette tribu' : 'Évolution de la réussite';
+    const body = kind === 'seances'
         ? (activities.length ? h('div', { class: 'list' }, activities.slice(-12).reverse().map((a) => h('div', { class: 'row', style: { cursor: 'default' } },
             h('span', { class: 'grow' }, h('span', { class: 'title', style: { display: 'block' } }, a.kind || 'séance'),
               h('span', { class: 'sub', style: { display: 'block' } }, PV.util.fmtDate(a.at))),

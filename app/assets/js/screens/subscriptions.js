@@ -143,20 +143,20 @@ function pass(){
 
  function profile(){
    const t=subscribed,alert=service.notice();
-   const level=Math.floor(PV.store.attempts.length/20)+1;
+   const level=PV.analytics.playerLevel().level;
    const who=`<span class="avatar">${esc(Array.from(owner||PV.store.state.profile.name||'I')[0].toUpperCase())}</span><span class="col"><b>${name}</b><small style="display:block">Modifier mon profil</small></span><span class="tag">Niv. ${level}</span>`;
    const extra=t===1?`<div class="banner"><div class="row gold">${icon('group')}<b>Avec Pro+</b></div><p>Invite ton groupe et suis les progrès de chacun.</p></div>`:'';
    view(labels[0],button('edit',who,'profile')+button('sub',pass(),'block')+
      (alert?list(item('expiry','bell',alert)): '')+
-     list(item('sub','card','Gérer mon abonnement'),item('gifts','box','Offrir un abonnement'),item('sent','history','Mes cadeaux'),item('benefits','book','Mes '+count(t)+' accès'),item('history','history','Historique des paiements'),item('account','menu',owner?'Compte et connexion':'Créer un compte ou se connecter'))+extra,
-     isGift?button('sub','Gérer mon pass offert'):t===1?button('upgrade','Passer à Pro+ · '+money(pricing(0).cost)+' '+icon('arrow'))+dim('Ton échéance du '+date(end)+' reste la même.'):t===2?button('renew','Prolonger mon pass'):button('offers','Découvrir les pass'));
+     list(item('sent','box','Mes cadeaux'),item('account','menu',owner?'Compte et connexion':'Créer un compte ou se connecter'))+extra,
+     isGift?'':t===1?button('upgrade','Passer à Pro+ · '+money(pricing(0).cost)+' '+icon('arrow'))+dim('Ton échéance du '+date(end)+' reste la même.'):t===2?button('renew','Prolonger mon pass'):button('offers','Découvrir les pass'));
  }
 function sub(){
  const t=subscribed;
  const panel=t?`<div class="panel">${pair('Activation',date(from))}${pair('Fin de validité',date(end))}
  ${t===1&&!isGift?pair('Valeur restante',`<span class="credit">${money(pricing(0).credit)}</span>`):''}
  ${pair('Renouvellement','Manuel')}</div>`:help('Le pass gratuit est sans limite de durée. Les compteurs sont remis à zéro à minuit.');
- view(labels[1],pass()+panel+(isGift?dim('Pass offert · 15 mois'): '')+scheduled.map(x=>dim((x.op==='gift'?'Cadeau ':'Prolongation ')+tiers[x.tier]+' · du '+date(utc(x.from))+' au '+date(utc(x.end)))).join('')+list(item('gifts','box','Offrir un abonnement'),item('benefits','book','Mes '+count(t)+' accès'),item('offers','compare','Voir les offres'),...(t?[item('renew','calendar','Prolonger de 15 mois','À partir du '+date(scheduled.length?utc(scheduled.at(-1).end):end))]:[item('quota','clock','Mes limites du jour')]),item('history','history','Mon historique')),
+ view(labels[1],pass()+panel+(isGift?dim('Pass offert · 15 mois'): '')+scheduled.map(x=>dim((x.op==='gift'?'Cadeau ':'Prolongation ')+tiers[x.tier]+' · du '+date(utc(x.from))+' au '+date(utc(x.end)))).join('')+list(item('benefits','book','Mes '+count(t)+' accès'),item('offers','compare','Voir les offres'),...(t?[item('renew','calendar','Prolonger de 15 mois','À partir du '+date(scheduled.length?utc(scheduled.at(-1).end):end))]:[item('quota','clock','Mes limites du jour')]),item('history','history','Mon historique')),
  isGift?button('offers','Voir les offres'):t===1?button('upgrade','Passer à Pro+ · '+money(pricing(0).cost)):t?button('renew','Renouveler Pro+ · 5 $'):button('offers','Choisir un pass'));
 }
 function benefits(t){

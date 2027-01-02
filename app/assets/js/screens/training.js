@@ -31,7 +31,7 @@
   function buildQueue(source, extraIds, format, limit=5) {
     let pool;
     if (source === 'engagement') {
-      const eng = PV.store.activeEngagement();
+      const eng = PV.biblePrograms.currentGoal();
       pool = eng ? eng.passageIds.map((id) => PV.store.getPassage(id)).filter(Boolean) : [];
     } else if (source === 'selection') {
       pool = PV.store.toReview();
@@ -119,7 +119,7 @@
     const source=h('select',{class:'input','aria-label':'Passages'},SOURCES.map(item=>h('option',{value:item.id},item.label)));
     const length=h('select',{class:'input','aria-label':'Taille de la séance'},[5,10,20].map(n=>h('option',{value:n},n+' passages maximum')));
     if (ids?.length) length.value=ids.length<=5?'5':ids.length<=10?'10':'20';
-    source.value=initial.source||(PV.study.pool().length?'weak':PV.store.activeEngagement()?'engagement':'tous');
+    source.value=initial.source||(PV.study.pool().length?'weak':PV.biblePrograms.currentGoal()?'engagement':'tous');
     if(initial.format)format.value=initial.format;
     const notice=h('p',{role:'status'});
     const launch=h('button',{type:'button',class:'btn btn-primary btn-block',onclick:start},'Commencer l’entraînement');
@@ -165,7 +165,7 @@
       const ids = q.ids.split(',').filter(Boolean);
       if (!state.queue.length || state.source !== 'ids' || state.idsKey !== q.ids) startSession('ids', ids);
     } else if (!state.queue.length && !resume()) {
-      const eng = PV.store.activeEngagement();
+      const eng = PV.biblePrograms.currentGoal();
       state.source = eng ? 'engagement' : 'tous';
       startSession(state.source);
     }
@@ -182,7 +182,7 @@
   }
 
   function chooser() {
-    const eng = PV.store.activeEngagement();
+    const eng = PV.biblePrograms.currentGoal();
     const wrap = h('div', { class: 'stack-3' },
       h('div', { class: 'welcome', style: { paddingBottom: '0' } },
         h('div', { class: 'hello' }, 'Avancer · sans note'),
@@ -338,7 +338,7 @@
     state.queue = [];
     const back = query().back || state.back;
     remember();
-    PV.router.go(['/bible/passages','/bible/engagements','/bible/agenda'].includes(back.split('?')[0]) ? back : '/avancer');
+    PV.router.go(['/focus','/progression','/bible/passages','/bible/engagements','/bible/agenda'].includes(back.split('?')[0]) ? back : '/avancer');
   }
 
   function sessionReport() {

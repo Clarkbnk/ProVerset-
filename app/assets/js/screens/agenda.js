@@ -207,7 +207,8 @@
     else main.append(empty('Aucune séance ce mois-ci.'));
     const goals=A.objectives(from,to,true).filter(matches);
     if(goals.length) main.append(head('Mes objectifs',goals.length), rows(goals,r=>item(r,true)));
-    main.append(add(),btn('alt',()=>PV.router.go('/bible/engagements?'+params('objectifs')),icon('target'),'Gérer mes objectifs',more()));
+    main.append(btn('cta wide',()=>B.edit(null,{kind:kind==='all'?'memorize':kind,start:Math.max(A.today(),day),
+      end:addDays(Math.max(A.today(),day),6)}),icon('plus'),'Nouvel engagement'),add(),btn('alt',()=>PV.router.go('/bible/engagements?'+params('objectifs')),icon('target'),'Gérer mes objectifs',more()));
   }
 
   function report(main) {

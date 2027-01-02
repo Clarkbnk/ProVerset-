@@ -9,9 +9,8 @@
     PV.app.hideHeader();
     const view = document.getElementById('view');
     PV.util.clear(view);
-    const eng = PV.store.engagementToFollow();
-    const currentPlan = PV.study.data().plans.filter(plan=>plan.kind==='memorize'&&!plan.archived)
-      .sort((a,b)=>a.end-b.end).find(plan=>{const state=PV.studyPlans.progress(plan);return !state.ended&&state.left;});
+    const eng=PV.biblePrograms.currentGoal();
+
     const reviews = PV.screens.reviewEntries();
     const due = PV.store.dueReviews();
 
@@ -29,12 +28,10 @@
     }, h('span', { html: icon('search') }), 'Référence, mots, thème, livre…', h('span', { class: 'chev', style: { marginLeft: 'auto' }, html: icon('filter') })));
 
     // Bloc 2 : suivi de l’engagement ouvert
-    if (eng || currentPlan) {
-      const follow=currentPlan||eng;
-      const state=currentPlan&&PV.studyPlans.progress(currentPlan);
-      const prog=state ? {mastered:state.done,target:state.target,remainingDays:state.remainingDays,
-        pct:Math.round(100*state.done/Math.max(1,state.target))} : PV.analytics.engagementProgress(eng);
-      const detail=()=>currentPlan ? PV.router.go('/bible/engagements?from=avancer&type=memorize') : PV.router.go('/avancer/engagement/'+eng.id);
+    if (eng) {
+      const follow=eng;
+      const prog=PV.biblePrograms.goalProgress(eng);
+      const detail=()=>PV.biblePrograms.goalDetail(eng);
       const expired = follow.end < PV.util.startOfDay(Date.now());
       const deadline = expired ? 'Échéance dépassée' : prog.remainingDays
         ? prog.remainingDays + ' ' + plural(prog.remainingDays, 'jour restant', 'jours restants')
@@ -44,8 +41,8 @@
           h('span', { class: 'lead-icon', html: icon('target') }),
           h('h2', { class: 'grow' }, 'Mon engagement'),
           h('button', {class:'pv-stat-link gold-text',type:'button','aria-haspopup':'dialog',
-            onclick:()=>engagementResults(eng,state?.masteredKeys)},h('strong',null,prog.mastered + ' / ' + prog.target),icon('chevron'))),
-        h('p', { class: 'explain engagement-follow-goal' }, currentPlan?.title||('Maîtriser ' + prog.target + ' passages')),
+            onclick:()=>engagementResults(eng,prog.masteredKeys)},h('strong',null,prog.mastered + ' / ' + prog.target),icon('chevron'))),
+        h('p', { class: 'explain engagement-follow-goal' }, eng.title||('Maîtriser ' + prog.target + ' passages')),
         h('div', { class: 'bar', role: 'progressbar', 'aria-label': 'Passages maîtrisés',
           'aria-valuemin': 0, 'aria-valuemax': prog.target, 'aria-valuenow': prog.mastered },
           h('span', { style: { width: prog.pct + '%' } })),
@@ -58,7 +55,7 @@
       wrap.appendChild(h('button', {
         class: 'panel tappable flat', type: 'button',
         style: { width: '100%', textAlign: 'left', border: '0', color: 'inherit', font: 'inherit' },
-        onclick: () => PV.router.go('/avancer/engagement/nouveau')
+        onclick:PV.biblePrograms.newMemoryGoal
       },
         h('div', { class: 'row-between' },
           h('div', null,
@@ -92,7 +89,7 @@
     else roadmapHint = anchored + ' / ' + objective + ' passages ancrés';
     const nextAction=()=>{
       if(resume&&PV.screens.resumeTraining())return;
-      if(toVerify.length){showReviews(toVerify);return;}
+      if(toVerify.length){PV.bibleHub.showPassages('verify');return;}
       if(firstTime){assessment();return;}
       if(ready){PV.biblePrograms.test();return;}
       PV.screens.roadmapStart();
@@ -121,37 +118,28 @@
         h('span', { class: 'badge plain duo-action' }, icon('arrowRight'), 'Parcourir')
       )
     );
+    const roadmap=topDuo.firstElementChild;
+    const shell=h('div',{class:'pv-roadmap-shell'});
+    roadmap.replaceWith(shell);
+    shell.append(roadmap,h('button',{class:'pv-roadmap-gear',type:'button','aria-label':'Régler ma feuille de route',
+      onclick:()=>PV.ui.actionSheet('Ma feuille de route',[
+        ['settings','Objectif et rythme',planSettings],['edit','Reprendre mon état des lieux',assessment]
+      ])},icon('settings')));
     const calendar = PV.agendaGrid();
     calendar.classList.add('avancer-calendar');
     engagementNode.before(topDuo, calendar);
+    calendar.after(h('button',{class:'hub-action pv-goals-link',onclick:()=>PV.router.go('/bible/agenda?vue=engagements&from=avancer')},icon('calendar'),h('strong',null,'Mes engagements'),icon('chevron')));
 
     const lastTest=PV.store.sessions.filter(item=>item.studyTest).sort((a,b)=>b.at-a.at)[0];
 
     wrap.appendChild(h('div', { class: 'hub-secondary' },
-      h('button', { class: 'hub-action', type: 'button', onclick: () => PV.bibleHub.enter('/avancer') },
-        icon('book'), h('strong', null, 'Lire la Bible'), icon('chevron')),
-      h('button', { class: 'hub-action', type: 'button', 'aria-haspopup': 'dialog', onclick: () =>
-        PV.ui.actionSheet('Mes passages et engagements',[
-          ['book','Mes passages' ,()=>PV.bibleHub.showPassages('pending')],
-          ['target','À renforcer · '+inStudy,()=>PV.bibleHub.showPassages('weak')],
-          ['mic','Tester ma maîtrise',PV.biblePrograms.test,Math.min(inStudy,10)+'/10 passages éligibles'],
-          ['calendar','Mes engagements',()=>PV.router.go('/bible/agenda?vue=engagements&from=avancer')]
-        ]) },icon('book'),h('strong',null,'Mes passages et engagements'),icon('chevron')),
-      toVerify.length ? h('button',{class:'hub-action',type:'button',onclick:()=>showReviews(toVerify)},
-        icon('refresh'),h('strong',null,toVerify.length+' à vérifier'),icon('chevron')) : null,
+      h('button',{class:'hub-action',onclick:()=>PV.bibleHub.showPassages('all')},icon('book'),h('strong',null,'Mes passages'),icon('chevron')),
+      h('button',{class:'hub-action',onclick:()=>PV.screens.trainingOptions()},icon('eye'),h('strong',null,'M’entraîner'),icon('chevron')),
+      h('button',{class:'hub-action',onclick:()=>PV.biblePrograms.test()},icon('target'),h('strong',null,'Tester ma maîtrise'),h('small',null,Math.min(inStudy,10)+'/10'),icon('chevron')),
       lastTest||PV.study.data().lastTraining ? h('button',{class:'hub-action',type:'button',onclick:()=>PV.ui.actionSheet('Dernier bilan',[
         ...(PV.study.data().lastTraining?[['book','Entraînement',PV.screens.trainingSummary]]:[]),
         ...(lastTest?[['target','Test de maîtrise',()=>PV.router.go('/defi/rapport/'+lastTest.id)]]:[])
       ])},icon('chart'),h('strong',null,'Dernier bilan'),icon('chevron')):null,
-      h('button', { class: 'hub-action', type: 'button', 'aria-haspopup': 'dialog', onclick: () =>
-        PV.screens.trainingOptions() }, icon('eye'), h('strong', null, 'M’entraîner'), icon('chevron')),
-      h('button', { class: 'hub-action', type: 'button', 'aria-haspopup': 'dialog', onclick: () =>
-        PV.ui.actionSheet('Collections et feuille de route', [
-          ['book', 'Collections thématiques', chooseCollection],
-          ['target', 'Régler ma feuille de route', planSettings],
-          ['edit','Reprendre mon état des lieux',assessment],
-          ['layers', 'Parcourir par catégorie', () => PV.bibleSearch.open({browse:true})]
-        ]) }, icon('layers'), h('strong', null, 'Collections et réglages'), icon('chevron')),
       reviews.length ? h('button', { class:'hub-action', type:'button', 'aria-haspopup':'dialog',
         onclick:()=>PV.screens.reviewList(reviews) },
         icon('refresh'), h('strong', null, reviews.length + ' ' + plural(reviews.length, 'passage à revoir', 'passages à revoir')), icon('chevron')) : null));
@@ -171,11 +159,6 @@
       ['plus','Choisir des passages à mémoriser',()=>PV.bibleHub.chooseImport(),'Me constituer une première liste'],
       ['play','Découvrir avec une courte séance',()=>PV.screens.trainingOptions()]
     ]);
-  }
-
-  function showReviews(rows) {
-    PV.modal.open({title:'Passages à vérifier',body:PV.ui.appendPages(h('div',{class:'bible-list'}),rows,row=>
-      PV.bibleHub.action(row.ref,()=>PV.bibleHub.passageSheet(row),'refresh'))});
   }
 
   function explore() {
