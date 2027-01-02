@@ -107,7 +107,7 @@
           h('div',{class:'bible-actions'},action(location ? 'Reprendre la lecture' : 'Ouvrir la Bible',() => PV.bible.open(), 'play',true)))),
       h('div',{class:'bible-tiles'},tile('Livres de la Bible','book',() => PV.bible.open({catalogue:true})),
         tile('Prendre un engagement','target',() => PV.biblePrograms.edit()),
-        tile('Mes passages','book',() => showPassages('all')),tile('Méditation','edit',() => showPassages('meditate'))),
+        tile('Mes passages','book',() => showPassages('all')),tile('Méditation','edit',() => PV.meditations.open())),
       card(h('h2',null,'Mon avancement global'),
         h('div',{class:'bible-progress-metrics'},ring(reading.done,reading.total),
           h('div',{class:'bible-numbers two'},info('Chapitres lus',reading.done + ' / ' + reading.total,'chart'),

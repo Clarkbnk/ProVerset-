@@ -3,7 +3,7 @@
   padding-top:env(safe-area-inset-top,0px);
 }
 .pv-med-host.sheet-wrap .sheet {
-  width:min(100%,680px)!important;height:min(94%,980px)!important;max-height:100%!important;
+  width:min(100%,680px)!important;height:min(96%,980px)!important;max-height:100%!important;
   margin:0!important;padding:0!important;overflow:hidden;
 }
 .pv-med-host .sheet>.sheet-head,.pv-med-host .sheet>.sheet-grip{display:none!important}

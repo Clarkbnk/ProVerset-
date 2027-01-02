@@ -74,3 +74,88 @@ main>header img,main>header .caps,.panel:before{display:none}
 .edit .tabs{margin:4px 0}
 }
 [hidden]{display:none!important}.t3 .theme{color:#0d3974}.t3 main>header .theme{color:var(--gold)}.edit .sc .row .accent{flex:1}.t2 .style1{color:#553312}.panel header button{flex-shrink:0}.full .foot{padding-bottom:max(12px, env(safe-area-inset-bottom))}
+
+/* Consultation et rédaction compactes */
+main{padding-top:4px}
+main>header{gap:4px;position:relative}
+main h1{font-size:clamp(17px,5vw,23px)}
+main>header button,.nav button,.edit header button,.tools button,.muted,.taskrow{min-width:42px;min-height:44px}
+main .month{min-height:32px;margin:0 auto}
+main .days{margin:0 auto;padding:0 0 9px;touch-action:pan-y}
+.days button{height:51px;gap:0}
+.days .dots{font:10px Arial;height:10px;align-items:center}
+.dots i{height:4px}
+.nav{justify-content:center;gap:3px;color:#e1efff;padding:6px 0 2px}
+.nav .fill{max-width:180px}
+.nav .create,.done{background:#ffda82;color:#172e54;border-radius:50%;box-shadow:inset 0 1px 2px white}
+.paper .sc,.t1 .paper .sc{padding:8px 16px 28px;overflow-anchor:none}
+.t1 .paper .sc{padding-left:23px}
+.title h2{font-size:1.35em}
+.title button{color:var(--accent);width:40px;height:42px}
+.marked svg{fill:var(--accent)}
+.paper .hero,.t2 .paper .hero{padding:0 0 6px}
+.t3 .paper .hero{margin:0;padding:9px 12px 4px}
+.paper .hero .quote{font-size:var(--size);line-height:1.4;margin:2px 0}
+.t2 .paper .hero .quote{font-size:calc(var(--size) + 1px)}
+.paper .thought,.t1 .paper .thought,.edit #area{font-size:var(--size);line-height:1.6;text-align:left}
+.t1 .paper .thought,.t1 .edit #area{background-image:repeating-linear-gradient(transparent 0 calc(1.6em - 1px),#a5834426 calc(1.6em - 1px) 1.6em)}
+.thought p,#area p{margin:0}
+.topic{margin:12px 0 5px}
+.muted{font-size:13px;color:var(--accent);min-height:38px}
+summary{min-height:42px;line-height:1.6;padding:9px 0;font-size:14px}
+.points summary span{margin-left:14px}
+.points .dot{display:inline-block;margin-right:5px;width:9px;height:9px}
+.taskrow{display:flex;text-align:left;gap:12px;border-bottom:1px solid var(--line);border-radius:0;width:100%;padding:7px 6px;font-size:15px;font-weight:500}
+.taskrow svg{width:16px}
+.rh{display:block;width:100%;margin:5px 0;text-align:left}
+.t2 .rh{text-align:center;box-shadow:inset 0 0 18px #f9c15914}
+main.compact>header,main.compact>.days,main.compact>.month,main.compact>.gold{display:none}
+main.compact .nav{padding-top:3px}
+main.compact .nav button:nth-last-child(-n+2){display:none}
+main.compact .paper{margin-top:5px}
+.panel>header{position:relative}
+.panel.edit>header{padding:3px 8px;gap:2px}
+.edit h2{font-size:clamp(16px,4.7vw,21px);overflow-wrap:anywhere}
+.edit header .done{min-width:38px;min-height:38px;margin-inline:3px}
+.panel.edit>header .ico{border:none;background:none;min-height:44px}
+.edit>.tabs{flex:none;margin-block:0;padding:4px 9px;flex-wrap:nowrap}
+.edit>.tabs button{min-height:40px;padding:4px;font-size:clamp(12px,3.4vw,15px)}
+.edit .sc{display:block;overflow:auto;padding:0 16px 16px;scroll-padding:8px}
+.edit #area,.t3 .edit #area{min-height:max(105px, calc(100% - 94px));height:auto;overflow:visible;overflow-wrap:anywhere;white-space:pre-wrap}
+.edit .tools{flex:none;padding-bottom:env(safe-area-inset-bottom,0px)}
+.edit .tools>div{display:flex;width:min(100%,440px);justify-content:space-evenly}
+.edit .tools .context{font-size:14px;color:var(--accent)}
+.edit .tools button{padding:0 9px}
+
+.edit.writing:has(.verse[open]) .verse{display:block}
+.feedback{position:absolute;inset:0 auto 0 0;display:flex;align-items:center;background:var(--card);color:var(--accent);font:600 13px/1.1 Arial;max-width:48%;padding:0 8px;pointer-events:none;overflow-wrap:anywhere}
+main>header .feedback{background:#102849;color:#ffda82}
+@media(min-width:530px){.paper .sc,.t1 .paper .sc{padding:16px 36px 32px}.edit .sc,.edit>.tabs{padding-inline:32px}}
+@media(max-height:520px){
+ main .days{display:none}
+ main>header{min-height:42px}
+ main .month{min-height:27px}
+ .panel.edit>header{padding-block:0}
+ .panel.edit.writing>.tabs{padding-block:0}
+ .edit .sc{padding:0 12px 12px}
+ .edit .tools button,.edit>.tabs button{min-height:38px}
+ .edit #area{min-height:96px}
+}
+@media(max-width:360px){.nav button{min-width:40px}.nav .fill{font-size:12px}.edit>.tabs{padding-inline:4px}.edit .sc{padding-inline:12px}.panel.edit>header button{min-width:36px}.panel.edit>header h2{font-size:15px}}
+
+main .days{width:100%;max-width:480px}
+@media(max-height:620px),(max-width:350px){
+ .paper .hero .quote,.t2 .paper .hero .quote{line-height:1.32}
+ .t2 .paper .rh{font-size:17px;padding:6px}
+ .paper .hero .muted{min-height:32px}
+ .paper .topic{margin:7px 0 2px}
+ .t3 .paper .hero{padding:5px 9px}
+}
+
+main.compact .paper{margin-bottom:2px}
+
+.edit #area:has(+ #extras .taskrow),.edit .sc:has(.taskrow) #area{min-height:120px}
+.edit.writing .verse:not([open]){opacity:.75}
+.edit .sc{overflow-anchor:none}
+.edit .tools .context button{font-size:14px}
+@media(max-height:520px){.edit.writing .verse:not([open]){display:none}}

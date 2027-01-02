@@ -49,6 +49,12 @@
     }
     frame.meditation = {
       mode, index:rows.indexOf(target), rows, drafts, fields, choose,
+      reading:profile.meditationReading ||= {},
+      remember(settings) {
+        if(profile!==S.data())return;
+        Object.assign(profile.meditationReading,settings);
+        store();
+      },
       theme:profile.meditationTheme || 1,
       preference(n) { if(active()){profile.meditationTheme=n;store();} },
       saveDraft() {return active() && store();},
@@ -84,7 +90,7 @@
         return PV.store.storageOK;
       }
     };
-    frame.srcdoc='<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="assets/css/meditation.css?v=2.53.0"><title>Méditations</title><body><main></main><script src="assets/js/screens/meditation-view.js?v=2.53.0"></script></body></html>';
+    frame.srcdoc='<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="assets/css/meditation.css?v=2.53.1"><title>Méditations</title><body><main></main><script src="assets/js/screens/meditation-view.js?v=2.53.1"></script></body></html>';
   }
   PV.meditations={open};
 })(window.PV);
